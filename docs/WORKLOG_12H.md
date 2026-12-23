@@ -516,3 +516,15 @@ user questions during this period.
   high five."; advice/comfort/story/movie/likes all fine. Docs updated.
   Committing + pushing, then restoring clean runtime DB again (probe viewers
   added rows).
+- 23:10 | Automation interval changed from 12 to 25 minutes (still expires
+  2026-12-24 08:42 +05:45, same session) to reduce tick overhead while keeping
+  continuous work. Committed+pushed social-probe fixes (`0380f80`).
+- 23:12 | Restored/pruned clean runtime DB again after probes: backup -> start
+  (seeds 12) -> stop -> prune (16 rows -> 12 active, 12 embeddings) ->
+  checkpoint TRUNCATE -> integrity_check ok -> only memory.sqlite3 present,
+  12 active facts (5 self core, 3 prefs, 4 core identity), 0 episodes; backend /
+  llama-server / Electron stopped; ports 8765/8080 closed. Runtime is in the
+  final clean state again. NEXT (next ticks): exploratory probes on fresh
+  backend with probe_* viewers only if valuable (then restore DB again), or
+  light doc/repo review; reserve final hour for full audit battery + clean
+  restore + final report at 08:42.
