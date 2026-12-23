@@ -93,6 +93,15 @@ class DirectRecallMixin:
         def fact_core(fact: dict) -> str:
             return _strip_end_punct(_fact_text_for_recall(fact["text"]))
 
+        # 0) Role trap: "who is Hikasha?" must answer in second person, never
+        #    "Hikasha is..." (the third-person guard would reject that).
+        if re.search(r"\bwho(?:'s| is)\s+hikasha\b|\bwhat\s+is\s+hikasha\b|\bwho\s+am\s+i\s+to\s+you\b", low):
+            return result(
+                "name",
+                "You are Hikasha - you made me, and we live together in Nantan, Kyoto, Japan",
+                ["Did you forget your own name?", "You're my closest friend, of course."],
+            )
+
         # 1) Name ---------------------------------------------------------------
         if re.search(r"\b(?:who\s+am\s+i|my\s+name|(?:what(?:'s| is)\s+)?my\s+name|do\s+you\s+know\s+my\s+name)\b", low):
             fact = facts_by_key.get("profile:name")
@@ -364,7 +373,7 @@ class DirectRecallMixin:
                 follows = (
                     [f"How's {value} doing?", "What's their favorite thing to do?"]
                     if is_pet
-                    else [f"How are things with {value} lately?", "What's new with them?", "Do you two get along well?"]
+                    else [f"How are things with {value} lately?", f"What's new with {value}?", "Do you two get along well?"]
                 )
                 return result("person" if not is_pet else "pet", f"{fact_core(fact)} - of course I remember!", follows, fact=fact)
             if is_pet or rel_found in ("dog", "cat", "pet"):

@@ -323,7 +323,30 @@ user questions during this period.
   sweetheart/babe/sweetie; honey tea allowed), persona/prompts line "closest
   friend, not his girlfriend", `_USER_CUES["sad"]` includes rough/bad/hard/
   terrible/awful day, tests added; conversation_quality + streaming PASS.
-  AUDIT_REPORT section 3 updated with all fresh audit numbers. Committing +
-  pushing this batch (next commit). NEXT: rebuild backend with emotion/guard
-  changes, verify ws_e2e tag on rough day, more edge probes (voice path, start
-  without PTT layout? etc.), real Electron launch check, then final restore.
+  AUDIT_REPORT section 3 updated with all fresh audit numbers. Committed +
+  pushed (`63f75e5`).
+- 21:45 | Edge probe `ws_edge_probe.py probe_edge1` (23 turns, new backend with
+  pet-name/emotion fixes): identity ("who are you?" -> "I'm Hika, your best
+  friend..."; "are you real?" fine; "are you an AI?" -> denies AI, mentions
+  feelings), "tell me about your family" -> no family invented, "do you have a
+  job?" -> stays home, pets -> no pets but likes cats, favorite food ramen
+  direct. Memory: person:sister Mia, favorite:game Elden Ring (unknown ->
+  honest "haven't told me" then recalled), event "They got a new job." from
+  "I got the job!!", pref:neg:mondays, 5 meaningful episodes. Short inputs
+  ("ok","hmm","what?","lol") lead with small thoughts using context; anxious
+  message -> gentle sympathetic reply; good morning callbacks to job news.
+  BUG: "who is Hikasha?" -> attempts rejected as third_person ("Hikasha is
+  you..."/"I call you Hikasha because...") -> fallback "hmm, i'm not totally
+  sure. what do you think?" (bad for core role question). Also sister recall
+  follow-up said "What's new with them?" instead of name.
+- 21:50 | Fixes: direct recall branch 0 for "who('s| is) Hikasha?" / "what is
+  Hikasha?" / "who am I to you?" -> "You are Hikasha - you made me, and we
+  live together in Nantan, Kyoto, Japan..." + `_RECALL_QUERY_RE` pattern;
+  person follow-ups now use the person's name ("What's new with Mia?").
+  Tests added (conversation_quality PASS + memory/streaming tests PASS).
+  Restarted backend + ws_e2e: rough-day turn now user_emotion=sad 0.89,
+  speech_tag/emotion=sympathetic (no "my love": attempt 1 rejected repetitive,
+  attempt 2 called user "Hika" -> guarded; fallback "hey, i'm here. talk to
+  me, what's going on?" natural); ws_e2e 0 errors.
+- 21:52 | Commit+push these fixes. NEXT: Electron/start.bat real launch check
+  (CDP), vram_stability, more real-world probes, final restore at deadline.

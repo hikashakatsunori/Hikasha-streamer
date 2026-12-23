@@ -580,6 +580,20 @@ def main() -> int:
             self_text,
         )
         mem.record_self_memory("Hika's favorite food is ramen.")
+        got_who = mem.direct_recall("who is Hikasha?", current_history=[])
+        check(
+            "role trap: 'who is Hikasha?' answers in second person (who is who)",
+            got_who is not None and got_who.get("text", "").startswith("You are Hikasha")
+            and "hikasha is" not in got_who.get("text", "").lower(),
+            str(got_who and got_who.get("text")),
+        )
+        got_sister = mem.direct_recall("who is my sister?", current_history=[])
+        sister_text = (got_sister or {}).get("text", "")
+        check(
+            "person recall follow-up names the person instead of 'them'",
+            "Mia" in sister_text and "what's new with mia" in sister_text.lower() or "how are things with mia" in sister_text.lower(),
+            sister_text,
+        )
         got_self_fav = mem.direct_recall("what is your favorite food?", current_history=[])
         self_fav_text = (got_self_fav or {}).get("text") or ""
         check(
