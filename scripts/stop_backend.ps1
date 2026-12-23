@@ -41,6 +41,11 @@ function Wait-PortClosed([int]$p, [int]$timeoutSec) {
 }
 
 $llmWasOpen = Test-PortOpen $LlmPort
+$backendOwner = $null
+if (Test-PortOpen $Port) {
+    $c0 = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($c0) { $backendOwner = $c0.OwningProcess }
+}
 
 # 1) Graceful API shutdown (primary path).
 if (Test-PortOpen $Port) {
@@ -89,6 +94,16 @@ if (Test-PortOpen $Port) {
 # Wait briefly for the llama-server port to release too.
 if ($llmWasOpen) {
     [void](Wait-PortClosed $LlmPort 5)
+}
+
+# The listening port closes just before uvicorn's lifespan finishes writing
+# SQLite/checkpointing; give the backend process a moment to fully exit so
+# callers can safely touch runtime files right after this script returns.
+if ($backendOwner) {
+    $exitDeadline = (Get-Date).AddSeconds(10)
+    while ((Get-Date) -lt $exitDeadline -and (Get-Process -Id $backendOwner -ErrorAction SilentlyContinue)) {
+        Start-Sleep -Milliseconds 250
+    }
 }
 
 if (-not (Test-PortOpen $Port)) {

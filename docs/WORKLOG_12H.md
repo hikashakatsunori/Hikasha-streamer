@@ -471,3 +471,26 @@ user questions during this period.
   prepare 26/26, verify 24/24; re-ran memory_real_mode: 14/14 + 10/10. Both
   pass. Docs corrected. Comitting + pushing revert. Runtime DB empty after
   test cleanup (final restore pending).
+- 22:54 | Restored clean runtime DB from backup (backend stopped -> copy backup
+  -> start backend seeds 12 active/12 emb -> stop -> prune inactive rows +
+  orphan embeddings -> checkpoint -> remove -wal/-shm): 12 active facts
+  (4 core identity + 3 prefs + 5 self core), 12 embeddings, 0 episodes, only
+  memory.sqlite3 present, ports closed. (Note: deleting uncheckpointed -wal is
+  risky; always run `PRAGMA wal_checkpoint(TRUNCATE)` via RW connection, close,
+  then remove 0-byte -wal/-shm; verified integrity_check ok.)
+- 23:02 | Electron UI settings/memory sheet check via CDP (fresh profile,
+  backend running on clean DB, read-only): settings sheet opens; shows Hika
+  voices (Hikasha reference 4.8s), barge-in off default, captions on, thinking
+  off, backend connected session, "Long-term memory 8 facts saved · 0 recent
+  conversations", "Semantic memory hs-embed-1 · 12/12 facts indexed", facts
+  list (5 SELF + 3 PREFERENCE), models card: Brain Qwen3.5-4B base Q4_K_M GPU,
+  Voice VoXtream3 int8 8-bit weights, ASR Audio8-ASR-0.1B int8 weights,
+  Memory embeddings hs-embed-1 CPU; 0 renderer errors; screenshot verified.
+  Killed Electron + stopped backend (clean DB unchanged).
+- 23:04 | stop_backend.ps1 improvement: remember backend port owner and wait up
+  to 10s for the process to fully exit after port closes (so callers don't
+  touch SQLite files mid-shutdown). Tested start->stop: stop took 3s, process
+  gone, ports closed, DB integrity ok 12 active/12 emb. (SQLite close leaves a
+  non-empty -wal here; final cleanup must checkpoint TRUNCATE via a RW
+  connection before removing -wal/-shm.) Committing script + worklog.
+  Runtime DB currently clean final state, backend stopped, ports closed.
