@@ -333,9 +333,6 @@ _REPEAT_COMPLAINT_FALLBACKS = [
     "sorry, i was being a broken record. tell me something else, i'm listening.",
     "ugh, my bad. okay, different question: what's something you're looking forward to?",
 ]
-_STOP_BIGRAM_WORDS = None  # removed: repeated-topic bigrams caused false rejections
-
-
 def _reply_is_repetitive(reply: str, recent_assistants: List[str], user_text: str = "", window: int = 16) -> bool:
     """True when a reply duplicates recent assistant content or questions.
 

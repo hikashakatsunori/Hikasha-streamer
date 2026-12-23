@@ -162,6 +162,9 @@ text over the real WebSocket pipeline, TTS streaming active):
 | Natural conversation (`probe_nat2`) | 35 | 0 fallbacks; 14/14 direct recalls (name, job, snack, favorite update, guitar, bookshelf, summary, creator, location, self likes, finished project); self reminder acknowledged as Hika's own; false beach memory answered honestly ("I don't remember us going to the beach last week"); 7 meaningful episodes, clean facts |
 | Local-path acceptance (`local`, restored clean DB) | 12 | name/location/creator/preferences ("what do I like?", "what kind of games do I like?", "do you remember what I like?"), self likes/favorite food all correct; "what did you bake?" honest; "you go first" leads; 0 new episodes, 12/12 embeddings current |
 | Timing on probes | 43 / 35 / 12 | ~2.8 s / ~2.1 s / ~1.5 s wall sample per turn including TTS pacing (LLM ~0.6-1.3 s; direct recall ~0.1 ms + TTS) |
+| VRAM stability audit (`--confirm-clear`) | 8 mixed | 8/8 PASS: reserved flat 1956 MB, allocated 1509 -> 1517 MB, min free 922 MB, 30 cache trims / 0 failures, memory cleared |
+| Memory E2E cross-session (`--confirm-clear`) | 2 sessions | 13/13 PASS: facts + 2 episodes, recall name/job/favorite/boss/episode in a new session, clean clear |
+| Electron app smoke (real UI via CDP) | 1 typed turn | overlay Live2D + Hika panel rendered, WS connected, typed message streamed reply "Yes, I heard you loud and clear..." (reply 1.4 s, audio 4.2 s), 0 renderer errors, 0 new episodes |
 
 Known residual 4B variance: occasional small self-contradiction ("I do not know
 the song ... but I like the piano version"), invented tiny details about Hika

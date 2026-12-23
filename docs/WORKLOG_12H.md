@@ -348,5 +348,26 @@ user questions during this period.
   speech_tag/emotion=sympathetic (no "my love": attempt 1 rejected repetitive,
   attempt 2 called user "Hika" -> guarded; fallback "hey, i'm here. talk to
   me, what's going on?" natural); ws_e2e 0 errors.
-- 21:52 | Commit+push these fixes. NEXT: Electron/start.bat real launch check
-  (CDP), vram_stability, more real-world probes, final restore at deadline.
+- 21:52 | Commit+push these fixes (`f18e777`).
+- 21:55 | Electron real-local launch test: launched `node electron/launch.js`
+  with `--remote-debugging-port=9222`. With the user's saved profile only the
+  overlay auto-opened (saved companionOpen=false) — expected; backend ready,
+  WS open, Live2D Hiyori loaded. Relaunched with isolated `HIKASHA_USER_DATA_DIR`
+  + CDP: two windows (Hika companion panel + Companion overlay). Captured
+  screenshots (both render correctly: "Hika / Connected · Hikasha / Start call
+  / Message Hika...", overlay Live2D Hiyori). Panel DOM shows model unload/load
+  controls, voice select, backend URL, etc. 0 renderer errors in logs.
+- 22:01 | Restored clean DB (12 active facts, 0 eps), restarted backend (76.9s
+  cold load this run), relaunched Electron fresh profile, typed "hey hika, can
+  you hear me?" in the REAL panel via CDP: reply streamed "Yes, I heard you
+  loud and clear. It's good that you said hello. Did you come back from work
+  today?" (curious, reply 1.4 s, audio 4.2 s), screenshot verified. Local
+  memory stayed clean (8 viewable / 12 active, 0 eps). Killed Electron after.
+- 22:02 | `vram_stability_test.py --confirm-clear`: 8/8 PASS (reserved flat
+  1956 MB, alloc 1509->1517 MB, min free 922 MB, 30 trims/0 failures, cleared).
+- 22:04 | `memory_e2e_test.py --confirm-clear`: 13/13 PASS (facts name/job/boss/
+  favorite + 2 episodes; new-session recall of all + boss episode text; cleared).
+- 22:05 | Removed dead `_STOP_BIGRAM_WORDS` line; AUDIT_REPORT/BENCHMARKS updated
+  with memory E2E, VRAM stability, Electron smoke results. NEXT: cleanup check
+  of repo/docs stale refs, more probes/improvements while time remains (~10.5h),
+  final DB restore near deadline.

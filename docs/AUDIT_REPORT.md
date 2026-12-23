@@ -228,6 +228,25 @@ and "rough day" user emotion -> sympathetic speech tag.
   (Hikasha is the default viewer; startup re-seeds 4 core identity + 5 self
   facts) and fixing superseded-fact cleanup so `memory_embeddings` rows stay
   1:1 with active facts (no orphan rows) even when a fact is updated/superseded.
+- **Memory E2E (cross-session, `--confirm-clear`):** 13/13 passed: facts
+  (name/job/boss/favorite), 2 episodes, recall across a new session for name,
+  job, favorite food, boss name and "do you remember what my boss did?"
+  (episode), clean clear afterwards.
+- **VRAM stability audit (`--confirm-clear`, 8 mixed typed/voice turns):**
+  8/8 passed. Reserved VRAM flat 1956 MB baseline=max=final; allocated
+  1509 -> 1517 MB (no tensor leak); free VRAM min 922 MB, final 922 MB; GPU
+  cache manager trims 11 -> 30, freed 776 MB, failures 0; memory cleared.
+- **Electron app smoke test (real local launch):** launched `node
+  electron/launch.js --remote-debugging-port=9222` with an isolated fresh
+  profile: Live2D overlay (Hiyori model loaded, "Companion") and Hika panel
+  ("Connected · Hikasha", Start call, mic/speaker selectors, suggestion chips,
+  "Message Hika..." composer) both rendered; backend ready + WebSocket open;
+  typed "hey hika, can you hear me?" in the real panel via CDP -> streamed
+  reply "Yes, I heard you loud and clear. It's good that you said hello. Did
+  you come back from work today?" (curious, reply 1.4 s, audio 4.2 s); 0
+  renderer errors; screenshots verified; memory stayed clean (0 new episodes).
+  (With the user's existing saved profile where the panel was closed, only the
+  overlay auto-opens by design; the panel toggles back from tray.)
 - **Long conversation (60 turns, base Q4_K_M):** avg turn metric 1272.9 ms,
   median 1104.1 ms, summary elapsed 76.4 s, wall 195.8 s including TTS pacing,
   fallbacks 0, retries 3, exact/near duplicates 0/0, repeated closing
