@@ -280,7 +280,18 @@ def run_prompt_checks() -> None:
     check(
         "a 'rough day' user message maps to sympathetic speech tag",
         infer_user_emotion("Hey, are you there? Had a really rough day at work today.")[0] in ("sad", "stressed", "tired")
-        and infer_speech_tag("I am here. Tell me what happened.", "Had a really rough day at work today.") in ("sympathetic", "soft"),
+        and infer_speech_tag("I am here. Tell me what happened.", "Had a really rough day at work today.") in ("sympathetic", "soft")
+        and infer_user_emotion("I feel like I'm not good enough.")[0] in ("sad", "stressed")
+        and infer_speech_tag(
+            "That sounds really heavy to carry, but one bad moment doesn't mean you aren't good enough.",
+            "I feel like I'm not good enough.",
+        ) in ("sympathetic", "soft")
+        and infer_user_emotion("I think I might quit.")[0] in ("sad", "stressed")
+        and infer_user_emotion("I just want to sleep and not think about it.")[0] in ("sad", "stressed", "tired")
+        and infer_speech_tag(
+            "That is a really big decision to make when you are hurt like that. We can take it slow.",
+            "I think I might quit.",
+        ) in ("sympathetic", "soft"),
     )
     recall_msgs = brain.build_messages([], "what's my name?", memory_context="- Your name is Alex.", recall=True)
     check(
@@ -682,6 +693,13 @@ def main() -> int:
             and "vegetarian" in d_text.lower()
             and "sister is Mia" in s_text,
             f"bad={[(c.key, c.value) for c in durable_bad]} a={a_text!r} b={b_text!r} d={d_text!r} s={s_text!r}",
+        )
+        feel_like = _ex("I feel like I'm not good enough.") + _ex("I feel like eating pizza.")
+        check(
+            "'I feel like ...' is not mined as a preference; 'I think I like ...' still is",
+            not any(c.category == "preference" for c in feel_like)
+            and any(c.key == "pref:pos:cats" for c in _ex("I think I like cats.")),
+            f"feel_like={[(c.key, c.text) for c in feel_like]}",
         )
         durable_mem.close() if hasattr(durable_mem, "close") else None
         # Explicit reminder correction ("actually my passport expires in April, not March")

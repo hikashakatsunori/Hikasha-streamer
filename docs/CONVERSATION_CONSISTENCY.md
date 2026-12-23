@@ -104,6 +104,9 @@ and responsive. Older Luna-1.5B/1B/RpRMax notes were superseded and removed.
     expires in April, not March"): the new explicit reminder supersedes the
     old one (old row kept for history) so direct recall reports April, not
     March; first-person corrections stay with the profile/preference rules.
+    "I feel like ..." is never mined as a preference ("I feel like I'm not
+    good enough" / "I feel like eating pizza" produce no fact), while "I think
+    I like cats" still extracts normally.
   - Embeddings (`hs-embed-1` CPU ONNX) are kept resident by default
     (`EMBEDDING_IDLE_UNLOAD_SECONDS=0`), and facts/episodes are embedded
     asynchronously with coverage reported in `/api/memory` and `/health`.

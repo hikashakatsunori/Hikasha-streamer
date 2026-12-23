@@ -95,6 +95,9 @@ _BAD_PREF_STARTS = (
     "it when", "it if", "that when", "that if", "this when", "when ", "if ", "how ", "why ", "what ",
     "it ", "that ", "this ", "to be ", "being ", "my new ", "my job", "my work", "my day", "my week",
     "my life", "your ", "our ",
+    # A preference value must not start with a clause/pronoun ("I feel like
+    # I'm not good enough" is not "They like I'm not good enough").
+    "i ", "i'", "im ", "i'm ", "i am ", "i feel", "i think", "i want", "i just", "i really", "i was",
 )
 _BAD_PREF_VALUES = {"it", "that", "this", "you", "him", "her", "them", "when", "how", "why", "what", "anything", "everything", "nothing"}
 

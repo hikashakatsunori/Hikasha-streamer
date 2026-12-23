@@ -19,7 +19,7 @@ _REPLY_CUES = {
     "excited": [
         "congrats", "congratulations", "yay", "woohoo", "no way", "amazing", "awesome",
         "fantastic", "so proud", "proud of you", "we have to celebrate", "let's celebrate",
-        "that's huge", "what great news", "so happy for you", "finally", "you did it",
+        "that's huge", "what great news", "so happy for you", "you did it",
     ],
     "happy": [
         "aww", "love", "happy", "glad", "great", "good news", "nice", "wonderful", "sweet",
@@ -37,6 +37,7 @@ _REPLY_CUES = {
         "overwhelmed", "rough day", "hard day", "long day", "that's hard", "that is hard",
         "that's a lot", "that is a lot", "too much", "on your side", "not fair", "ridiculous",
         "nightmare", "you deserve", "take a break", "breathe", "one step at a time",
+        "sounds heavy", "sounds really heavy", "heavy to carry", "that's heavy", "that is heavy",
         "how are you holding up", "want to talk about it", "wanna talk about it",
         "want to talk", "if you want to talk",
     ],
@@ -61,17 +62,20 @@ _USER_CUES = {
     ],
     "tired": [
         "exhausted", "exhausting", "tired", "sleepy", "slept badly", "can't sleep", "long day",
-        "drained", "drain", "worn out", "no energy", "burned out", "burnt out",
+        "drained", "drain", "worn out", "no energy", "burned out", "burnt out", "want to sleep",
+        "just want to sleep",
     ],
     "stressed": [
         "stressed", "stress", "overwhelmed", "overthinking", "too much", "deadlines", "deadline",
         "three deadlines", "piling up", "pile", "pressured", "anxiety", "anxious", "panic",
         "worried", "a mess", "bad at saying no", "can't say no", "work was a mess", "dumped",
+        "might quit", "want to quit", "quit my job", "thinking about quitting", "not think about it",
     ],
     "sad": [
         "sad", "down", "depressed", "lonely", "crying", "cried", "hurt", "heartbroken", "miss",
         "miserable", "hopeless", "feeling low", "feel low", "feeling kinda down", "feel down",
         "rough day", "bad day", "hard day", "terrible day", "awful day", "rough day at work",
+        "not good enough", "not enough", "worthless", "a failure", "like a failure",
     ],
     "angry": [
         "angry", "furious", "pissed", "hate", "ridiculous", "unfair", "not fair", "mad",

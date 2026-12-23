@@ -610,3 +610,26 @@ user questions during this period.
   "WebSocket open". Killed Electron; stopped backend; restored/pruned clean
   DB again (12 active/12 emb, integrity ok, only memory.sqlite3, ports closed,
   0 electron/llama procs). AUDIT updated. Committing worklog/docs.
+- 02:03 | Emotional-support probe `probe_sad1` (8 turns: bad day, boss yelled,
+  "not good enough", "don't know what to do", "might quit", "want to sleep",
+  thanks, tired): 0 fallbacks, warm/supportive replies, only 1 episode (bad
+  day). Found 3 issues: (a) "I feel like I'm not good enough." was falsely
+  stored as `pref:pos:im not good enough` ("They like I'm not good enough.")
+  because pos_pat accepted "I feel like ..." as preference; (b) "not good
+  enough" mapped to neutral -> playful/curious tags; (c) "thanks for listening,
+  hika" triggered "It is okay to call me Hika since that is what you named
+  me..." awkward name commentary. Fixes: removed `feel` from pos_pat prefix +
+  added pronoun/clause starts (i, i', im, i'm, i am, i feel, i think...) to
+  `_BAD_PREF_STARTS` (startup cleanup deactivated the legacy junk fact; health
+  back to 12); emotion cues: sad adds not good enough/not enough/worthless/
+  failure, stressed adds might quit/want to quit/quit my job/not think about
+  it, tired adds want to sleep, sympathetic reply cues add sounds heavy/heavy
+  to carry; removed "finally" from excited reply cues; persona + prompts add
+  "When he calls you Hika, just answer him normally - never explain or comment
+  on your name." Tests added (conversation_quality + memory/streaming PASS).
+- 02:06 | Restarted backend; `probe_sad2`/`probe_sad3`: turn 3 tag
+  sympathetic, "might quit" tag sympathetic, "want to sleep" soft, "thanks for
+  listening, hika" -> natural "You are so welcome, Hikasha..." (no name
+  commentary); facts=5 (self only), episodes=1, no false preference facts; 0
+  fallbacks. Docs/worklog updated. Committing+pushing, then restoring clean
+  runtime DB again.

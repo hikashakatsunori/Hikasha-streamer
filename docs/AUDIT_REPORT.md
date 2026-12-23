@@ -135,7 +135,13 @@ are superseded; those features and their code/tests/docs were removed.
   Explicit reminders ("remember that my passport expires in March") support
   later corrections ("actually my passport expires in April, not March"):
   the new reminder supersedes the old row (history preserved, active recall
-  shows April).
+  shows April). "I feel like ..." is no longer mined as a preference (blocked
+  by removing `feel` from the preference prefix regex and adding pronoun/clause
+  prefixes to `_BAD_PREF_STARTS`; startup cleanup also deactivates such legacy
+  junk facts). Emotion cues now map "not good enough", "might quit" and "just
+  want to sleep" to low-mood states (sympathetic/soft tags), and "finally" no
+  longer implies excitement by itself; persona says not to comment on her name
+  when Hikasha calls her Hika.
 - Seeded persistent Hika self facts (rainy days, sweet snacks, cats, favorite
   food ramen, warm tea; the earlier "clumsy in the kitchen" trait was removed
   because the model overused it and `cleanup_core_self_facts()` deactivates

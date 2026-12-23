@@ -96,8 +96,12 @@ def extract_profile_rules(t: str, add, add_explicit_reminder) -> None:
     # ---- preferences --------------------------------------------------------
     # Allow natural phrasing: "I think I enjoy ...", "I also usually enjoy ...",
     # "I'm really into ...", "I'm a big fan of ...", "I prefer ...".
+    # NOTE: "I feel like ..." is NOT a preference ("I feel like X" is a state
+    # or desire, e.g. "I feel like I'm not good enough" / "I feel like eating
+    # pizza"); keep "feel" out of the optional prefix and require explicit
+    # "I think/guess/suppose [that] I like ..." phrasing instead.
     pos_pat = re.compile(
-        r"\bi(?:\s+(?:think|feel|guess|suppose))?\s+(?:i\s+)?"
+        r"\bi(?:\s+(?:think|guess|suppose))?\s+(?:i\s+)?"
         r"(?:(?:also|usually|mostly|generally|often|sometimes|really|absolutely|kinda|kind of|actually|just|simply|still)\s+)*"
         r"(like|love|enjoy|adore|prefer)\s+([^.,!?;]{2,70})",
         re.IGNORECASE,
