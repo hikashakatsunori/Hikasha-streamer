@@ -232,8 +232,10 @@ and "rough day" user emotion -> sympathetic speech tag.
 - **Memory real-mode E2E (default `local` viewer, desktop flow):** write 14/14,
   verify 10/10 after updating the test to the real default product identity
   (Hikasha is the default viewer; startup re-seeds 4 core identity + 5 self
-  facts) and fixing superseded-fact cleanup so `memory_embeddings` rows stay
-  1:1 with active facts (no orphan rows) even when a fact is updated/superseded.
+  facts and the name fact dedupes instead of superseding). Fact version
+  history keeps old embedding vectors by design (verified in Embedding E2E:
+  "old vector retained for history"); topic-summary updates clean up their own
+  superseded vectors; active-fact coverage stays 100%.
 - **Memory E2E (cross-session, `--confirm-clear`):** 13/13 passed: facts
   (name/job/boss/favorite), 2 episodes, recall across a new session for name,
   job, favorite food, boss name and "do you remember what my boss did?"

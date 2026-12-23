@@ -460,3 +460,14 @@ user questions during this period.
   viewer API shows only the 5 self:core:* facts, cleanup uses plain hard clear.
   Re-run: Memory E2E 13/13 PASS; DB empty after cleanup. Committed+pushed
   docs/tests. NEXT: re-run memory_real_mode + embedding_e2e on latest code.
+- 22:52 | Re-ran memory_real_mode on latest code: write 14/14, verify 10/10.
+  Embedding E2E: prepare 26/26, verify 23/24 — one failure: "old vector
+  retained for history" because my earlier supersede-embedding DELETE removed
+  historical vectors that the versioned-fact history feature intentionally
+  retains. Reverted both embedding deletes in `store_facts.py` (old version
+  vectors stay for history; retrieval uses active facts only; topic-summary
+  updates still clean their own superseded vectors; cleanup of obsolete
+  core-self/low-value facts still deletes embeddings). Re-ran embedding E2E:
+  prepare 26/26, verify 24/24; re-ran memory_real_mode: 14/14 + 10/10. Both
+  pass. Docs corrected. Comitting + pushing revert. Runtime DB empty after
+  test cleanup (final restore pending).

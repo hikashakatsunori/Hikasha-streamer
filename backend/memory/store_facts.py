@@ -42,11 +42,9 @@ class MemoryFactsMixin:
                 "UPDATE facts SET active=0, superseded_by=?, superseded_at=? WHERE id=?",
                 (int(new_id), now, int(r[0])),
             )
-            # Keep embedding rows in sync with active fact versions (no orphans).
-            self._conn.execute(
-                "DELETE FROM memory_embeddings WHERE memory_kind='fact' AND memory_id=?",
-                (int(r[0]),),
-            )
+            # Embedding rows of superseded versions are intentionally retained
+            # for fact history (versioned rows stay auditable/re-embeddable;
+            # retrieval only ever selects active facts).
 
     def _insert_fact_locked(
         self,
@@ -145,12 +143,8 @@ class MemoryFactsMixin:
                 "UPDATE facts SET active=0, superseded_by=?, superseded_at=? WHERE id=?",
                 (new_id, now, int(existing["id"])),
             )
-            # The superseded version must not leave an orphan embedding row
-            # behind (memory_embeddings rows stay 1:1 with active facts).
-            self._conn.execute(
-                "DELETE FROM memory_embeddings WHERE memory_kind='fact' AND memory_id=?",
-                (int(existing["id"]),),
-            )
+            # Keep the old version's embedding row for fact history (it is
+            # never used for retrieval; only active facts are searched).
             self._deactivate_opposite_pref_locked(cand, new_id, now, viewer_id, scope)
             return {"id": new_id, "changed": True, "created": True, "versioned": True, "superseded_id": int(existing["id"])}
 
