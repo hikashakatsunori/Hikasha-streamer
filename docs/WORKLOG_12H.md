@@ -652,3 +652,12 @@ user questions during this period.
   recall misfire); turn 8 "You haven't been on your trip yet because it is
   this weekend..." coherent; turns 1-6 fine; 0 fallbacks. Docs updated.
   Committing+pushing, then restoring clean runtime DB again.
+- 03:18 | Graceful app-close lifecycle test: started backend on clean DB,
+  launched Electron fresh profile + CDP, sent `Browser.close` via the browser
+  endpoint. Electron exited, `before-quit` called backend shutdown ("shutdown
+  requested via API" 03:18:23 -> "Hikasha backend stopped" 03:18:24),
+  llama-server stopped, ports 8765/8080 closed, 0 electron/node/llama
+  processes left (all within ~12s). Checkpointed DB (integrity ok, 12 active/
+  12 emb) and removed -wal/-shm; only memory.sqlite3 remains. Also verified
+  persona.md == DEFAULT_PERSONA_PROMPT again (4007 chars each). AUDIT updated;
+  committing worklog/docs.

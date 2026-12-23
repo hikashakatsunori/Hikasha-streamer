@@ -290,7 +290,11 @@ below passed:
   fake-media flags: clicking Start call switches the panel to "On call —
   listening…" (orb listening, button "End call") with the backend session
   active; clicking End call returns to "Ready when you are" (orb idle),
-  0 renderer/WS errors.
+  0 renderer/WS errors. Graceful close verified via CDP `Browser.close` with a
+  fresh profile: Electron exits in ~9 s, its `before-quit` calls the backend
+  shutdown endpoint ("shutdown requested via API" -> "Hikasha backend
+  stopped"), llama-server stops and ports 8765/8080 close with no orphan
+  processes.
   (With the user's existing saved profile where the panel was closed, only the
   overlay auto-opens by design; the panel toggles back from tray.)
 - **Long conversation (60 turns, base Q4_K_M, latest run):** avg turn metric
