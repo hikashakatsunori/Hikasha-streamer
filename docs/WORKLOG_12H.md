@@ -283,5 +283,47 @@ user questions during this period.
   bigrams, direct recall, fresh probe results), AUDIT_REPORT (memory/persona/
   lifecycle rows + sections 2.2/2.3/2.5), BENCHMARKS section 5 with evening
   probes, `.env.example` removed duplicate 9000/64 history lines + persona
-  comment. NEXT: full hermetic+frontend suite, live audit battery, then more
-  edge probes.
+  comment. Committed+pushed (`87002fc`).
+- 21:22 | Full hermetic suite (10 tests) PASS; frontend node tests 58/58, lint
+  clean, build OK.
+- 21:24 | Live audit battery part 1 (fresh backend): precision_check OK (9
+  PASS); single_load_audit 18/18; ws_control all passed. Restarted fresh:
+  privacy_audit 12/12; latency_audit 9/9 (health p95 1.78 ms, info 0.95 ms,
+  ping p95 0.19 ms, connect 21.0 ms, typed final 1399.7 ms / llm 1245.4 ms,
+  first TTS 1469.3 ms, transport +0.71 ms, voice est 1958.7 ms); ws_e2e 0
+  errors. Observed reply "I am here, my love." -> later added friend-not-
+  girlfriend persona line + `_PET_NAME_RE` guard and added "rough day" to
+  `_USER_CUES["sad"]` so the speech tag becomes sympathetic rather than
+  playful/teasing.
+- 21:26 | model_controls_e2e 31/31 PASS; alloc 1527 MB after unload/load;
+  TTS 221 int8 layers.
+- 21:28 | embedding_e2e: initial prepare 23/26 failed on stale test
+  assumptions (pre-migration backup absent on already-v2 DB; same-session taco
+  episode no longer re-injected by design; third-person canary fable no longer
+  stored as episode under selective memory). Updated test: backup check accepts
+  already-v2; follow-up check asserts same-session episode NOT re-injected
+  (history carries it); canary changed to first-person story (no fact pattern,
+  memory-worthy, verified no facts extracted). Re-ran: prepare 26/26, verify
+  24/24.
+- 21:33 | memory_real_mode_e2e: initial verify 7/10 because test used Alex as
+  default `local` viewer while startup re-seeds Hikasha core identity/self
+  facts (overwrote profile:name; orphan embedding row left from superseded
+  fact). Fixed product hygiene: `_upsert_fact_locked` and
+  `_deactivate_opposite_pref_locked` now delete the superseded fact's
+  `memory_embeddings` row (1:1 active facts). Updated test to real default
+  identity (Hikasha, core identity hidden from viewer-facing facts_detail, name
+  verified via direct recall) and wait for embeddings. Re-ran: write 14/14,
+  verify 10/10.
+- 21:37 | long_conversation_test --mode ws --turns 60 --clear-memory: PASS;
+  avg 1272.9 ms, median 1104.1 ms, elapsed 76.4 s, wall 195.8 s, fallbacks 0
+  (was 3), attempts>1 3 (was 8), exact/near dup 0/0, closing Q repeats 0/0,
+  multiQ 3, no_question 14, unique sentences 189/192, mean overlap 1.48.
+  Runtime DB now has long-test data (final restore pending at deadline).
+- 21:42 | Added romantic-pet-name guard (`_PET_NAME_RE`: my love/darling/
+  sweetheart/babe/sweetie; honey tea allowed), persona/prompts line "closest
+  friend, not his girlfriend", `_USER_CUES["sad"]` includes rough/bad/hard/
+  terrible/awful day, tests added; conversation_quality + streaming PASS.
+  AUDIT_REPORT section 3 updated with all fresh audit numbers. Committing +
+  pushing this batch (next commit). NEXT: rebuild backend with emotion/guard
+  changes, verify ws_e2e tag on rough day, more edge probes (voice path, start
+  without PTT layout? etc.), real Electron launch check, then final restore.

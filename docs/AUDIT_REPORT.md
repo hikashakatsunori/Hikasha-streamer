@@ -189,8 +189,14 @@ All PASS: `conversation_quality_test.py`, `streaming_pipeline_test.py`,
 New checks include: TTS quantization config aliases, embedding resident
 default, self-pity/empathy guard, invented shared memory/persona guard,
 repeated question detection, low-value goal/transient activity rejection,
-small-talk episode gating, core identity excluded from prompt but direct recall
-works, Hika self memory recall, and "what do you like?" direct recall.
+small-talk/instruction/self-reminder episode gating, core identity excluded
+from prompt but direct recall works, Hika self memory recall, "what do you
+like?" / "do you remember what I like?" direct recall, Hika-vocative and
+amnesia/romantic-pet-name guards, memory-meta guard, stray third-person "he"
+guard, negation-aware extraction ("I didn't say I like cats"), clean favorite
+updates ("is now X"), self-reminder/shared-memory/correction/lost-track
+situation directives, gentle history trimming (~80% of 12000 chars / 80 msgs),
+and "rough day" user emotion -> sympathetic speech tag.
 
 ### 3.2 Live backend audits
 - **Precision:** OK (Qwen3.5-4B base Q4_K_M; TTS int8 weight-only 221 layers;
@@ -202,32 +208,52 @@ works, Hika self memory recall, and "what do you like?" direct recall.
 - **Privacy:** 12/12 passed after updating the canary turn to a
   memory-worthy personal sentence (so it is stored as a RAM-only episode and
   verified absent from SQLite/logs; TTS returned in memory; no runtime files).
-- **Latency:** 9/9 passed. REST `/health` p95 3.04 ms, `/api/info` p95 2.52 ms,
-  WS ping p95 0.29 ms, connect->ready 26.1 ms, transport overhead +0.90 ms;
-  typed turn send->`assistant_final` 1163.8 ms (server llm 880.8 ms), first
-  TTS binary 1352.5 ms; voice turn ASR 678.5 ms + LLM 885.5 ms + TTS first
-  frame 373.7 ms = 2402 ms estimated voice-to-first-audio incl. 400 ms
-  endpoint.
+- **Latency:** 9/9 passed. REST `/health` p95 1.78 ms, `/api/info` p95 0.95 ms,
+  WS ping p95 0.19 ms, connect->ready 21.04 ms, transport overhead +0.71 ms;
+  typed turn send->`assistant_final` 1399.7 ms (server llm 1245.4 ms), first
+  TTS binary 1469.3 ms; voice turn ASR 371.7 ms + LLM 1106.7 ms + TTS first
+  frame 62.5 ms = pipeline first audio 1558.7 ms, ~1958.7 ms estimated
+  voice-to-first-audio incl. 400 ms endpoint.
 - **WS control / e2e:** control-plane checks passed; e2e session 0 errors;
   barge-in opt-in cancellation and new-turn audio verified.
 - **Model controls:** 31/31 passed; unload/load all leaves all models loaded;
-  TTS reloads quantized with 221 int8 layers; GPU process allocated ~1530 MB
-  (vs ~3300 MB with the old unload leak).
-- **Long conversation (60 turns, base Q4_K_M):** avg turn metric 1263.8 ms,
-  median 1194.8 ms, summary elapsed 75.8 s, wall 198.5 s including TTS pacing,
-  fallbacks 3, retries 8, exact/near duplicates 0/0, repeated closing
-  questions 0, multi-question 5, unique sentences 186/187, mean overlap 1.32.
-- **Memory probe:** 9 turns stored 1 episode and 2 viewer facts + topic
-  summary; embeddings 19/19 current, resident true; direct recall answered
-  favorite snack (mango sticky rice), learning piano, Hika's likes (cats;
-  sweet snacks) and Hika's baked cookies correctly.
-- **Empty-conversation probe (user-log scenario):** base model produces
-  varied cute/ordinary stories when asked to lead, no "what's on your mind?"
-  loop, no role swap, question turns are answered; 0 rejections in the final
-  17-turn run.
-- **Clean runtime DB:** 12 active facts (3 prefs + 4 core identity + 5 Hika
-  self facts), 12/12 embeddings current, 0 episodes, only `memory.sqlite3`
-  present; backend/llama-server stopped, ports closed.
+  TTS reloads quantized with 221 int8 layers; GPU process allocated ~1527 MB
+  after reload (vs ~3300 MB with the old unload leak).
+- **Embedding E2E (two-phase, fresh DB):** prepare 26/26, verify 24/24
+  (semantic paraphrase retrieval, viewer isolation, favorite-attribute
+  rejection, self-memory scope, force reindex, viewer-scoped/full clear,
+  streaming voice with hybrid retrieval).
+- **Memory real-mode E2E (default `local` viewer, desktop flow):** write 14/14,
+  verify 10/10 after updating the test to the real default product identity
+  (Hikasha is the default viewer; startup re-seeds 4 core identity + 5 self
+  facts) and fixing superseded-fact cleanup so `memory_embeddings` rows stay
+  1:1 with active facts (no orphan rows) even when a fact is updated/superseded.
+- **Long conversation (60 turns, base Q4_K_M):** avg turn metric 1272.9 ms,
+  median 1104.1 ms, summary elapsed 76.4 s, wall 195.8 s including TTS pacing,
+  fallbacks 0, retries 3, exact/near duplicates 0/0, repeated closing
+  questions 0/0, multi-question 3, replies without a question 14, unique
+  sentences 189/192, mean overlap 1.48.
+- **Replayed user-log probe (43 turns, fresh viewer `logfix3`):** 0 fallbacks,
+  0 role swaps/stray "he"/"Hika" vocatives/random self-fact injections; accepts
+  "Little Do You Know" after corrections; ramen/bath/heater/honey-tea continuity
+  holds; memory only 5 seeded self facts + 1 meaningful episode (tired/sleepy),
+  no false `pref:pos:cats` or bogus "cats" topic.
+- **Natural conversation probe (35 turns, fresh viewer `probe_nat2`):**
+  0 fallbacks, 14/14 direct recalls correct (name, job, snack + update, guitar,
+  bookshelf, "what do you know about me?" summary, creator, location, self
+  likes, finished project); "remember that you baked cinnamon cookies" is
+  acknowledged as Hika's own memory; false shared-memory claim ("that time we
+  went to the beach last week") gets "I don't remember us going to the beach
+  last week. Maybe we were just talking about it?"; 7 meaningful episodes,
+  clean facts.
+- **Local-path probe (default `local` viewer, restored clean DB):** name,
+  location, creator, "what do I like?", "what kind of games do I like?",
+  "do you remember what I like?", Hika's likes and favorite food all answered
+  deterministically; "what did you bake?" honest; "you go first" leads; 0 new
+  episodes, 12/12 embeddings current.
+- **Clean runtime DB (final restore):** 12 active facts (3 prefs + 4 core
+  identity + 5 Hika self facts), 12/12 embeddings current, 0 episodes, only
+  `memory.sqlite3` present; backend/llama-server stopped, ports closed.
 
 ### 3.3 Frontend
 - `node --test tests/`: 58 pass, 0 fail.

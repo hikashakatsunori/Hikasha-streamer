@@ -71,6 +71,7 @@ _USER_CUES = {
     "sad": [
         "sad", "down", "depressed", "lonely", "crying", "cried", "hurt", "heartbroken", "miss",
         "miserable", "hopeless", "feeling low", "feel low", "feeling kinda down", "feel down",
+        "rough day", "bad day", "hard day", "terrible day", "awful day", "rough day at work",
     ],
     "angry": [
         "angry", "furious", "pissed", "hate", "ridiculous", "unfair", "not fair", "mad",

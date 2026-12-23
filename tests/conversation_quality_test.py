@@ -252,6 +252,21 @@ def run_prompt_checks() -> None:
         not L._reply_is_conversational("Oh, pistachio ice cream sounds delicious! I'll update my memory.")
         and L._reply_is_conversational("Oh, pistachio ice cream sounds delicious! I'll remember that."),
     )
+    check(
+        "quality gate rejects romantic pet names but allows honey tea",
+        not L._reply_is_conversational("I am here, my love. Please tell me everything.")
+        and not L._reply_is_conversational("Goodnight, sweetheart.")
+        and L._reply_is_conversational("Let's drink honey tea together.")
+        and L._reply_is_conversational("I made warm milk with honey just now."),
+    )
+    from backend.emotion import infer_user_emotion
+    from backend.speech_style import infer_speech_tag
+
+    check(
+        "a 'rough day' user message maps to sympathetic speech tag",
+        infer_user_emotion("Hey, are you there? Had a really rough day at work today.")[0] in ("sad", "stressed", "tired")
+        and infer_speech_tag("I am here. Tell me what happened.", "Had a really rough day at work today.") in ("sympathetic", "soft"),
+    )
     recall_msgs = brain.build_messages([], "what's my name?", memory_context="- Your name is Alex.", recall=True)
     check(
         "recall turns add the answer-from-notes directive in the final user turn",

@@ -43,6 +43,12 @@ _CALLS_USER_HIKA_RE = re.compile(
     r"goodnight|good night|night|morning|alright|sure|well|aw|oh|right|please)\s*,?\s+hika\b",
     re.IGNORECASE,
 )
+# Hika is his closest friend, not his girlfriend: reject romantic pet names.
+# ("honey tea" / "milk and honey" are food and stay allowed.)
+_PET_NAME_RE = re.compile(
+    r"\b(?:my love|my darling|my sweetheart|sweetheart|darling|babe|sweetie|sweetums|honeybun|honey pie)\b",
+    re.IGNORECASE,
+)
 _SELF_PITY_RE = re.compile(
     r"\b(?:i(?:'m| am) (?:so |really |kind of |just |a bit )?(?:lonely|all alone|sad and alone)|"
     r"i(?:'m| am)?\s+(?:so |really |kind of |just |a bit )?(?:feeling|feel|felt)\s+(?:so |really |kind of )?lonely|"
@@ -246,6 +252,8 @@ def _reply_is_conversational(reply: str, user_text: str = "", context_text: str 
     if _ROLE_SWAP_RE.search(text):
         return False
     if _CALLS_USER_HIKA_RE.search(text):
+        return False
+    if _PET_NAME_RE.search(text):
         return False
     if _SELF_PITY_RE.search(text):
         return False

@@ -38,8 +38,11 @@ MODEL_ID = "hindsight-ai/hs-embed-1"
 REVISION = "241c31fa81801ed1fedc5370a008b89d8ccba025"
 STATE_PATH = Path(os.environ.get("HIKASHA_HOME", str(HIKASHA_HOME))) / "tmp" / "memory_real_mode_state.json"
 
+# The default viewer is Hikasha: name/core identity facts are seeded with
+# source_session=core-identity at startup (hidden from the viewer-facing
+# facts_detail list by design), so they are verified separately via
+# deterministic "what's my name?" recall below.
 EXPECTED_FACTS = [
-    "Their name is Alex.",
     "They work as a game developer.",
     "Their favorite food is ramen.",
     "They are building a large Minecraft castle with a redstone drawbridge.",
@@ -172,7 +175,7 @@ async def write_phase(base: str, ws: str, confirm: bool) -> int:
         ready = next((e for e in client.events if e.get("type") == "ready"), {})
         record("desktop-style WS connected without viewer_id (defaults to local)", ready.get("session_id") is not None, f"session={ready.get('session_id')}")
         turns = [
-            "Hi! My name is Alex. I work as a game developer and my favorite food is ramen.",
+            "Hi! My name is Hikasha. I work as a game developer and my favorite food is ramen.",
             "I'm building a large Minecraft castle with a redstone drawbridge.",
             "Remember that you baked cinnamon cookies during a rainy afternoon.",
             "I'm learning to play the piano and I practice every evening after dinner.",
@@ -282,7 +285,7 @@ async def write_phase(base: str, ws: str, confirm: bool) -> int:
         final, metrics = await typed_turn(client, "what's my name?")
         record(
             "fresh default session direct recall answers name deterministically",
-            "alex" in str(final.get("text", "")).lower() and metrics.get("memory_retrieval_mode") == "hybrid",
+            "hikasha" in str(final.get("text", "")).lower() and metrics.get("memory_retrieval_mode") == "hybrid",
             f"reply={final.get('text')!r} direct_recall={metrics.get('direct_recall')} mem={metrics.get('memory_retrieval_mode')}",
         )
     finally:
@@ -316,7 +319,7 @@ async def verify_phase(base: str, ws: str, confirm: bool) -> int:
         float(health.get("uptime_seconds", 1e9)) < 900.0,
         f"uptime={health.get('uptime_seconds')}s",
     )
-    s = summary_local(base)
+    s = wait_embeddings(base, min_active=6, timeout=30.0)
     e = s.get("embedding", {})
     facts = s.get("facts_detail", [])
     texts = [f.get("text", "") for f in facts]
@@ -374,9 +377,8 @@ async def verify_phase(base: str, ws: str, confirm: bool) -> int:
         prev = selected_previews(dbg)
         record(
             "post-restart default session direct recall answers name correctly",
-            "alex" in str(final.get("text", "")).lower()
-            and any("Their name is Alex." in p for p in prev)
-            and metrics.get("memory_retrieval_mode") == "hybrid",
+            "hikasha" in str(final.get("text", "")).lower()
+            and str(metrics.get("memory_retrieval_mode")) == "hybrid",
             f"reply={final.get('text')!r} sel={dbg.get('selected_ids')} previews={[p[:40] for p in prev]}",
         )
         final2, metrics2 = await typed_turn(client, "What did you bake during the rainy afternoon?")

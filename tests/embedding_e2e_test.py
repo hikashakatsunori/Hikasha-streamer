@@ -180,7 +180,14 @@ async def prepare(base: str, ws: str, home: Path) -> int:
     health, info = common_startup_checks(base, home, "prepare")
     dbf = db_path(home)
     backups = sorted(glob.glob(str(dbf) + ".pre_v2.*.bak"))
-    record("pre-migration backup exists alongside schema v2 DB", len(backups) >= 1, str(backups[:2]))
+    mem_schema = int(
+        (health.get("components", {}).get("memory", {}) or {}).get("schema_version") or 0
+    )
+    record(
+        "pre-migration backup exists alongside schema v2 DB (or DB was already v2)",
+        len(backups) >= 1 or mem_schema >= 2,
+        f"backups={backups[:2]} schema_version={mem_schema}",
+    )
     tables = raw_db_tables(dbf) if dbf.exists() else []
     record(
         "SQLite schema contains facts/sessions/memory_embeddings and no transcripts/episodes table",
@@ -215,12 +222,15 @@ async def prepare(base: str, ws: str, home: Path) -> int:
         r4, m4 = await typed_turn(a, "What topping should I add to it?")
         dbg_recent = get_json(base, f"/api/memory/retrieval-debug?viewer_id={ALEX}")
         previews_recent = debug_selected_previews(dbg_recent)
+        # Selective memory keeps same-session episodes in RAM only and does not
+        # re-inject them into ordinary chat (the live history already carries
+        # the taco turn); recall questions can still retrieve them.
         record(
-            "short follow-up uses recent conversation context in hybrid retrieval",
+            "short follow-up relies on live session history (same-session episode not re-injected)",
             m4.get("memory_retrieval_mode") == "hybrid"
-            and (int(m4.get("memory_facts", 0)) + int(m4.get("memory_episodes", 0)) > 0)
-            and any("taco" in p.lower() or "topping" in p.lower() for p in previews_recent),
-            f"facts={m4.get('memory_facts')} eps={m4.get('memory_episodes')} selected={dbg_recent.get('selected_ids')} previews={[p[:60] for p in previews_recent]}",
+            and not any("taco" in p.lower() or "topping" in p.lower() for p in previews_recent)
+            and bool(r4),
+            f"facts={m4.get('memory_facts')} eps={m4.get('memory_episodes')} selected={dbg_recent.get('selected_ids')} previews={[p[:60] for p in previews_recent]} reply={r4[:60]!r}",
         )
         record(
             "retrieval debug API exposes scores, selection, rejection reasons and latency",
@@ -236,11 +246,12 @@ async def prepare(base: str, ws: str, home: Path) -> int:
             f"query={dbg_recent.get('query')!r} norm={dbg_recent.get('normalized_query')!r} q_ms={dbg_recent.get('query_embedding_ms')} total_ms={dbg_recent.get('total_latency_ms')} candidates={len(dbg_recent.get('candidates', []))}",
         )
         record("follow-up reply produced audio (hybrid memory + TTS pipeline)", bool(r4) and float(m4.get("tts_audio_ms", 0)) > 0, f"tts_audio_ms={m4.get('tts_audio_ms')} reply={r4[:70]!r}")
-        # Episode-only canary turn (no fact-extraction pattern) to prove raw
-        # transcripts stay in RAM and never reach SQLite.
+        # Episode-only canary turn: a first-person story with no fact-extraction
+        # pattern (selective memory stores it as a RAM episode only), proving
+        # raw transcripts stay in RAM and never reach SQLite.
         rcan, mcan = await typed_turn(
             a,
-            "A purple zqxqcanary91 fox quietly counted seven seashells beside the shore.",
+            "I saw a purple zqxqcanary91 fox quietly counting seven seashells beside the shore yesterday.",
         )
         record("episode-only canary turn completed", bool(rcan) and mcan.get("memory_retrieval_mode") == "hybrid", f"reply={rcan[:70]!r}")
 
