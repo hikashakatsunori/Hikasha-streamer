@@ -427,8 +427,8 @@ class DirectRecallMixin:
                     )
             summary = [
                 f for f in facts
-                if f.get("category") in ("profile", "person", "pet", "favorite", "event")
-            ][:4]
+                if f.get("category") in ("profile", "person", "pet", "favorite", "activity", "event", "goal")
+            ][:5]
             if summary:
                 pieces = [_lower_first(_strip_end_punct(_fact_text_for_recall(f["text"]))) for f in summary]
                 core = "I remember that " + ", ".join(pieces[:-1]) + (", and " if len(pieces) > 1 else "") + pieces[-1] + "."
@@ -510,6 +510,8 @@ class DirectRecallMixin:
             low_ep = ep_text.lower()
             if any(w in low_ep for w in ("rough", "hard", "tired", "exhausted", "sad", "stressed", "died", "sick", "lost", "worried", "hate", "angry", "fired")):
                 follows = ["How are you feeling about that now?", "Is there anything I can do to help?", "Do you want to talk about it?", "Are you doing any better now?", "What would help the most right now?"]
+            elif re.search(r"\b(?:this weekend|tomorrow|tonight|next week|next month|going to|gonna|planning to|plan to|will)\b", low_ep):
+                follows = ["How's it going with that?", "What part are you working on?", "When are you starting?", "What's the plan for it?", "What do you need for it?"]
             else:
                 follows = ["What happened after that?", "How did that turn out?", "What else happened with that?", "What did you do next?", "How did you feel about that?", "What came of it?", "Is there more to that story?", "What else do you remember about it?"]
             return result("episode", core, follows, ep=best_ep)

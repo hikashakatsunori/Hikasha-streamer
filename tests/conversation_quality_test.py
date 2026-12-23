@@ -73,7 +73,7 @@ def run_cleanup_checks() -> None:
 def run_quality_checks() -> None:
     check("quality gate accepts natural short reactions", L._reply_is_conversational("no way, that's great!") and L._reply_is_conversational("nice."))
     check("quality gate rejects empty and boilerplate", not L._reply_is_conversational("") and not L._reply_is_conversational("As an AI language model, how can I help?"))
-    check("quality gate rejects role swap", not L._reply_is_conversational("I built you, remember?") and not L._reply_is_conversational("I'm not Hika."))
+    check("quality gate rejects role swap", not L._reply_is_conversational("I built you, remember?") and not L._reply_is_conversational("I'm not Hika.") and not L._reply_is_conversational("Oh, I know your name! I made you after all."))
     check(
         "quality gate rejects self-pity / no-friends persona breaks",
         not L._reply_is_conversational("it makes me feel so lonely sometimes.")
@@ -234,14 +234,23 @@ def run_prompt_checks() -> None:
         [],
     )
     lost_dir = brain._situation_directive("What are you talking about before you wake up? You were cooking the ramen.", [])
+    self_rem_dir = brain._situation_directive("remember that you baked cinnamon cookies yesterday.", [])
+    shared_mem_dir = brain._situation_directive("that time we went to the beach last week was so fun, right?", [])
     check(
-        "situation directives cover corrections and lost-track challenges without firing on normal questions",
+        "situation directives cover corrections, lost-track, self reminders and shared-memory checks",
         "Accept his exact words" in corr_dir
         and "Do not say you forgot" in lost_dir
+        and "reminding YOU, Hika" in self_rem_dir
+        and "do not pretend to remember" in shared_mem_dir
         and "just asked you a question" in brain._situation_directive("what did you do today?", [])
         and "Accept his exact words" not in brain._situation_directive("what did you do today?", [])
         and "Accept his exact words" not in brain._situation_directive("What do you mean, you? Gentil today.", []),
-        f"corr={corr_dir[:60]!r} lost={lost_dir[:60]!r}",
+        f"corr={corr_dir[:40]!r} lost={lost_dir[:40]!r} self={self_rem_dir[:40]!r} shared={shared_mem_dir[:40]!r}",
+    )
+    check(
+        "assistant-speak guard rejects 'I'll update my memory' meta talk",
+        not L._reply_is_conversational("Oh, pistachio ice cream sounds delicious! I'll update my memory.")
+        and L._reply_is_conversational("Oh, pistachio ice cream sounds delicious! I'll remember that."),
     )
     recall_msgs = brain.build_messages([], "what's my name?", memory_context="- Your name is Alex.", recall=True)
     check(
@@ -497,6 +506,25 @@ def main() -> int:
             and any(c.key == "pref:pos:tea" for c in contrast)
             and any(c.key == "pref:neg:coffee" for c in contrast),
             f"denied={[(c.key, c.value) for c in denied]} contrast={[(c.key, c.value) for c in contrast]}",
+        )
+        fav_now = extract_fact_candidates("actually my favorite snack is now pistachio ice cream")
+        check(
+            "favorite update 'is now X' stores clean value X",
+            any(c.key == "favorite:snack" and c.text == "Their favorite snack is pistachio ice cream." for c in fav_now),
+            str([(c.key, c.text) for c in fav_now]),
+        )
+        eps_before_rem = mem.stats()["episodes"]
+        rem_meta = mem.record_turn(
+            session_id="s7",
+            turn_id="rem-self",
+            user_text="remember that you baked cinnamon cookies yesterday.",
+            assistant_text="Okay!",
+        )
+        check(
+            "explicit self reminder stores the self fact but not a user episode",
+            rem_meta.get("episode_recorded") is False and mem.stats()["episodes"] == eps_before_rem
+            and any("baked cinnamon cookies" in t for t in [f.get("text", "") for f in mem._facts if f.get("scope") == "self"]),
+            f"meta={rem_meta} episodes={mem.stats()['episodes']} expected_base={eps_before_rem}",
         )
         transient = extract_fact_candidates("I'm making some pasta for dinner.")
         check(

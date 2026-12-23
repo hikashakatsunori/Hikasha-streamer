@@ -177,6 +177,7 @@ def extract_profile_rules(t: str, add, add_explicit_reminder) -> None:
             continue
         thing, value = _clean_value(m.group(1)).lower(), _clean_value(m.group(2))
         thing = _singularize_thing(thing)
+        value = re.sub(r"^(?:now|currently|actually|really|still)\s+", "", value, flags=re.IGNORECASE).strip()
         if thing and value:
             add(f"favorite:{_norm_value(thing)}", "favorite", f"Their favorite {thing} is {value}", value)
 

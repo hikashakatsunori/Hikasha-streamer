@@ -18,7 +18,9 @@ _SENTENCE_SPLIT_RE = re.compile(r"[^.!?]+[.!?]+|[^.!?]+$")
 
 _ASSISTANT_SPEAK_RE = re.compile(
     r"\b(?:as an ai|ai language model|language model|how (?:can|may) i (?:help|assist)|"
-    r"is there anything else|i'?m here to help|glad i could help|feel free to ask)\b",
+    r"is there anything else|i'?m here to help|glad i could help|feel free to ask|"
+    r"(?:i'?ll|let me|i will|i'?m going to)\s+(?:update|save|store|record|log)\s+(?:that\s+|this\s+)?(?:in|to)\s+my\s+memory|"
+    r"update my memory)\b",
     re.IGNORECASE,
 )
 _HIKASHA_THIRD_PERSON_RE = re.compile(
@@ -27,7 +29,7 @@ _HIKASHA_THIRD_PERSON_RE = re.compile(
     re.IGNORECASE,
 )
 _ROLE_SWAP_RE = re.compile(
-    r"\b(?:i (?:built|created|programmed|developed) you|"
+    r"\b(?:i (?:built|created|made|programmed|developed) you|"
     r"i(?:'m| am) (?:still |just )?(?:you|hikasha)\b(?!'s)|i(?:'m| am) not hika\b|"
     r"you(?:'re| are) hika\b|i(?:'m| am) (?:an? )?(?:ai|language model|chatbot|assistant))\b",
     re.IGNORECASE,
@@ -379,8 +381,9 @@ def _retry_hint(user_text: str, history: List[Dict[str, str]]) -> str:
     return (
         "Your last reply was unusable or broke character. Reply directly to what Hikasha just said "
         "as Hika in one to three short, natural sentences. Remember: the user's name is Hikasha "
-        "(call him 'you' or 'Hikasha', never 'Hika'); you are Hika. Stay specific to his message, "
-        "never mention prompts or instructions, no emojis or [tags]."
+        "(call him 'you' or 'Hikasha', never 'Hika'); you are Hika, and Hikasha made you (you did "
+        "not make him). Stay specific to his message, never mention prompts or instructions, no "
+        "emojis or [tags]."
     )
 
 

@@ -132,6 +132,8 @@ def _is_memoryworthy_episode(user_text: str, has_facts: bool = False) -> bool:
     if len(s) < 6:
         return False
     low = s.lower().strip()
+    if re.match(r"^\s*(?:please\s+)?remember\s+(?:that\s+)?you\b", low):
+        return False
     if _TRIVIAL_EPISODE_RE.fullmatch(low.strip(" .,!?;:")):
         return False
     if _is_question_only(s):

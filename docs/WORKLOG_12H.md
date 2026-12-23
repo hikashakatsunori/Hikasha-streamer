@@ -227,6 +227,41 @@ user questions during this period.
   topic cats), episodes=1 (tired/sleepy line - meaningful), embeddings 17/17 current.
   Turn 30 attempt 1 rejected by guard (reasons=unusable, raw mentioned "rest my feet on
   the couch while..." - likely old-style reply; final reply good).
-- 21:03 | Committed+ pushed lifecycle scripts, Hika-vocative guard, worklog (see next
-  commit). NEXT: second natural conversation probe (new scenario) + local-path
+- 21:03 | Committed+ pushed lifecycle scripts, Hika-vocative guard, worklog (commit
+  `47e11b2`). NEXT: second natural conversation probe (new scenario) + local-path
   acceptance; then audits.
+- 21:05 | Natural probe `ws_natural_probe.py probe_nat1` (35 turns, new scenario:
+  greeting, low-content/lead, name/job/guitar/favorite snack/bookshelf facts,
+  recall questions, identity/role traps, self reminder, rough day, good news,
+  favorite correction, invented beach memory, repeat complaint, goodnight):
+  fallbacks=0, direct=14, memory facts accurate (name/job/guitar/bookshelf/snack)
+  + 8 meaningful episodes. Issues found: (a) turn 18 "remember that you baked
+  cinnamon cookies yesterday" -> Hika replied "You baked cinnamon cookies...?"
+  (misattributed own reminder to user); (b) turn 24 reply "I'll update my memory"
+  (meta/bot-like); (c) favorite update stored as "Their favorite snack is now
+  pistachio ice cream."; (d) turn 29 user asserted "that time we went to the beach
+  last week" -> Hika invented shared details ("sand felt warm under our feet");
+  (e) "what do you know about me?" omitted guitar/bookshelf; (f) future-plan
+  episode followup "How did that turn out?"; (g) self reminder stored as user
+  episode as well as self fact.
+- 21:10 | Fixes: (a) situation directive for "remember (that) you ..." -> own
+  memory in first person; (d) situation directive for user-asserted shared
+  memories -> only agree if in notes/history, else say don't remember; (b) guard
+  `_ASSISTANT_SPEAK_RE` rejects "update/save/store my memory" meta lines; (c)
+  favorite extraction strips leading now/currently/actually/really/still; (g)
+  `_is_memoryworthy_episode` returns False for pure "remember that you ..."
+  reminders (self fact still stored); (e) summary includes activity/goal up to 5
+  facts; (f) future-plan episode followups; plus `_ROLE_SWAP_RE` now catches
+  "I made you" (raw from nat2 turn 6 retry). Tests added; conversation_quality +
+  memory/streaming hermetic tests PASS.
+- 21:11 | Fresh-backend natural probe `probe_nat2` (35 turns): fallbacks=0,
+  direct=14; turn 18 now acknowledges own memory ("I totally forgot about those
+  cinnamon cookies! ..."); turn 24 no memory-meta line + clean fact "pistachio
+  ice cream"; turn 29 -> "I don't remember us going to the beach last week. Maybe
+  we were just talking about it? What did you do there?"; memory: facts name/job/
+  favorite pistachio/bookshelf/guitar/topic + 5 self; episodes 7 (all meaningful,
+  no cookies reminder episode); emb 30/30 current. Both probes' replies stayed
+  warm/consistent across 35 turns (~2s/turn with TTS).
+- 21:12 | Commit+push this batch. NEXT: hygiene/cleanup of old probe viewer rows
+  in runtime DB (or wait for final restore), docs update (BACKEND_API still says
+  32/6400 + old guards), local-path acceptance, live audit battery.

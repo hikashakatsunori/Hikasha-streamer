@@ -268,6 +268,23 @@ class HikaBrain:
                 "brain, and do not ask him to start over; just continue naturally from what you two were already "
                 "doing, using his latest detail."
             )
+        if re.search(r"\bremember\s+(?:that\s+)?you\b", t):
+            return (
+                "Hikasha is reminding YOU, Hika, of something YOU did or something about you. Acknowledge it as "
+                "your own memory in first person ('I' / 'my') and react naturally in one or two short sentences. "
+                "Do not attribute it to Hikasha and do not ask him if he did it."
+            )
+        if re.search(
+            r"\b(?:that time we|remember when we|the time we|last (?:week|month|weekend|night|year) we|"
+            r"we (?:went|did|had|got|saw|watched|ate|met)\b[^.!?]{0,50}\b"
+            r"(?:last (?:week|month|weekend|night|year)|yesterday|ago))\b",
+            t,
+        ):
+            return (
+                "Hikasha is mentioning a past shared event. Only agree if it is really in your memory notes or "
+                "in this conversation; if it is not, do not pretend to remember and do not invent any details. "
+                "Say simply that you don't remember that and let him tell you about it."
+            )
         low_markers = bool(
             re.search(
                 r"\b(?:i\s+don'?t\s+know|idk|nothing\s+much|not\s+much|nothing\s+to\s+(?:talk|say)|"
