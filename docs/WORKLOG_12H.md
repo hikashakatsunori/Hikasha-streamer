@@ -528,3 +528,27 @@ user questions during this period.
   backend with probe_* viewers only if valuable (then restore DB again), or
   light doc/repo review; reserve final hour for full audit battery + clean
   restore + final report at 08:42.
+- 23:32 | FULL LIVE AUDIT BATTERY RE-RUN ON FINAL CODE (latest guards/facts/
+  clear-reseed): backend fresh starts on clean DB.
+  precision_check OK; single_load 18/18; ws_control all passed;
+  (fresh restart) privacy 12/12; latency 9/9 (health p95 1.72 ms, info 0.97 ms,
+  ping 0.16 ms, connect 20.0 ms, typed final 709.5 ms / llm 558.3 ms, first TTS
+  792.6 ms, transport +0.72 ms, voice ASR 362.6 + llm 1973.2 + first frame
+  72.1 = pipeline 2429.1 ms, est 2829.1 ms); ws_e2e 0 errors;
+  model_controls 31/31 (alloc 1526 MB, reserved 1880 MB);
+  memory_clear_reseed 12/12; memory_e2e 13/13; vram_stability 8/8
+  (reserved 1880/1884/1880, alloc 1534->1542, min free 1015, trims 45->50,
+  failures 0);
+  long_conversation 60 turns: avg 1308.0 ms, median 1050.5 ms, elapsed 78.5 s,
+  wall 194.0 s, fallbacks 0, retries 0, dup 0/0, closingQ 0/0, multiQ 5,
+  no_question 21, unique 204/206, overlap 1.77;
+  memory_real_mode write 14/14, verify 10/10;
+  embedding_e2e prepare 26/26, verify 24/24.
+- 23:55 | Restored/pruned clean runtime DB again after the battery: backup ->
+  start seeds 12 -> stop -> prune (16 rows->12 active, 12 embeddings) ->
+  checkpoint TRUNCATE -> integrity_check ok -> only memory.sqlite3 present;
+  12 active facts (5 self core, 3 prefs, 4 core identity), 0 episodes; backend/
+  llama-server/Electron stopped; ports 8765/8080 closed. AUDIT_REPORT/
+  CONVERSATION_CONSISTENCY/BENCHMARKS refreshed with latest battery numbers.
+  Committing+pushing. Remaining until deadline: light checks only, then final
+  verification + report at 08:42.

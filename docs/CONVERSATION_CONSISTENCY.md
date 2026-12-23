@@ -175,23 +175,23 @@ afterward if needed.
 
 ## 3. Final live results (full WS pipeline, Qwen3.5-4B base Q4_K_M)
 
-### 60-turn run (latest, `--mode ws --turns 60 --clear-memory`)
+### 60-turn run (latest re-run, `--mode ws --turns 60 --clear-memory`)
 
 | Metric | Result |
 |---|---:|
-| Summary elapsed (`total_turn_ms` sum) | 76.4 s |
-| Average turn metric | **1272.9 ms** |
-| Median turn metric | **1104.1 ms** |
-| Wall clock for 60 turns (incl. TTS pacing) | 195.8 s |
+| Summary elapsed (`total_turn_ms` sum) | 78.5 s |
+| Average turn metric | **1308.0 ms** |
+| Median turn metric | **1050.5 ms** |
+| Wall clock for 60 turns (incl. TTS pacing) | 194.0 s |
 | Fallback replies | **0** |
-| Retries (attempts > 1) | **3** |
+| Retries (attempts > 1) | **0** |
 | Exact / near duplicates | 0 / 0 |
 | Repeated closing questions (all / window 8) | 0 / 0 |
-| Multi-question replies | 3 |
-| Replies without a question | 14 |
-| Unique sentences / total sentences | 189 / 192 |
-| Mean user/reply lexical overlap | 1.48 |
-| Zero-overlap turns | 12 |
+| Multi-question replies | 5 |
+| Replies without a question | 21 |
+| Unique sentences / total sentences | 204 / 206 |
+| Mean user/reply lexical overlap | 1.77 |
+| Zero-overlap turns | 10 |
 
 ### 100-turn stress run (`--mode ws --turns 100 --clear-memory`, crosses history trims)
 
@@ -208,12 +208,13 @@ afterward if needed.
 | Unique sentences / total sentences | 305 / 308 |
 | Mean user/reply lexical overlap | 1.47 |
 
-Latency audit (base Q4_K_M + 8-bit TTS): REST `/health` p95 1.78 ms,
-`/api/info` p95 0.95 ms, WS ping p95 0.19 ms, connect->ready 21.0 ms; typed
-turn `assistant_final` 1399.7 ms (server llm 1245.4 ms), first binary TTS
-+0.71 ms transport overhead; voice turn ASR 371.7 ms + LLM 1106.7 ms + TTS
-first frame 62.5 ms = pipeline first audio 1558.7 ms, ~1958.7 ms estimated
-voice-to-first-audio including 400 ms endpoint.
+Latency audit (base Q4_K_M + 8-bit TTS; latest run): REST `/health` p95
+1.72 ms, `/api/info` p95 0.97 ms, WS ping p95 0.16 ms, connect->ready 20.0 ms;
+typed turn `assistant_final` 709.5 ms (server llm 558.3 ms), first binary TTS
++0.72 ms transport overhead; voice turn ASR 362.6 ms + LLM 1973.2 ms + TTS
+first frame 72.1 ms = pipeline first audio 2429.1 ms, ~2829.1 ms estimated
+voice-to-first-audio including 400 ms endpoint (an earlier run measured
+1399.7 ms typed / 1958.7 ms voice; LLM inference dominates).
 
 ---
 

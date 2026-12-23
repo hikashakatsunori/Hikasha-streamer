@@ -23,7 +23,7 @@ are superseded; those features and their code/tests/docs were removed.
 | TTS 8-bit | **PASS** | VoXtream3 quantized with TorchAO `int8_weight_only` (`TTS_QUANT=int8` default; `fp8` optional; `none` opts out): 221 linear weights at 8-bit, bf16 compute (MoG `proj_mus` kept bf16 because it reads its weight raw). Process GPU allocation dropped from ~1900 MB to ~1500 MB; warmup succeeds; 3.2 s sample: peak 0.307, RMS 0.069, no clipping, ~0.7 s synthesis. |
 | Precision policy | **PASS** | `tests/precision_check.py`: **Precision policy: OK**. Brain Q4_K_M GGUF; TTS int8 weight-only 8-bit (221 layers); ASR int8 weight-only 8-bit (177 layers); FireRedVAD CPU-only; embeddings hs-embed-1 INT8 ONNX loaded/current/resident on CPU. |
 | Removed streaming features | **PASS** | YouTube Go Live/RTMP/FFmpeg, stream key storage, stream-safe scene, chat extraction, Just Chatting audience mode, idle chatter and TTS tag modulation are removed from backend, Electron main/preload/renderers, tests and docs. The floating BotRix chat window remains as a display-only chat reader. |
-| Prompt/latency | **PASS** | One static leading system message + raw history (80 messages / 12000 chars, gentle hysteresis trim to ~80%) + per-turn memory/situation/retry tail. Latest latency audit: typed turn `assistant_final` 1399.7 ms (server llm 1245.4 ms), first binary TTS +0.71 ms transport overhead; voice turn estimated 1958.7 ms to first audio including 400 ms endpoint. Latest 60-turn live run: avg turn metric 1272.9 ms, median 1104.1 ms, 0 fallbacks, 3 retries, 0 duplicates, 0 repeated closing questions; 100-turn stress run: avg 1455.2 ms, 0 fallbacks, 3 retries, 0 duplicates. Fresh evening probes on the latest code: replayed 43-turn log (0 fallbacks, 0 role errors, 1 meaningful episode), 35-turn natural conversation (0 fallbacks, 13-14 direct recalls, meaningful episodes only), 12-turn local-path probe (0 new episodes, all recall correct). |
+| Prompt/latency | **PASS** | One static leading system message + raw history (80 messages / 12000 chars, gentle hysteresis trim to ~80%) + per-turn memory/situation/retry tail. Latest latency audit: typed turn `assistant_final` 709.5 ms (server llm 558.3 ms), first binary TTS +0.72 ms transport overhead; voice turn estimated 2829.1 ms to first audio including 400 ms endpoint (under GPU load; an earlier run measured 1399.7 ms typed / 1958.7 ms voice). Latest 60-turn live run: avg turn metric 1308.0 ms, median 1050.5 ms, 0 fallbacks, 0 retries, 0 duplicates, 0 repeated closing questions; 100-turn stress run: avg 1455.2 ms, 0 fallbacks, 3 retries, 0 duplicates. Fresh evening probes on the latest code: replayed 43-turn log (0 fallbacks, 0 role errors, 1 meaningful episode), 35-turn natural conversation (0 fallbacks, 13-14 direct recalls, meaningful episodes only), 12-turn local-path probe (0 new episodes, all recall correct). |
 | Backend lifecycle | **PASS** | `scripts/stop_backend.ps1` now calls `POST /api/shutdown` first (graceful, stops llama-server, works even when the process was started elevated and its `CommandLine` is hidden), waits for ports 8765/8080 to close, then falls back to killing visible managed processes/port owners. `scripts/start_backend.ps1` stops old instances first, refuses to launch while 8765 is busy, aborts if the launcher exits early and prints real elapsed startup time. This fixed a real stale-backend trap where a failed restart silently kept serving old code. |
 | TTS model unload/reload | **PASS** | `TTSService._extract_generator` resets CUDAGraphed wrappers and clears heavy generator attributes on unload. `model_controls_e2e_test.py` 31/31 with base model + quantized TTS; after unload/load all, process allocated ~1530 MB (no TTS leak). |
 | Hermetic backend tests | **PASS** | `conversation_quality_test.py`, `streaming_pipeline_test.py`, `memory_unit_test.py`, `conversation_memory_test.py`, `memory_embedding_test.py`, `embedding_unit_test.py`, `embedding_idle_test.py`, `embedding_recovery_test.py`, `vad_gate_test.py`, `gpu_memory_test.py` all PASS. |
@@ -209,6 +209,11 @@ situation directives, gentle history trimming (~80% of 12000 chars / 80 msgs),
 and "rough day" user emotion -> sympathetic speech tag.
 
 ### 3.2 Live backend audits
+
+Final battery re-run on the latest code (after durable facts, recall-intent
+fix, identity traps, clear-reseed, teasing/third-person guards); everything
+below passed:
+
 - **Precision:** OK (Qwen3.5-4B base Q4_K_M; TTS int8 weight-only 221 layers;
   ASR int8 177 layers; VAD CPU-only; embeddings resident/current; memory
   persistent).
@@ -218,16 +223,18 @@ and "rough day" user emotion -> sympathetic speech tag.
 - **Privacy:** 12/12 passed after updating the canary turn to a
   memory-worthy personal sentence (so it is stored as a RAM-only episode and
   verified absent from SQLite/logs; TTS returned in memory; no runtime files).
-- **Latency:** 9/9 passed. REST `/health` p95 1.78 ms, `/api/info` p95 0.95 ms,
-  WS ping p95 0.19 ms, connect->ready 21.04 ms, transport overhead +0.71 ms;
-  typed turn send->`assistant_final` 1399.7 ms (server llm 1245.4 ms), first
-  TTS binary 1469.3 ms; voice turn ASR 371.7 ms + LLM 1106.7 ms + TTS first
-  frame 62.5 ms = pipeline first audio 1558.7 ms, ~1958.7 ms estimated
-  voice-to-first-audio incl. 400 ms endpoint.
+- **Latency:** 9/9 passed (latest run): REST `/health` p95 1.72 ms,
+  `/api/info` p95 0.97 ms, WS ping p95 0.16 ms, connect->ready 20.0 ms,
+  transport overhead +0.72 ms; typed turn send->`assistant_final` 709.5 ms
+  (server llm 558.3 ms), first TTS binary 792.6 ms; voice turn ASR 362.6 ms +
+  LLM 1973.2 ms + TTS first frame 72.1 ms = pipeline first audio 2429.1 ms,
+  ~2829.1 ms estimated voice-to-first-audio incl. 400 ms endpoint. (An earlier
+  run on the same code measured 1399.7 ms typed / 1958.7 ms voice; LLM
+  inference dominates, transport is < 1 ms.)
 - **WS control / e2e:** control-plane checks passed; e2e session 0 errors;
   barge-in opt-in cancellation and new-turn audio verified.
 - **Model controls:** 31/31 passed; unload/load all leaves all models loaded;
-  TTS reloads quantized with 221 int8 layers; GPU process allocated ~1527 MB
+  TTS reloads quantized with 221 int8 layers; GPU process allocated ~1526 MB
   after reload (vs ~3300 MB with the old unload leak).
 - **Embedding E2E (two-phase, fresh DB):** prepare 26/26, verify 24/24
   (semantic paraphrase retrieval, viewer isolation, favorite-attribute
@@ -245,9 +252,9 @@ and "rough day" user emotion -> sympathetic speech tag.
   job, favorite food, boss name and "do you remember what my boss did?"
   (episode), clean clear afterwards.
 - **VRAM stability audit (`--confirm-clear`, 8 mixed typed/voice turns):**
-  8/8 passed. Reserved VRAM flat 1956 MB baseline=max=final; allocated
-  1509 -> 1517 MB (no tensor leak); free VRAM min 922 MB, final 922 MB; GPU
-  cache manager trims 11 -> 30, freed 776 MB, failures 0; memory cleared.
+  8/8 passed (latest run). Reserved VRAM flat 1880 MB baseline/final (max
+  1884 MB); allocated 1534 -> 1542 MB (no tensor leak); free VRAM min 1015 MB,
+  final 1047 MB; GPU cache manager trims 45 -> 50, failures 0; memory cleared.
 - **Memory clear + reseed (live, `memory_clear_reseed_test.py`):** 12/12
   passed. REST `/api/memory/clear?reseed=1` and WS `memory_clear` erase learned
   user facts (favorite snack, sister) and chat history while re-seeding the 4
@@ -266,11 +273,12 @@ and "rough day" user emotion -> sympathetic speech tag.
   renderer errors; screenshots verified; memory stayed clean (0 new episodes).
   (With the user's existing saved profile where the panel was closed, only the
   overlay auto-opens by design; the panel toggles back from tray.)
-- **Long conversation (60 turns, base Q4_K_M):** avg turn metric 1272.9 ms,
-  median 1104.1 ms, summary elapsed 76.4 s, wall 195.8 s including TTS pacing,
-  fallbacks 0, retries 3, exact/near duplicates 0/0, repeated closing
-  questions 0/0, multi-question 3, replies without a question 14, unique
-  sentences 189/192, mean overlap 1.48.
+- **Long conversation (60 turns, base Q4_K_M, latest run):** avg turn metric
+  1308.0 ms, median 1050.5 ms, summary elapsed 78.5 s, wall 194.0 s including
+  TTS pacing, fallbacks 0, retries 0, exact/near duplicates 0/0, repeated
+  closing questions 0/0, multi-question 5, replies without a question 21,
+  unique sentences 204/206, mean overlap 1.77. (100-turn stress run: avg
+  1455.2 ms, 0 fallbacks, 3 retries, 0 duplicates, 305/308 unique sentences.)
 - **Replayed user-log probe (43 turns, fresh viewer `logfix3`):** 0 fallbacks,
   0 role swaps/stray "he"/"Hika" vocatives/random self-fact injections; accepts
   "Little Do You Know" after corrections; ramen/bath/heater/honey-tea continuity
