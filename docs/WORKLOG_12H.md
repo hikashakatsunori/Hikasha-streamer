@@ -552,3 +552,11 @@ user questions during this period.
   CONVERSATION_CONSISTENCY/BENCHMARKS refreshed with latest battery numbers.
   Committing+pushing. Remaining until deadline: light checks only, then final
   verification + report at 08:42.
+- 23:58 | README refreshed: Hika panel naming (was "Hikasha" panel), memory
+  bullet now covers durable facts + clear-reseed behavior, note about tray
+  "Hika companion..." when panel was closed last session, added missing
+  hermetic/live test commands (embedding_recovery, memory_clear_reseed,
+  memory_e2e, vram_stability, embedding_e2e, memory_real_mode), docs index
+  footer links. Committing README. NEXT: optional live probe for explicit
+  "remember that..." reminders + "what did we talk about?" topic recall on a
+  fresh probe viewer, then restore clean DB.

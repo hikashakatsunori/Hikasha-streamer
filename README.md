@@ -64,13 +64,18 @@ speaker <- 24 kHz PCM <- VoXtream3 streaming TTS <-+   (emotion/avatar cues infe
   floor and peak >=1.6x).
 - **Memory:** SQLite schema v2 facts + selective RAM-only episodes + topic
   summaries, hybrid semantic (`hs-embed-1` CPU ONNX, kept resident) + BM25
-  retrieval and deterministic direct recall. Only meaningful personal facts,
-  events and plans are saved as episodes (small talk and meta chatter are
-  skipped). Core identity lives in the system prompt rather than memory notes,
-  and Hika has a few persistent self facts for her own persona. Direct recall
-  answers both Hikasha's facts and Hika's own memories with correct pronouns.
+  retrieval and deterministic direct recall. Only meaningful personal facts
+  (including durable facts like allergies, birthday, diet, food restrictions,
+  family members), events and plans are saved as episodes (small talk and meta
+  chatter are skipped). Core identity lives in the system prompt rather than
+  memory notes, and Hika has a few persistent self facts for her own persona.
+  Direct recall answers both Hikasha's facts and Hika's own memories with
+  correct pronouns. **Settings & memory -> Forget everything & clear chat**
+  erases learned facts/preferences/episodes and chat history, then re-seeds
+  core identity + Hika's static self facts so she still knows who she is and
+  who Hikasha is.
 - **Desktop UI:** transparent always-on-top Hiyori Live2D overlay (character +
-  subtitle captions only), **Hikasha** call/settings panel with transcript,
+  subtitle captions only), **Hika** call/settings panel with transcript,
   device pickers, thinking toggle, memory inspector, model Load/Unload controls,
   and the floating BotRix multistream chat window for reading chat only.
 - **Privacy:** transcripts/episodes and TTS audio stay in RAM; profile facts
@@ -113,7 +118,9 @@ node electron\launch.js
 Use **Start call** for a voice call (or type below), and open **Settings &
 memory** for voice, devices, call behavior, models and memory. The header's
 **BotRix chat** button opens the floating chat panel for reading your BotRix
-multistream chat; it is display-only.
+multistream chat; it is display-only. If the chat panel was closed last
+session, only the avatar overlay opens on start - click the tray icon and
+choose **Hika companion...** (or **Show companion**) to reopen the panel.
 
 ---
 
@@ -157,6 +164,7 @@ $env:PYTHONUTF8 = '1'
 & $py tests\conversation_memory_test.py
 & $py tests\embedding_unit_test.py
 & $py tests\embedding_idle_test.py
+& $py tests\embedding_recovery_test.py
 & $py tests\gpu_memory_test.py
 
 # Frontend tests / lint / build
@@ -173,6 +181,13 @@ cmd /c "npm.cmd run build"
 & $py tests\single_load_audit_test.py
 & $py tests\privacy_audit_test.py
 & $py tests\latency_audit_test.py
+& $py tests\memory_clear_reseed_test.py
+& $py tests\memory_e2e_test.py --confirm-clear
+& $py tests\vram_stability_test.py --confirm-clear
+& $py tests\embedding_e2e_test.py --phase prepare   # restart between phases
+& $py tests\embedding_e2e_test.py --phase verify
+& $py tests\memory_real_mode_e2e_test.py --phase write --confirm-clear  # restart between phases
+& $py tests\memory_real_mode_e2e_test.py --phase verify --confirm-clear
 & $py tests\long_conversation_test.py --mode ws --turns 60 --clear-memory
 
 # Consistent multi-model conversation benchmark (starts its own llama-server on :8080)
@@ -180,8 +195,12 @@ cmd /c "npm.cmd run build"
 ```
 
 Verification results and current architecture notes are in
-[`docs/AUDIT_REPORT.md`](docs/AUDIT_REPORT.md). Memory-system details and
-benchmarks are in [`docs/HS_EMBED_AUDIT.md`](docs/HS_EMBED_AUDIT.md).
+[`docs/AUDIT_REPORT.md`](docs/AUDIT_REPORT.md),
+[`docs/BACKEND_API.md`](docs/BACKEND_API.md),
+[`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) and
+[`docs/CONVERSATION_CONSISTENCY.md`](docs/CONVERSATION_CONSISTENCY.md).
+Historical memory-embedding audit/benchmark details are in
+[`docs/HS_EMBED_AUDIT.md`](docs/HS_EMBED_AUDIT.md).
 
 ---
 
