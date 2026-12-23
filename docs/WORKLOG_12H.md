@@ -685,7 +685,7 @@ user questions during this period.
   capture took the whole rest of text (two sentences) producing run-on
   "your passport expires in April. you're allergic to peanuts." with lower-case
   second sentence.
-- 00:57 (replay logfix4 on latest code): 43 turns replayed user log,
+- 04:57 | Replay logfix4 on latest code: 43 turns replayed user log,
   0 fallbacks, 124.8 s total (~2.9 s/turn incl. TTS), 2 direct; no role swaps,
   third-person "he", Hika vocatives or amnesia lines. Song turns clean ("I did
   not know the name of that song..."; turn 5 accepts "Little Do You Know");
@@ -693,6 +693,7 @@ user questions during this period.
   Turn 10 attempt 2 used "my dear" ("That money sounds very little, my dear.")
   -> added `my dear|dearie` to `_PET_NAME_RE`; tests pass. Committing and
   restoring clean runtime DB again.
+- 04:16 | Fixes: explicit "remember ..." regex now captures one sentence
   ([^.!?]{3,140}) so "remember that X. I'm allergic..." stores X as reminder
   and allergy separately; branch 5 "what do you remember/know about me?"
   combines profile/favorite/activity/etc. summary facts with up to 2 explicit
