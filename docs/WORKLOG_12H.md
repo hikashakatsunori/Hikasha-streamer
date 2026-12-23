@@ -448,5 +448,15 @@ user questions during this period.
   favorite snack forgotten ("You haven't told me your favorite snack yet"),
   WS memory_clear -> 9 facts + identity works, cleanup hard clear -> facts=0.
   Runtime DB currently empty (final restore pending near deadline).
-  NEXT: docs refresh for clear+reseed/identity traps, commit+push, then
-  continued probes/cleanup until deadline.
+- 22:44 | Docs stale-number cleanup: BENCHMARKS/CONVERSATION_CONSISTENCY now
+  show latest 60-turn (1272.9/1104.1 ms, 0 fallbacks, 3 retries, 195.8 s) and
+  100-turn (1455.2/1657.4 ms, 0 fallbacks, 3 retries, 346.9 s) runs + latest
+  latency audit (1399.7 ms typed final, 1958.7 ms voice est); AUDIT_REPORT top
+  table + limitation note refreshed. Full hermetic suite (10/10) + frontend
+  58/58 + lint + build PASS.
+- 22:45 | memory_e2e_test initially failed 2 checks because WS memory_clear
+  now intentionally keeps 9 core facts (4 identity + 5 self) instead of
+  emptying everything. Updated test expectations: WS stats facts=9/episodes=0,
+  viewer API shows only the 5 self:core:* facts, cleanup uses plain hard clear.
+  Re-run: Memory E2E 13/13 PASS; DB empty after cleanup. Committed+pushed
+  docs/tests. NEXT: re-run memory_real_mode + embedding_e2e on latest code.

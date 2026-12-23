@@ -108,19 +108,34 @@ async def main() -> int:
                 f"Q={question!r} -> {answer!r} (memory_facts={metrics.get('memory_facts')}, memory_episodes={metrics.get('memory_episodes')})",
             )
 
-        # 4. reset keeps long-term memory; memory_clear wipes it
+        # 4. reset keeps long-term memory; memory_clear wipes learned memories
+        #    and re-seeds Hikasha/Hika core identity + core self facts (9 total:
+        #    4 core identity + 5 core self, shown as 5 self facts in the viewer
+        #    API because core identity facts are hidden from facts_detail).
         n = len(b.events)
         await b.send_json({"type": "reset"})
         await b.wait_for(lambda e: e.get("type") == "reset_done", timeout=10, since=n)
         n = len(b.events)
         await b.send_json({"type": "memory_clear"})
         cleared = await b.wait_for(lambda e: e.get("type") == "memory_cleared", timeout=10, since=n)
-        record("WS memory_clear acknowledged", cleared.get("stats", {}).get("facts") == 0, str(cleared.get("stats")))
+        stats = cleared.get("stats", {})
+        record(
+            "WS memory_clear wipes learned facts and keeps 9 core identity/self facts",
+            stats.get("facts") == 9 and stats.get("episodes") == 0,
+            str(cleared.get("stats")),
+        )
 
     mem2 = requests.get(args.rest + "/api/memory", timeout=10).json()
-    record("memory empty after clear", mem2["facts"] == 0 and mem2["episodes"] == 0, f"facts={mem2['facts']} episodes={mem2['episodes']}")
+    keys2 = [f.get("key") for f in mem2.get("facts_detail", [])]
+    record(
+        "learned memories gone after WS memory_clear (only core self facts shown)",
+        mem2["facts"] == 5
+        and mem2["episodes"] == 0
+        and all(str(k).startswith("self:core:") for k in keys2),
+        f"facts={mem2['facts']} episodes={mem2['episodes']} keys={keys2}",
+    )
 
-    # ensure no test data remains even on failure paths
+    # ensure no test data remains even on failure paths (plain hard clear)
     requests.post(args.rest + "/api/memory/clear", timeout=10)
 
     failed = [r for r in results if not r[1]]

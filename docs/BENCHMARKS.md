@@ -88,7 +88,8 @@ streaming TTS, 8-bit TTS):
 | Direct recall turns (name/job/pasta/sister/coding project/self likes) | ~0.1 ms LLM, 0.5-1.1 s wall incl. TTS |
 | TTS first frame / synthesis | ~186 ms first frame; ~1.9 s wall to synthesize 7.6 s audio (8-bit weights) |
 | Memory query embedding (CPU) | ~12-55 ms warm |
-| 60-turn live long conversation | 1263.8 ms avg turn metric, 1194.8 ms median, 198.5 s wall, 3 fallbacks, 8 retries, 0 dup/closing-Q repeats |
+| 60-turn live long conversation | 1272.9 ms avg turn metric, 1104.1 ms median, 195.8 s wall, 0 fallbacks, 3 retries, 0 dup/closing-Q repeats (latest code) |
+| 100-turn live long conversation | 1455.2 ms avg, 1657.4 ms median, 346.9 s wall, 0 fallbacks, 3 retries, 0 dup/closing-Q repeats, 305/308 unique sentences |
 | Backend startup to `/health` ready | ~20-50 s recent runs |
 | GPU after warm-up | process allocated ~1500 MB (8-bit TTS + 8-bit ASR); ~0.9 GB free at startup in recent runs |
 

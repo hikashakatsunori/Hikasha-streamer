@@ -168,30 +168,47 @@ afterward if needed.
 
 ---
 
-## 3. Final live results (60 turns, full WS pipeline, Qwen3.5-4B base Q4_K_M)
+## 3. Final live results (full WS pipeline, Qwen3.5-4B base Q4_K_M)
+
+### 60-turn run (latest, `--mode ws --turns 60 --clear-memory`)
 
 | Metric | Result |
 |---|---:|
-| Summary elapsed (`total_turn_ms` sum) | 75.8 s |
-| Average turn metric | **1263.8 ms** |
-| Median turn metric | **1194.8 ms** |
-| Wall clock for 60 turns (incl. TTS pacing) | 198.5 s |
-| Fallback replies | 3 |
-| Retries (attempts > 1) | 8 |
+| Summary elapsed (`total_turn_ms` sum) | 76.4 s |
+| Average turn metric | **1272.9 ms** |
+| Median turn metric | **1104.1 ms** |
+| Wall clock for 60 turns (incl. TTS pacing) | 195.8 s |
+| Fallback replies | **0** |
+| Retries (attempts > 1) | **3** |
 | Exact / near duplicates | 0 / 0 |
 | Repeated closing questions (all / window 8) | 0 / 0 |
-| Multi-question replies | 5 |
-| Replies without a question | 21 |
-| Unique sentences / total sentences | 186 / 187 |
-| Mean user/reply lexical overlap | 1.32 |
-| Zero-overlap turns | 21 |
+| Multi-question replies | 3 |
+| Replies without a question | 14 |
+| Unique sentences / total sentences | 189 / 192 |
+| Mean user/reply lexical overlap | 1.48 |
+| Zero-overlap turns | 12 |
 
-Latency audit (base Q4_K_M + 8-bit TTS): REST `/health` p95 3.04 ms,
-`/api/info` p95 2.52 ms, WS ping p95 0.29 ms, connect->ready 26.1 ms;
-typed turn `assistant_final` 1163.8 ms (server llm 880.8 ms), first binary TTS
-frame +0.90 ms transport overhead; voice turn ASR 678.5 ms + LLM 885.5 ms +
-TTS first frame 373.7 ms = 2402 ms estimated voice-to-first-audio including
-400 ms endpoint.
+### 100-turn stress run (`--mode ws --turns 100 --clear-memory`, crosses history trims)
+
+| Metric | Result |
+|---|---:|
+| Summary elapsed (`total_turn_ms` sum) | 145.5 s |
+| Average / median turn metric | 1455.2 ms / 1657.4 ms |
+| Wall clock for 100 turns | 346.9 s |
+| Fallback replies | **0** |
+| Retries (attempts > 1) | **3** |
+| Exact / near duplicates | 0 / 0 |
+| Repeated closing questions (all / window 8) | 0 / 0 |
+| Multi-question replies / no question | 2 / 38 |
+| Unique sentences / total sentences | 305 / 308 |
+| Mean user/reply lexical overlap | 1.47 |
+
+Latency audit (base Q4_K_M + 8-bit TTS): REST `/health` p95 1.78 ms,
+`/api/info` p95 0.95 ms, WS ping p95 0.19 ms, connect->ready 21.0 ms; typed
+turn `assistant_final` 1399.7 ms (server llm 1245.4 ms), first binary TTS
++0.71 ms transport overhead; voice turn ASR 371.7 ms + LLM 1106.7 ms + TTS
+first frame 62.5 ms = pipeline first audio 1558.7 ms, ~1958.7 ms estimated
+voice-to-first-audio including 400 ms endpoint.
 
 ---
 
