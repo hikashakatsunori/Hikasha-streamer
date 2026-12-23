@@ -99,7 +99,11 @@ and responsive. Older Luna-1.5B/1B/RpRMax notes were superseded and removed.
     "I have a younger sister named Mia" -> `person:sister`). Temporary statements
     ("I don't eat right now") and denials ("I'm not allergic to peanuts") are
     skipped; direct recall answers "what am I allergic to?", "when is my
-    birthday?" and "am I vegetarian?".
+    birthday?" and "am I vegetarian?". Explicit reminders ("remember that my
+    passport expires in March") can be corrected later ("actually my passport
+    expires in April, not March"): the new explicit reminder supersedes the
+    old one (old row kept for history) so direct recall reports April, not
+    March; first-person corrections stay with the profile/preference rules.
   - Embeddings (`hs-embed-1` CPU ONNX) are kept resident by default
     (`EMBEDDING_IDLE_UNLOAD_SECONDS=0`), and facts/episodes are embedded
     asynchronously with coverage reported in `/api/memory` and `/health`.

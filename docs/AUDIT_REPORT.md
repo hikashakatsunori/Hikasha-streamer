@@ -132,6 +132,10 @@ are superseded; those features and their code/tests/docs were removed.
   "I have a younger sister named Mia" -> `person:sister`); denials and
   temporary statements ("I don't eat right now") are skipped. Direct recall
   answers "what am I allergic to?", "when is my birthday?", "am I vegetarian?".
+  Explicit reminders ("remember that my passport expires in March") support
+  later corrections ("actually my passport expires in April, not March"):
+  the new reminder supersedes the old row (history preserved, active recall
+  shows April).
 - Seeded persistent Hika self facts (rainy days, sweet snacks, cats, favorite
   food ramen, warm tea; the earlier "clumsy in the kitchen" trait was removed
   because the model overused it and `cleanup_core_self_facts()` deactivates

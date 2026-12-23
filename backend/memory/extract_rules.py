@@ -433,3 +433,30 @@ def extract_profile_rules(t: str, add, add_explicit_reminder) -> None:
     # ---- explicit "remember ..." -------------------------------------------
     for m in re.finditer(r"\b(?:please\s+)?(?:remember|don'?t forget)\s+(?:that\s+)?(.{3,140})", t, re.IGNORECASE):
         add_explicit_reminder(m.group(1), confidence=0.95)
+    # Explicit correction of a previously remembered fact:
+    # "actually my passport expires in April, not March." -> new explicit fact
+    # with evidence "correction_of:<old>" so the superseded reminder is
+    # deactivated (first-person corrections are handled by the profile {
+    # preference/activity rules above).
+    for m in re.finditer(
+        r"\bactually[,]?\s+([^.!?;]{4,100}?),\s*not\s+([^.,!?;]{2,40})(?=[.!?]|$)",
+        t,
+        re.IGNORECASE,
+    ):
+        new_val = _clean_value(m.group(1), 140)
+        old_val = _clean_value(m.group(2), 60)
+        low_new = new_val.lower()
+        if not new_val or not old_val or len(new_val.split()) < 3:
+            continue
+        if re.match(r"^(?:i\b|you\b|we\b|it'?s\b|it\s+is\b|that'?s\b|that\s+is\b)", low_new):
+            continue
+        add(
+            f"explicit:{_hash_key(new_val)}",
+            "explicit",
+            f"They asked you to remember: {new_val}",
+            new_val,
+            singleton=False,
+            confidence=0.9,
+            importance=0.85,
+            evidence=f"correction_of:{old_val}",
+        )

@@ -560,3 +560,20 @@ user questions during this period.
   footer links. Committing README. NEXT: optional live probe for explicit
   "remember that..." reminders + "what did we talk about?" topic recall on a
   fresh probe viewer, then restore clean DB.
+- 00:01 | Reminder/topic probe `probe_rem1`: "remember that..." reminders
+  stored & recalled ("what did I ask you to remember?" lists passport March +
+  new keyboard weekend), "what do you remember about me?" lists explicit
+  reminders, "what have we talked about?" lists topics, activity "learning to
+  cook Thai food" stored while transient "reading Dune" skipped. BUG: correction
+  "actually my passport expires in April, not March." changed the LLM reply
+  but memory stayed March; next recall still said March.
+- 00:03 | Fix: extraction rule for explicit corrections ("actually <new>, not
+  <old>" with >=3 words, skipping first-person clauses) stores an explicit
+  fact with evidence `correction_of:<old>`; `_upsert_fact_locked` supersedes
+  active explicit reminders containing the old value (old row/embedding kept
+  for history). Tests added (April replaces March, keyboard kept; "no, I said
+  pistachio ice cream, not mango sticky rice" creates no junk explicit).
+  Restarted backend; `probe_rem2`: turn 9 "what did I ask you to remember?" ->
+  "...new keyboard this weekend; and that your passport expires in April."
+  (March gone from active). Fallbacks 0. Docs updated. Committing+pushing,
+  then restoring clean runtime DB again.

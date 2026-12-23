@@ -156,6 +156,22 @@ class MemoryFactsMixin:
             turn_id=turn_id,
             now=now,
         )
+        # Explicit correction of an earlier explicit reminder ("actually my
+        # passport expires in April, not March"): supersede the old reminder so
+        # direct recall stops repeating the corrected value. Old rows/embeddings
+        # stay for history (versioned facts), only active=0 changes.
+        if scope == "viewer" and cand.category == "explicit":
+            ev = str(getattr(cand, "evidence", "") or "")
+            if ev.startswith("correction_of:"):
+                old_val = ev.split(":", 1)[1].strip().lower()
+                if old_val:
+                    like = "%" + old_val.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+                    self._conn.execute(
+                        "UPDATE facts SET active=0, superseded_by=?, superseded_at=? "
+                        "WHERE active=1 AND viewer_id=? AND scope='viewer' AND category='explicit' "
+                        "AND id!=? AND lower(text) LIKE ? ESCAPE '\\'",
+                        (int(new_id), now, viewer_id, int(new_id), like),
+                    )
         self._deactivate_opposite_pref_locked(cand, new_id, now, viewer_id, scope)
         return {"id": new_id, "changed": True, "created": True, "versioned": False}
 

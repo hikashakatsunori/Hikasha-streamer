@@ -684,6 +684,37 @@ def main() -> int:
             f"bad={[(c.key, c.value) for c in durable_bad]} a={a_text!r} b={b_text!r} d={d_text!r} s={s_text!r}",
         )
         durable_mem.close() if hasattr(durable_mem, "close") else None
+        # Explicit reminder correction ("actually my passport expires in April, not March")
+        rem_mem = ConversationMemory(Path(td) / "rem.sqlite3")
+        rem_mem.initialize()
+        rem_mem.record_turn(
+            session_id="r1", turn_id="r1-t1",
+            user_text="remember that my passport expires in March.", assistant_text="Okay.",
+        )
+        rem_mem.record_turn(
+            session_id="r1", turn_id="r1-t2",
+            user_text="remember that I want to buy a new keyboard this weekend.", assistant_text="Okay.",
+        )
+        before_fix = (rem_mem.direct_recall("what did I ask you to remember?", current_history=[]) or {}).get("text", "")
+        rem_mem.record_turn(
+            session_id="r1", turn_id="r1-t3",
+            user_text="actually my passport expires in April, not March.", assistant_text="Got it.",
+        )
+        after_fix = (rem_mem.direct_recall("what did I ask you to remember?", current_history=[]) or {}).get("text", "")
+        check(
+            "corrected explicit reminder supersedes the old value (April, not March; keyboard kept)",
+            "march" in before_fix.lower() and "keyboard" in before_fix.lower()
+            and "april" in after_fix.lower() and "march" not in after_fix.lower()
+            and "keyboard" in after_fix.lower(),
+            f"before={before_fix!r} after={after_fix!r}",
+        )
+        bad_noise = extract_fact_candidates("no, I said pistachio ice cream, not mango sticky rice.")
+        check(
+            "non-'actually' corrections do not create junk explicit reminders",
+            not any(c.category == "explicit" for c in bad_noise),
+            str([(c.key, c.text) for c in bad_noise]),
+        )
+        rem_mem.close() if hasattr(rem_mem, "close") else None
         for chat_line in (
             "Yeah, what what kind of song was it?",
             "You mean the little do you know one?",
