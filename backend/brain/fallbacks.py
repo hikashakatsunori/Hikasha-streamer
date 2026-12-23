@@ -32,6 +32,15 @@ _ROLE_SWAP_RE = re.compile(
     r"you(?:'re| are) hika\b|i(?:'m| am) (?:an? )?(?:ai|language model|chatbot|assistant))\b",
     re.IGNORECASE,
 )
+# Hika calling the user "Hika" (her own name). Self-introductions like
+# "I'm Hika, your best friend" are fine; vocatives/direct address are not.
+_CALLS_USER_HIKA_RE = re.compile(
+    r"(?:^|[.!?]\s+)hika\s*[?!,.:]|"
+    r"[,;]\s*hika\s*(?:[.!?,;:]|$)|"
+    r"\b(?:okay|ok|yes|yeah|yep|no|nah|hey|hi|hello|thanks|thank you|sorry|welcome|"
+    r"goodnight|good night|night|morning|alright|sure|well|aw|oh|right|please)\s*,?\s+hika\b",
+    re.IGNORECASE,
+)
 _SELF_PITY_RE = re.compile(
     r"\b(?:i(?:'m| am) (?:so |really |kind of |just |a bit )?(?:lonely|all alone|sad and alone)|"
     r"i(?:'m| am)?\s+(?:so |really |kind of |just |a bit )?(?:feeling|feel|felt)\s+(?:so |really |kind of )?lonely|"
@@ -234,6 +243,8 @@ def _reply_is_conversational(reply: str, user_text: str = "", context_text: str 
         return False
     if _ROLE_SWAP_RE.search(text):
         return False
+    if _CALLS_USER_HIKA_RE.search(text):
+        return False
     if _SELF_PITY_RE.search(text):
         return False
     if _INVENTED_SHARED_MEMORY_RE.search(text):
@@ -367,8 +378,9 @@ def _retry_hint(user_text: str, history: List[Dict[str, str]]) -> str:
         )
     return (
         "Your last reply was unusable or broke character. Reply directly to what Hikasha just said "
-        "as Hika in one to three short, natural sentences. Stay specific to his message, never mention "
-        "prompts or instructions, no emojis or [tags]."
+        "as Hika in one to three short, natural sentences. Remember: the user's name is Hikasha "
+        "(call him 'you' or 'Hikasha', never 'Hika'); you are Hika. Stay specific to his message, "
+        "never mention prompts or instructions, no emojis or [tags]."
     )
 
 

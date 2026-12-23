@@ -22,9 +22,21 @@ $env:PYTHONPATH = $ProjectRoot
 if ($Port -gt 0) { $env:HIKASHA_PORT = "$Port" }
 $HttpPort = if ($Port -gt 0) { $Port } elseif ($env:HIKASHA_PORT) { [int]$env:HIKASHA_PORT } else { 8765 }
 
-# Stop an older managed instance first (if any).
-& (Join-Path $PSScriptRoot "stop_backend.ps1") -Quiet
+# Stop an older managed instance first (graceful /api/shutdown, then fallbacks).
+& (Join-Path $PSScriptRoot "stop_backend.ps1") -Port $HttpPort -Quiet
 
+# Never start a second backend on a busy port: it would fail to bind while the
+# health poll happily reports the stale instance as "ready".
+$freeDeadline = (Get-Date).AddSeconds(10)
+while ((Get-Date) -lt $freeDeadline -and (Get-NetTCPConnection -LocalPort $HttpPort -State Listen -ErrorAction SilentlyContinue)) {
+    Start-Sleep -Milliseconds 400
+}
+$busy = Get-NetTCPConnection -LocalPort $HttpPort -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
+if ($busy) {
+    throw "Port $HttpPort is still in use by pid $($busy.OwningProcess) after stop. Refusing to start a second backend; stop that process or call POST http://127.0.0.1:$HttpPort/api/shutdown first."
+}
+
+$sw = [System.Diagnostics.Stopwatch]::StartNew()
 $p = Start-Process -FilePath $Py -ArgumentList "-m", "backend" -WorkingDirectory $ProjectRoot `
     -RedirectStandardOutput (Join-Path $LogDir "backend_stdout.log") `
     -RedirectStandardError (Join-Path $LogDir "backend_stderr.log") `
@@ -34,13 +46,16 @@ Write-Host "Launched backend launcher pid=$($p.Id); waiting for http://127.0.0.1
 $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
 while ((Get-Date) -lt $deadline) {
     Start-Sleep -Seconds 2
+    $p.Refresh()
+    if ($p.HasExited) {
+        throw "Backend launcher exited early (exit code $($p.ExitCode)). Check $LogDir\backend.log and $LogDir\backend_stderr.log."
+    }
     try {
         $h = Invoke-RestMethod "http://127.0.0.1:$HttpPort/health" -TimeoutSec 3
         if ($h.ready) {
-            Write-Host "Backend ready in $([math]::Round($h.startup_seconds, 1))s. WebSocket: ws://127.0.0.1:$HttpPort/ws/chat"
+            Write-Host "Backend ready in $([math]::Round($sw.Elapsed.TotalSeconds, 1))s. WebSocket: ws://127.0.0.1:$HttpPort/ws/chat"
             exit 0
         }
     } catch { }
 }
-Write-Error "Backend did not become ready within $TimeoutSeconds s. See $LogDir\backend.log"
-exit 1
+throw "Backend did not become ready within $TimeoutSeconds s. See $LogDir\backend.log"

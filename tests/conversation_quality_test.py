@@ -160,6 +160,17 @@ def run_quality_checks() -> None:
         L.HikaBrain._best_candidate([{"reply": "i'm not hika, he's busy.", "tag": "neutral"}], "how are you", False) is None
         and L.HikaBrain._best_candidate([{"reply": "As an AI language model, I can help.", "tag": "neutral"}], "how are you", False) is None,
     )
+    check(
+        "quality gate rejects Hika calling the user 'Hika' but allows self-introductions",
+        not L._reply_is_conversational("That is okay, Hika. We just need to be careful with the money.")
+        and not L._reply_is_conversational("Okay Hika, let's try making ramen together.")
+        and not L._reply_is_conversational("Hika, are you okay?")
+        and not L._reply_is_conversational("Good night, Hika.")
+        and L._reply_is_conversational("I'm Hika, your best friend.")
+        and L._reply_is_conversational("Hika is right here with you.")
+        and L._reply_is_conversational("Okay Hikasha, let's try making ramen together."),
+        "vocative Hika guard",
+    )
     check("display cleanup is ASCII-only and strips controls", _clean_display_text("caf\u00e9 \u2764\ufe0f\x07 ok") == "caf ok", repr(_clean_display_text("caf\u00e9 \u2764\ufe0f\x07 ok")))
     check(
         "prompt style bank remains concise plain-ASCII banter",

@@ -191,8 +191,42 @@ user questions during this period.
 ## Completed work log (append entries: time | action | result)
 
 - 20:42 | Time check: 2026-12-23 20:42 +05:45; 12h deadline 2026-12-24 08:42 +05:45.
-  Created worklog + recurring continuation automation.
+  Created worklog + recurring continuation automation (aut_2a36fc7ec001Qps3qffzkCk98A,
+  every 12 min in THIS session, expires 08:42 +05:45).
 - 20:45 | 20:45 fixes implemented (persona/prompts directives, amnesia/lost-track
   guards, negation-aware extraction, episode instruction gating, history 12000/80
   gentle trim) + tests; `conversation_quality_test.py` PASS, memory/streaming hermetic
-  tests exit 0. NEXT: restart backend + fresh logfix2 probe.
+  tests exit 0.
+- 20:52 | Git monorepo set up: moved frontend `.git` to backup, root repo initialized
+  with `--object-format=sha256` (remote is sha256!), LICENSE commit adopted, 157 files
+  committed (`5054107`) and pushed to https://github.com/hikashakatsunori/Hikasha-streamer.git main.
+- 20:56 | CRITICAL LIFECYCLE BUG FOUND: the 20:50 "restart" did NOT replace the
+  backend. `stop_backend.ps1` matched processes via Win32_Process.CommandLine; the
+  20:18 backend ran elevated (empty CommandLine, Stop-Process access denied), so stop
+  found nothing, new launcher failed to bind 8765, and `start_backend.ps1` health poll
+  reported the STALE backend as ready (it prints stale startup_seconds). The logfix2
+  probe therefore ran on pre-20:38 code (explains junk memory + "Hika" vocatives + old
+  fallback/directive behavior). Fixed BOTH scripts: stop_backend.ps1 now POSTs
+  /api/shutdown first (graceful, elevation-proof, stops llama-server), waits for ports,
+  then best-effort kills visible managed procs / port owners; start_backend.ps1 stops
+  first, refuses to start if port 8765 is still busy, aborts if launcher exits early,
+  prints real elapsed ready time. Verified: stale elevated backend shut down via API
+  in ~3s; fresh backend started (launcher 19500 -> child 2196, llama-server 16340) in
+  38.5s; health uptime 2.3s.
+- 20:58 | Added `_CALLS_USER_HIKA_RE` guard: rejects replies that call the USER "Hika"
+  ("Okay, Hika.", "That is okay, Hika.", "Hika, are you okay?") while allowing "I'm
+  Hika, your best friend."; retry hint now says user's name is Hikasha / never call
+  him Hika; persona + prompts.py line "His name is Hikasha - never call him Hika,
+  because Hika is your name." Tests added; conversation_quality PASS.
+- 21:02 | Fresh-backend live probe `ws_logfix_probe.py logfix3` (43 turns, real new
+  code): fallbacks=0, direct=2, no role swap, no stray he, no Hika vocative, no
+  amnesia lines, accepts "Little Do You Know" after correction (turn 2 says doesn't
+  know the song then still says likes piano version - minor contradiction), money/tired
+  handled gently, ramen/bath/heater/honey-tea continuity held across all 43 turns,
+  120.6s total. Memory for logfix3: ONLY 5 self facts (no false pref:pos:cats, no
+  topic cats), episodes=1 (tired/sleepy line - meaningful), embeddings 17/17 current.
+  Turn 30 attempt 1 rejected by guard (reasons=unusable, raw mentioned "rest my feet on
+  the couch while..." - likely old-style reply; final reply good).
+- 21:03 | Committed+ pushed lifecycle scripts, Hika-vocative guard, worklog (see next
+  commit). NEXT: second natural conversation probe (new scenario) + local-path
+  acceptance; then audits.
