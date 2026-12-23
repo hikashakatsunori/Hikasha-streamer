@@ -242,6 +242,13 @@ and "rough day" user emotion -> sympathetic speech tag.
   8/8 passed. Reserved VRAM flat 1956 MB baseline=max=final; allocated
   1509 -> 1517 MB (no tensor leak); free VRAM min 922 MB, final 922 MB; GPU
   cache manager trims 11 -> 30, freed 776 MB, failures 0; memory cleared.
+- **Memory clear + reseed (live, `memory_clear_reseed_test.py`):** 12/12
+  passed. REST `/api/memory/clear?reseed=1` and WS `memory_clear` erase learned
+  user facts (favorite snack, sister) and chat history while re-seeding the 4
+  core identity + 5 core self facts (9 total, embeddings 9/9 current): "what's
+  my name?" and "what do you like?" still answer correctly, learned favorite
+  snack answers "You haven't told me your favorite snack yet". Hard clear
+  leaves the DB empty. Electron `clearMemory()` now uses `?reseed=1`.
 - **Electron app smoke test (real local launch):** launched `node
   electron/launch.js --remote-debugging-port=9222` with an isolated fresh
   profile: Live2D overlay (Hiyori model loaded, "Companion") and Hika panel

@@ -425,11 +425,28 @@ user questions during this period.
   same correct recalls. (NOTE: one backend instance died silently right after
   a start command whose shell exited non-zero; standalone start persisted
   fine — verify health after start_backend in probes.)
-- 22:31 | Added deterministic identity-trap answers: "are you an AI/robot/bot/
+- 22:33 | Added deterministic identity-trap answers: "are you an AI/robot/bot/
   program/computer/machine?" and "do you have feelings/emotions?" -> "I'm just
   Hika, your closest friend - that's all that matters. Now, how's your day
   going?"; "are you real/human/fake?" -> "I'm right here with you, Hikasha -
   that's real enough, right. So, what are we talking about today?" (never
-  says "AI" or denies feelings). Tests pass. Docs updated. Committing +
-  pushing this batch. NEXT: re-verify identity traps live, watch runtime DB
-  cleanup for final restore, continue quality probes while time remains.
+  says "AI" or denies feelings). Tests pass. Docs updated. Committed+pushed
+  (`4f64083`).
+- 22:35 | Live identity probe (`probe_id1`): all 4 identity traps + "what do
+  you like?" + "who is Hikasha?" answered deterministically (DIRECT) exactly
+  as designed (~1.0-1.3 s with TTS). 
+- 22:37 | Real `start.bat` entry point test (NOPAUSE=1, backend stopped first):
+  start.bat detected no backend -> started backend via start_backend.ps1
+  (ready 22.3 s) -> "[2/3] Using existing frontend build" -> "[3/3] Launching
+  Hikasha companion" Electron connected ("[hikasha] backend -> ready", model
+  ready). Killed Electron -> node launcher exited -> start.bat printed
+  "Stopping Hikasha backend" -> stop_backend closed 8765/8080, driver exited.
+  Full user entry point works. Killed lingering Electron GPU child processes.
+- 22:39 | Added `tests/memory_clear_reseed_test.py` (live): 12/12 PASS.
+  Stores favorite snack + sister, REST clear+reseed -> 9 facts (4 core + 5
+  self), embeddings 9/9, learned facts gone, name/self likes still direct,
+  favorite snack forgotten ("You haven't told me your favorite snack yet"),
+  WS memory_clear -> 9 facts + identity works, cleanup hard clear -> facts=0.
+  Runtime DB currently empty (final restore pending near deadline).
+  NEXT: docs refresh for clear+reseed/identity traps, commit+push, then
+  continued probes/cleanup until deadline.
