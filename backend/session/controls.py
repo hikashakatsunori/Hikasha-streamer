@@ -214,6 +214,16 @@ class ControlMixin:
                 self.vad.reset()
             self._last_vad_prob = 0.0
             stats = await asyncio.to_thread(self.services.memory.clear, self.viewer_id)
+            # In-app "forget everything" keeps Hika's static identity: re-seed
+            # core identity + core self facts for the default viewer so she
+            # still knows her own name/likes and who Hikasha is; learned
+            # memories/preferences/episodes remain erased.
+            if self.viewer_id == "local" and hasattr(self.services, "seed_core_memory"):
+                try:
+                    await asyncio.to_thread(self.services.seed_core_memory)
+                    stats = self.services.memory.stats()
+                except Exception:
+                    pass
             self.set_state("listening", force=True)
             self._queue_json(
                 {

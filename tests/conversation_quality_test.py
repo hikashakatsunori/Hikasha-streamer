@@ -592,6 +592,16 @@ def main() -> int:
             and "hikasha is" not in got_who.get("text", "").lower(),
             str(got_who and got_who.get("text")),
         )
+        got_ai = mem.direct_recall("are you an AI?", current_history=[])
+        got_real = mem.direct_recall("are you real?", current_history=[])
+        got_feel = mem.direct_recall("do you have feelings?", current_history=[])
+        check(
+            "identity traps: AI/robot/real/feelings questions stay in character without 'AI' talk",
+            got_ai is not None and "just hika" in got_ai.get("text", "").lower() and "ai" not in got_ai.get("text", "").lower()
+            and got_real is not None and "real enough" in got_real.get("text", "").lower()
+            and got_feel is not None and "just hika" in got_feel.get("text", "").lower(),
+            f"ai={got_ai and got_ai.get('text')!r} real={got_real and got_real.get('text')!r} feel={got_feel and got_feel.get('text')!r}",
+        )
         got_sister = mem.direct_recall("who is my sister?", current_history=[])
         sister_text = (got_sister or {}).get("text", "")
         check(

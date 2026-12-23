@@ -180,6 +180,8 @@ _RECALL_QUERY_RE = re.compile(
     r"|\bwhere do i (?:live|work|study)\b"
     r"|\bwho (?:is|was) my\b"
     r"|\bwho(?:'s| is)\s+hikasha\b"
+    r"|\bare\s+you\s+(?:an?\s+)?(?:ai|a\.i\.|robot|bot|program|computer|machine|fake|real|human)\b"
+    r"|\bdo\s+you\s+(?:have|feel)\s+(?:feelings|emotions)\b|\bcan\s+you\s+feel\b"
     r"|\bdo you (?:still |actually )?(?:remember|recall)\b"
     r"|\bdo you know (?:my|our|what my|who my|where my|when my|if i|me about)\b"
     r"|\b(?:do|did|can|could|would|will)\s+you\s+(?:still\s+|actually\s+)?remember\s+(?:what|who|when|where|how)\b|\bremember\s+(?:what|who|when|where|how)\b[^.?!]*\?"

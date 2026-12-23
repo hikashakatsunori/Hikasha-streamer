@@ -124,9 +124,14 @@ and responsive. Older Luna-1.5B/1B/RpRMax notes were superseded and removed.
   like?", "do you remember what I like?", "what kind of games do I like?"),
   "what do you know about me?" summary (profile/favorites/activities/goals) and
   Hika's own facts ("what did you bake?", "what do you like?", "what is your
-  favorite food?"). Self recall is gated to explicit self-experience questions
-  only, so "do you know that song?" / "little do you know" never inject a Hika
-  fact. Episode follow-ups adapt to feelings or future plans. Direct recall
+  favorite food?"). Durable personal facts: "what am I allergic to?", "when is
+  my birthday?", "am I vegetarian?". Role/identity traps: "who is Hikasha?"
+  answers in second person; "are you an AI/robot/bot?" / "do you have
+  feelings?" -> "I'm just Hika, your closest friend - that's all that matters";
+  "are you real/human?" -> "I'm right here with you, Hikasha - that's real
+  enough, right" (no AI/model talk, no "I'm not an AI" lines). Self recall is
+  gated to explicit self-experience questions only, so "do you know that
+  song?" / "little do you know" never inject a Hika fact. Episode follow-ups adapt to feelings or future plans. Direct recall
   bypasses the LLM (~0.1 ms) and takes the normal TTS path.
 - **Sentence streaming to TTS:** chosen reply sentences go to deltas + TTS
   worker in order; `assistant_final` is authoritative. TTS is 8-bit

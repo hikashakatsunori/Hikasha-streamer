@@ -275,7 +275,13 @@ All JSON events have `"type"`. Most also contain `turn_id` (format
   talk about?"; unknown fields answer honestly.
   `reset` keeps long-term memory; `memory_clear` / `POST /api/memory/clear`
   wipes the current viewer's memory (REST without `viewer_id` clears all
-  viewers/facts/sessions/self memories, legacy behaviour). `/health` and
+  viewers/facts/sessions/self memories, legacy behaviour). The in-app
+  "Forget everything & clear chat" action (Electron / WS `memory_clear` for
+  the default `local` viewer) re-seeds Hikasha/Hika **core identity + core
+  self facts** right after the wipe (`?reseed=1` on REST): learned user
+  facts, preferences, episodes and chat history are erased, while Hikasha's
+  name/location/creator and Hika's few static traits stay so "what's my
+  name?" / "what do you like?" keep working. `/health` and
   `/api/memory` expose `transcripts_persisted:false`,
   `episodes_storage:"ram_memory_only"`, `tts_output_persisted:false`, plus
   `schema_version:2` and embedding coverage.
@@ -303,7 +309,7 @@ All JSON events have `"type"`. Most also contain `turn_id` (format
 | `POST` | `/api/tts` | Synthesize text with a chosen voice; returns `audio/wav` @ 24 kHz mono. Returns 503 `model_unloaded` if voice is unloaded. |
 | `POST` | `/api/voices/reload` | Re-read `hikasha-voice.wav`, re-run validation, clear cached voice encodings. |
 | `GET` | `/api/memory` | Viewer-scoped memory summary: `?viewer_id=local&recent_episodes=20`; facts (with `scope`, `has_embedding`, model metadata), recent RAM episodes, `embedding` coverage/status. |
-| `POST` | `/api/memory/clear` | Clear memory; optional `?viewer_id=<id>` scopes deletion to that viewer (other viewers and shared self/public facts kept). Without `viewer_id` clears everything (legacy). |
+| `POST` | `/api/memory/clear` | Clear memory; optional `?viewer_id=<id>` scopes deletion to that viewer (other viewers and shared self/public facts kept). Without `viewer_id` clears everything (legacy). Optional `?reseed=1` (with no `viewer_id` or `viewer_id=local`) re-seeds 4 core identity + 5 core self facts after the wipe; used by the desktop app's "Forget everything & clear chat". |
 | `POST` | `/api/memory/reindex` | Re-embed missing/stale memories with hs-embed-1; `?force=false\|true&viewer_id=`. Returns `ok, facts_indexed, facts_skipped, episodes_indexed, episodes_skipped, failed, total_candidates`. 503 if embeddings unavailable. |
 | `GET` | `/api/memory/history` | `?viewer_id=&key=` — active + superseded fact versions (`active`, `supersedes_id`, `superseded_by`, `superseded_at`). |
 | `GET` | `/api/memory/retrieval-debug` | `?viewer_id=` — last hybrid retrieval for that viewer: query/normalized/embedding query, candidate semantic/lexical/recency/importance/confidence/score/boost, `selected`, `rejection_reason`, selected IDs, latency. `{"available":false}` if last retrieval belonged to another viewer. |

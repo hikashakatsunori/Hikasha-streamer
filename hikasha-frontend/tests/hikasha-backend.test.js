@@ -90,7 +90,7 @@ function makeFetch() {
           }),
       };
     }
-    if (u.endsWith('/api/memory/clear')) {
+    if (u.includes('/api/memory/clear')) {
       return { ok: true, status: 200, text: async () => JSON.stringify({ status: 'cleared' }) };
     }
     if (u.endsWith('/api/tts')) {
@@ -406,7 +406,7 @@ test('REST helpers: memory summary, clear memory, voice preview', async () => {
     const cleared = await backend.clearMemory();
     assert.equal(cleared.ok, true);
     assert.equal(cleared.result.status, 'cleared');
-    assert.ok(calls.some((c) => c.url.endsWith('/api/memory/clear') && c.opts.method === 'POST'));
+    assert.ok(calls.some((c) => c.url.includes('/api/memory/clear?reseed=1') && c.opts.method === 'POST'));
   } finally {
     backend.stop();
   }

@@ -205,8 +205,13 @@ async def api_memory(recent_episodes: int = 20, viewer_id: str = "local"):
 
 
 @router.post("/api/memory/clear")
-async def api_memory_clear(viewer_id: Optional[str] = None):
-    """Forget stored facts/episodes; without viewer_id clears everything (legacy)."""
+async def api_memory_clear(viewer_id: Optional[str] = None, reseed: bool = False):
+    """Forget stored facts/episodes; without viewer_id clears everything (legacy).
+
+    ``reseed=1`` re-seeds Hikasha/Hika core identity + core self facts after
+    the wipe (used by the desktop "Forget everything & clear chat" action so
+    Hika still knows who she is and who Hikasha is; learned memories stay gone).
+    """
     if not services.ready:
         raise HTTPException(status_code=503, detail="models are still loading")
     from ..memory.store import sanitize_viewer_id
@@ -227,8 +232,18 @@ async def api_memory_clear(viewer_id: Optional[str] = None):
         except Exception:
             pass
     stats = await asyncio.to_thread(services.memory.clear, viewer_id=target)
-    log.info("persistent conversation memory cleared via REST (scope=%s)", "all" if target is None else target)
-    return {"status": "cleared", "viewer_id": target, "memory": stats}
+    if reseed and (target is None or target == "local"):
+        try:
+            await asyncio.to_thread(services.seed_core_memory)
+            stats = services.memory.stats()
+        except Exception as exc:  # pragma: no cover
+            log.warning("core memory reseed after clear failed: %s", type(exc).__name__)
+    log.info(
+        "persistent conversation memory cleared via REST (scope=%s, reseed=%s)",
+        "all" if target is None else target,
+        bool(reseed),
+    )
+    return {"status": "cleared", "viewer_id": target, "reseeded": bool(reseed), "memory": stats}
 
 
 @router.post("/api/memory/reindex")

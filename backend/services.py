@@ -202,6 +202,15 @@ class AppServices:
         except Exception as exc:  # pragma: no cover
             log.warning("memory cleanup failed: %s", type(exc).__name__)
 
+    def seed_core_memory(self) -> None:
+        """(Re)seed Hikasha/Hika core identity + core self facts (idempotent).
+
+        Called at startup and after an in-app memory clear ("Forget everything
+        & clear chat") so learned user facts/preferences/episodes are erased
+        while Hikasha's name/location/creator and Hika's few own traits stay.
+        """
+        self._seed_core_identity()
+
     def _load_vad_engine_sync(self) -> FireRedVADEngine:
         s = self.settings
         engine = FireRedVADEngine(

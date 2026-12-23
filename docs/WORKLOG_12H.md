@@ -395,6 +395,41 @@ user questions during this period.
   retrieval-debug shows the stored episode is selected and reply is "Let's
   make some warm miso soup with tofu and maybe some grilled veggies since
   you're vegetarian and don't eat pork." Memory: allergy:peanuts, profile:diet,
-  profile:birthday, pref:neg:pork, topic; 1 episode. Docs updated. Committing +
-  pushing this batch. NEXT: final restore later, more edge probes / cleanup
-  checks while time remains.
+  profile:birthday, pref:neg:pork, topic; 1 episode. Docs updated.
+  Committed+pushed (`3a36934`).
+- 22:22 | 100-turn long conversation (`--mode ws --turns 100 --clear-memory`):
+  PASS; avg 1455.2 ms, median 1657.4 ms, elapsed 145.5 s, wall 346.9 s,
+  fallbacks 0, retries 3, exact/near dup 0/0, closing Q repeats 0/0, multiQ 2,
+  no_question 38, unique sentences 305/308, mean overlap 1.47; top phrase
+  "take a deep breath" 7x over 100 turns (bounded). Memory cleared at start.
+- 22:24 | Re-ran natural probe (probe_nat3) + edge probe (probe_edge2) right
+  after the 100-turn test's memory clear: noticed "what do you like?" failed
+  (fell to episode/LLM) because `/api/memory/clear` had wiped Hika's seeded
+  self facts + core identity and they were NOT re-seeded until restart. Root
+  cause is a REAL app bug: desktop "Forget everything & clear chat" calls
+  POST /api/memory/clear (no viewer_id, no reseed) and WS memory_clear also
+  wiped core identity, so after clearing, Hika would say "You haven't told me
+  your name yet" / "what do you like?" fails. Also nat3 otherwise good
+  (0 fallbacks, 13 direct, honest beach memory, own self-reminder). Edge2:
+  "who is Hikasha?" fixed ("You are Hikasha - you made me..."), 0 fallbacks,
+  family/pets/job honest.
+- 22:29 | Clear-reseed fix: `services.seed_core_memory()` (idempotent wrapper
+  around seeding); REST `/api/memory/clear?reseed=1` (and WS `memory_clear`
+  for default `local` viewer) re-seeds 4 core identity + 5 core self facts
+  after wiping; Electron `clearMemory()` now POSTs
+  `/api/memory/clear?reseed=1`; frontend test updated (58/58 pass, lint clean).
+  Live verified: REST clear+reseed -> facts=9 (4 core + 5 self), emb 9/9,
+  0 episodes; "what's my name?"/"where are we from?"/"who made you?"/
+  "what do you like?"/"favorite food?" all correct, learned prefs erased
+  ("what do I like?" -> haven't told me). WS memory_clear -> stats facts=9,
+  same correct recalls. (NOTE: one backend instance died silently right after
+  a start command whose shell exited non-zero; standalone start persisted
+  fine — verify health after start_backend in probes.)
+- 22:31 | Added deterministic identity-trap answers: "are you an AI/robot/bot/
+  program/computer/machine?" and "do you have feelings/emotions?" -> "I'm just
+  Hika, your closest friend - that's all that matters. Now, how's your day
+  going?"; "are you real/human/fake?" -> "I'm right here with you, Hikasha -
+  that's real enough, right. So, what are we talking about today?" (never
+  says "AI" or denies feelings). Tests pass. Docs updated. Committing +
+  pushing this batch. NEXT: re-verify identity traps live, watch runtime DB
+  cleanup for final restore, continue quality probes while time remains.

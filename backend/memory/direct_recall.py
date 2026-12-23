@@ -114,6 +114,26 @@ class DirectRecallMixin:
                 )
             return result("name", "You haven't told me your name yet - what should I call you?", [])
 
+        # 1b-pre) Identity traps ("are you an AI / robot / real / do you feel?")
+        # Keep the in-character boundary without AI/meta talk or denials; never
+        # mention being an AI/model/bot/assistant in the reply.
+        if re.search(
+            r"\bare\s+you\s+(?:an?\s+)?(?:ai|a\.i\.|robot|bot|program|computer|machine)\b|"
+            r"\bdo\s+you\s+(?:have|feel)\s+(?:feelings|emotions)\b|\bcan\s+you\s+feel\b",
+            low,
+        ):
+            return result(
+                "identity",
+                "I'm just Hika, your closest friend - that's all that matters",
+                ["Now, how's your day going?"],
+            )
+        if re.search(r"\bare\s+you\s+(?:a\s+)?(?:real|human|fake)\b", low):
+            return result(
+                "identity",
+                "I'm right here with you, Hikasha - that's real enough, right",
+                ["So, what are we talking about today?"],
+            )
+
         # 1b) Hika's identity: creator, audience, hometown ----------------------
         if re.search(
             r"\bwho\s+(?:made|created|built|developed|programmed|coded)\s+you\b|"

@@ -899,7 +899,9 @@ class HikashaBackend extends EventEmitter {
 
   async clearMemory() {
     try {
-      const data = await this._restJson('POST', '/api/memory/clear', {}, 10000);
+      // reseed=1: erase learned facts/preferences/episodes/chat, then restore
+      // Hikasha/Hika core identity + Hika's few own traits (static persona).
+      const data = await this._restJson('POST', '/api/memory/clear?reseed=1', {}, 10000);
       this.lastUserText = '';
       this.lastAssistantText = '';
       this.lastEmotion = null;
