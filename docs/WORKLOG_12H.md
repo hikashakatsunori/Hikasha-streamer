@@ -661,3 +661,14 @@ user questions during this period.
   12 emb) and removed -wal/-shm; only memory.sqlite3 remains. Also verified
   persona.md == DEFAULT_PERSONA_PROMPT again (4007 chars each). AUDIT updated;
   committing worklog/docs.
+- 03:42 | Empty-conversation/stuck-user probe rerun on latest code
+  (`ws_empty_probe_base.py`, 17 turns: hey/you good/nothing much/empty
+  brain/want to talk/why are you asking what's on my mind/repeating/you go
+  first/now share your thoughts): 0 fallbacks, 49.8 s total (avg ~2.9 s incl.
+  TTS); every low-content turn gets a different small story or thought
+  (jazz song, anime cats, pickle jar, sun/clouds, cat chasing tail, folded
+  sweater, blue leaf, ramen dream, spider web, red bean bun), no repeated
+  "what's on your mind?", no role swap; attempt 1 rejected on turns 5 and 8
+  (raw candidates featured forbidden "my cat"/"my mom" persona details) and
+  retried cleanly with attempts=2, no fallback. Good state on latest guards.
+  Committing worklog; restoring clean DB again.
