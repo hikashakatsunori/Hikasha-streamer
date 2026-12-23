@@ -591,3 +591,14 @@ user questions during this period.
   again (12 active, 12 embeddings, integrity ok, only memory.sqlite3, ports
   closed). Committing companion.js + docs. Remaining ticks: light verification
   until final battery + report at 08:42.
+- 01:13 | Real-profile Electron UX fix: user's saved settings in
+  `C:\Users\hikasha\AppData\Roaming\vtuber-frontend-live2d\aivtuber.db` had
+  `companionOpen=false` (panel closed last session), so next start.bat would
+  have shown only the avatar overlay. Backed up aivtuber.db to
+  `...\Temp\opencode\aivtuber_db_backup_before_ui_fix.db`, then ran a tiny
+  Electron helper (same DPAPI safeStorage + electron/db.js) to decrypt
+  `hikasha_settings_v1`, set `companionOpen=true` (all other settings
+  preserved), re-encrypt and verify readback. Launched Electron with the real
+  profile + CDP: both targets now open ("Companion" overlay + "Hika" panel).
+  Killed Electron; backend untouched/stopped, clean DB unchanged. Committing
+  worklog. Backend stopped/clean state intact.
