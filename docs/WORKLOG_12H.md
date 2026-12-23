@@ -577,3 +577,17 @@ user questions during this period.
   "...new keyboard this weekend; and that your passport expires in April."
   (March gone from active). Fallbacks 0. Docs updated. Committing+pushing,
   then restoring clean runtime DB again.
+- 00:24 | Hygiene: repo in sync with remote (HEAD == origin/main, 159 tracked
+  files, no large blobs); removed leftover runtime tmp/embedding_e2e_state.json;
+  models dir has only audio8/embeddings/fireredvad/qwen-3.5-4b-base/voxtream3.
+- 00:26 | Real Electron "Forget everything & clear chat" end-to-end via CDP
+  (fresh profile, clean DB): opened Settings & memory -> first click arms
+  ("Click again to confirm - erase all memories") -> second click confirms ->
+  UI notice "All memories and chat history were cleared.", chat cleared;
+  backend API local 5 self facts / 0 eps, health facts=9 emb=9/9. UI briefly
+  showed "0/9 facts indexed" because re-seed embeddings were still queued;
+  added a 1.5s follow-up `loadMemory(true)` in companion.js after clear; 58/58
+  tests + lint + build pass, dist rebuilt. Killed Electron; restored clean DB
+  again (12 active, 12 embeddings, integrity ok, only memory.sqlite3, ports
+  closed). Committing companion.js + docs. Remaining ticks: light verification
+  until final battery + report at 08:42.

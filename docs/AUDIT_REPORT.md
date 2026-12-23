@@ -265,7 +265,12 @@ below passed:
   core identity + 5 core self facts (9 total, embeddings 9/9 current): "what's
   my name?" and "what do you like?" still answer correctly, learned favorite
   snack answers "You haven't told me your favorite snack yet". Hard clear
-  leaves the DB empty. Electron `clearMemory()` now uses `?reseed=1`.
+  leaves the DB empty. Electron `clearMemory()` now uses `?reseed=1`. Also
+  verified through the real Electron panel via CDP: Settings & memory ->
+  double-confirm "Forget everything & clear chat" clears the chat UI, shows
+  "All memories and chat history were cleared.", backend ends with 9 facts
+  (5 self visible) and 0 episodes; the panel refreshes memory coverage again
+  1.5 s later so the async re-index completes in the UI.
 - **Electron app smoke test (real local launch):** launched `node
   electron/launch.js --remote-debugging-port=9222` with an isolated fresh
   profile: Live2D overlay (Hiyori model loaded, "Companion") and Hika panel

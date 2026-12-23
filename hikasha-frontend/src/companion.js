@@ -1053,8 +1053,13 @@ async function onClearMemoryClick() {
     return;
   }
   clearAllTurns();
-  addSystemNote('Memory cleared — Hika will start fresh.');
+  addSystemNote('Memory cleared - Hika will start fresh.');
   await loadMemory(true);
+  // Core identity/self facts are re-seeded asynchronously right after the
+  // wipe; refresh once more so embedding coverage shows the indexed count.
+  setTimeout(() => {
+    loadMemory(true);
+  }, 1500);
   showNotice('All memories and chat history were cleared.', 'ok', 4000);
 }
 
