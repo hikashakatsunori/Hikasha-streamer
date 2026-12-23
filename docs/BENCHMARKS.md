@@ -88,7 +88,7 @@ streaming TTS, 8-bit TTS):
 | Direct recall turns (name/job/pasta/sister/coding project/self likes) | ~0.1 ms LLM, 0.5-1.1 s wall incl. TTS |
 | TTS first frame / synthesis | ~186 ms first frame; ~1.9 s wall to synthesize 7.6 s audio (8-bit weights) |
 | Memory query embedding (CPU) | ~12-55 ms warm |
-| 60-turn live long conversation | 1308.0 ms avg turn metric, 1050.5 ms median, 194.0 s wall, 0 fallbacks, 0 retries, 0 dup/closing-Q repeats (final code) |
+| 60-turn live long conversation | 1330.9 ms avg turn metric, 1096.2 ms median, 191.9 s wall, 0 fallbacks, 2 retries, 0 dup/closing-Q repeats (final battery) |
 | 100-turn live long conversation | 1455.2 ms avg, 1657.4 ms median, 346.9 s wall, 0 fallbacks, 3 retries, 0 dup/closing-Q repeats, 305/308 unique sentences |
 | Backend startup to `/health` ready | ~20-50 s recent runs |
 | GPU after warm-up | process allocated ~1500 MB (8-bit TTS + 8-bit ASR); ~0.9 GB free at startup in recent runs |
@@ -163,7 +163,7 @@ text over the real WebSocket pipeline, TTS streaming active):
 | Natural conversation (`probe_nat2`) | 35 | 0 fallbacks; 14/14 direct recalls (name, job, snack, favorite update, guitar, bookshelf, summary, creator, location, self likes, finished project); self reminder acknowledged as Hika's own; false beach memory answered honestly ("I don't remember us going to the beach last week"); 7 meaningful episodes, clean facts |
 | Local-path acceptance (`local`, restored clean DB) | 12 | name/location/creator/preferences ("what do I like?", "what kind of games do I like?", "do you remember what I like?"), self likes/favorite food all correct; "what did you bake?" honest; "you go first" leads; 0 new episodes, 12/12 embeddings current |
 | Timing on probes | 43 / 35 / 12 | ~2.8 s / ~2.1 s / ~1.5 s wall sample per turn including TTS pacing (LLM ~0.6-1.3 s; direct recall ~0.1 ms + TTS) |
-| VRAM stability audit (`--confirm-clear`) | 8 mixed | 8/8 PASS (latest): reserved 1880->1884->1880 MB, allocated 1534->1542 MB, min free 1015 MB, 50 trims / 0 failures, memory cleared |
+| VRAM stability audit (`--confirm-clear`) | 8 mixed | 8/8 PASS (final battery): reserved flat 1912 MB, allocated 1533 MB flat, min free 982 MB, 0 failures, memory cleared |
 | Memory E2E cross-session (`--confirm-clear`) | 2 sessions | 13/13 PASS: facts + 2 episodes, recall name/job/favorite/boss/episode in a new session, clean clear |
 | Electron app smoke (real UI via CDP) | 1 typed turn | overlay Live2D + Hika panel rendered, WS connected, typed message streamed reply "Yes, I heard you loud and clear..." (reply 1.4 s, audio 4.2 s), 0 renderer errors, 0 new episodes |
 

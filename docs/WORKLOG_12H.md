@@ -706,3 +706,23 @@ user questions during this period.
   (old dirty fact's duplicate allergy text only because it was written before
   the one-sentence capture fix). Docs updated; committing+pushing; restoring
   clean runtime DB again.
+- 05:22 | FINAL FULL BATTERY on final tree (05:21-05:35): precision_check OK;
+  single_load 18/18; ws_control all passed; restart -> privacy 12/12; latency
+  9/9 (health p95 1.73 ms, info 1.07 ms, typed final 1058.8 ms / llm 1044.8 ms,
+  first TTS 1274.1 ms, voice ASR 365.0 + llm 916.1 + first frame 84.6 =
+  pipeline 1384.9 ms, est 1784.9 ms); ws_e2e 0 errors; model_controls 31/31
+  (alloc 1532 MB, reserved 1912 MB); memory_clear_reseed 12/12; memory_e2e
+  13/13; vram_stability 8/8 (reserved flat 1912, alloc 1533 flat, min free
+  982); long_conversation 60 turns: avg 1330.9 ms, median 1096.2 ms, elapsed
+  79.9 s, wall 191.9 s, fallbacks 0, retries 2, dup 0/0, closingQ 0/0, multiQ
+  6, no_question 31, unique 200/202, overlap 1.70; memory_real_mode write
+  14/14 + verify 10/10; embedding_e2e prepare 26/26 + verify 24/24.
+  Hermetic 10/10 PASS; frontend 58/58 + lint + build PASS.
+- 05:36 | Restored/pruned clean runtime DB after battery: backup -> start seeds
+  12 -> health 12 facts / 0 eps / 12-12 emb -> stop -> prune (16 rows -> 12
+  active, 12 embeddings) -> checkpoint TRUNCATE -> integrity ok -> only
+  memory.sqlite3 present; keys = 5 self core + 3 prefs + 4 core identity;
+  ports 8765/8080 closed; 0 electron/llama processes. AUDIT/BENCHMARKS/
+  CONVERSATION_CONSISTENCY updated with final battery numbers. Committing +
+  pushing. Remaining until 08:42: state intact, final verification + report at
+  deadline.
