@@ -181,9 +181,82 @@ def extract_profile_rules(t: str, add, add_explicit_reminder) -> None:
         if thing and value:
             add(f"favorite:{_norm_value(thing)}", "favorite", f"Their favorite {thing} is {value}", value)
 
+    # ---- durable personal facts (allergies, diet, birthday) ------------------
+    # High-value facts that must survive across sessions even though they are
+    # not likes/dislikes/activities. Conservative patterns only; denial-aware.
+    for m in re.finditer(r"\bi(?:'m| am)\s+allergic\s+to\s+([^.,!?;]{2,60})", t, re.IGNORECASE):
+        if _denied_before(t, m.start()):
+            continue
+        value = _clean_value(m.group(1), 60)
+        low_v = value.lower()
+        if not value or low_v in _BAD_PREF_VALUES or low_v.startswith(("it", "that", "this", "everything", "anything")):
+            continue
+        add(
+            f"allergy:{_norm_value(value)}",
+            "profile",
+            f"They are allergic to {value}",
+            value,
+            singleton=False,
+            confidence=0.92,
+            importance=0.9,
+        )
+    for m in re.finditer(r"\bi(?:'m| am)\s+(?:a\s+|an\s+)?(vegetarian|vegan|pescatarian)\b", t, re.IGNORECASE):
+        if _denied_before(t, m.start()):
+            continue
+        value = m.group(1).lower()
+        add(
+            "profile:diet",
+            "profile",
+            f"They are {value}",
+            value,
+            singleton=True,
+            confidence=0.9,
+            importance=0.82,
+        )
+    for m in re.finditer(
+        r"\bi(?:\s+don'?t| do not| can'?t| cannot)\s+(eat|drink)\s+([^.,!?;]{2,50})",
+        t,
+        re.IGNORECASE,
+    ):
+        if _denied_before(t, m.start()):
+            continue
+        verb, raw = m.group(1).lower(), m.group(2)
+        if re.match(
+            r"^(?:right now|today|tonight|anymore|now|much|anything|at the moment|it|that|this)\b",
+            raw.strip(),
+            re.IGNORECASE,
+        ):
+            continue
+        value = _clean_value(raw, 50)
+        if not value or _bad_pref_value(value):
+            continue
+        add(
+            f"pref:neg:{_norm_value(value)}",
+            "preference",
+            f"They don't {verb} {value}",
+            value,
+            singleton=False,
+            polarity="neg",
+        )
+    for m in re.finditer(r"\bmy birthday is\s+(?:on\s+)?([^.,!?;]{2,40})", t, re.IGNORECASE):
+        if _denied_before(t, m.start()):
+            continue
+        value = _clean_value(m.group(1), 40)
+        if not value or value.lower() in _BAD_PREF_VALUES:
+            continue
+        add(
+            "profile:birthday",
+            "profile",
+            f"Their birthday is {value}",
+            value,
+            singleton=True,
+            confidence=0.92,
+            importance=0.85,
+        )
+
     # ---- people / pets ------------------------------------------------------
     rel_pat = re.compile(
-        rf"\bmy\s+({_RELATIONS_ALT})(?:'s name is|'s named| is named| named|,? name is)\s+([^.,!?;]{{1,50}})",
+        rf"\bmy\s+(?:(?:younger|older|little|big|best|close)\s+)?({_RELATIONS_ALT})(?:'s name is|'s named| is named| named|,? name is)\s+([^.,!?;]{{1,50}})",
         re.IGNORECASE,
     )
     for m in rel_pat.finditer(t):
@@ -198,7 +271,7 @@ def extract_profile_rules(t: str, add, add_explicit_reminder) -> None:
         else:
             add(f"person:{rel}", "person", f"Their {rel} is {value}", value)
     rel_called_pat = re.compile(
-        rf"\bmy\s+({_RELATIONS_ALT})\s+is\s+(?:called|named)\s+([^.,!?;]{{1,50}})",
+        rf"\bmy\s+(?:(?:younger|older|little|big|best|close)\s+)?({_RELATIONS_ALT})\s+is\s+(?:called|named)\s+([^.,!?;]{{1,50}})",
         re.IGNORECASE,
     )
     for m in rel_called_pat.finditer(t):
@@ -214,7 +287,7 @@ def extract_profile_rules(t: str, add, add_explicit_reminder) -> None:
         else:
             add(f"person:{rel}", "person", f"Their {rel} is {value}", value)
     rel_is_pat = re.compile(
-        rf"\bmy\s+({_RELATIONS_ALT})\s+is\s+([^.,!?;]{{1,50}})",
+        rf"\bmy\s+(?:(?:younger|older|little|big|best|close)\s+)?({_RELATIONS_ALT})\s+is\s+([^.,!?;]{{1,50}})",
         re.IGNORECASE,
     )
     for m in rel_is_pat.finditer(t):
@@ -236,9 +309,9 @@ def extract_profile_rules(t: str, add, add_explicit_reminder) -> None:
         value = _clean_value(m.group(2), 30)
         if value:
             add(f"pet:{animal}", "pet", f"Their {animal} is named {value}", value)
-    # "my sister Elena ..." / "my best friend Marcus ..." (name after relation).
+    # "my sister Elena ..." / "my best friend Marcus ..." / "my older sister Mia ..."
     relation_name_pat = re.compile(
-        rf"\bmy\s+({_RELATIONS_ALT})\s+([A-Z][a-z'\-]{{1,20}})\b"
+        rf"\bmy\s+(?:(?:younger|older|little|big|best|close)\s+)?({_RELATIONS_ALT})\s+([A-Z][a-z'\-]{{1,20}})\b"
     )
     for m in relation_name_pat.finditer(t):
         rel_raw, raw = m.group(1).lower(), m.group(2).strip()
@@ -250,7 +323,7 @@ def extract_profile_rules(t: str, add, add_explicit_reminder) -> None:
         add(f"person:{rel}", "person", f"Their {rel} is {raw}", raw)
     # ASR often drops capitalization: "my sister elena adopted ...".
     relation_lower_pat = re.compile(
-        rf"\bmy\s+({_RELATIONS_ALT})\s+([a-z][a-z'\-]{{1,20}})\s+"
+        rf"\bmy\s+(?:(?:younger|older|little|big|best|close)\s+)?({_RELATIONS_ALT})\s+([a-z][a-z'\-]{{1,20}})\s+"
         r"(?:adopted|got|bought|started|works?|lives?|likes?|loves?|has|had|is|was)\b",
         re.IGNORECASE,
     )
@@ -265,6 +338,18 @@ def extract_profile_rules(t: str, add, add_explicit_reminder) -> None:
         }:
             continue
         add(f"person:{rel}", "person", f"Their {rel} is {raw}", raw, confidence=0.8)
+    # "I have a younger sister named Mia" / "I have an older brother called Tom".
+    have_rel_named_pat = re.compile(
+        r"\bi have\s+(?:a|an|one|two|three|\d+)?\s*(?:(?:younger|older|little|big)\s+)?"
+        r"(sister|brother)\s+(?:named|called)\s+([A-Za-z][A-Za-z'\-]{1,24})",
+        re.IGNORECASE,
+    )
+    for m in have_rel_named_pat.finditer(t):
+        rel_raw, raw = m.group(1).lower(), m.group(2).strip()
+        rel = _RELATION_MAP[rel_raw]
+        if raw.lower() in _NOT_A_NAME:
+            continue
+        add(f"person:{rel}", "person", f"Their {rel} is {raw}", raw, confidence=0.85)
     # "my sister adopted a tiny kitten named Nori" -> pet fact even without "I have".
     for m in re.finditer(
         rf"\bmy\s+({_RELATIONS_ALT})\s+.*?\badopted\s+(?:a|an)\s+"

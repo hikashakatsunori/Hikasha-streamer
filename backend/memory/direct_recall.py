@@ -239,6 +239,36 @@ class DirectRecallMixin:
                     return result("self", _self_to_first(best_self), [], fact=best_self)
                 return None
 
+        # 1d) Allergies / diet -------------------------------------------------
+        if re.search(
+            r"\b(?:what\s+am\s+i\s+allergic\s+to|what\s+are\s+my\s+allergies|"
+            r"do\s+i\s+have\s+(?:any\s+)?allergies|remember\s+what\s+i(?:'m| am)\s+allergic\s+to)\b",
+            low,
+        ):
+            allergy_facts = [f for f in facts if str(f.get("key") or "").startswith("allergy:")]
+            if allergy_facts:
+                vals = [_strip_end_punct(str(f.get("value") or "")) for f in allergy_facts if f.get("value")]
+                if len(vals) == 1:
+                    core = f"You're allergic to {vals[0]}"
+                else:
+                    core = "You're allergic to " + ", ".join(vals[:-1]) + " and " + vals[-1]
+                return result("allergy", core, ["I'll remember that when we talk about food."], fact=allergy_facts[-1])
+            return result("allergy", "You haven't told me about any allergies yet - is there anything you can't eat?", [])
+        if re.search(r"\bam\s+i\s+(?:a\s+|an\s+)?(?:vegetarian|vegan|pescatarian)\b", low):
+            fact = facts_by_key.get("profile:diet")
+            if fact:
+                return result("diet", fact_core(fact), ["I'll keep that in mind when we talk about food."], fact=fact)
+            return result("diet", "You haven't told me about your diet yet - do you have any food rules I should remember?", [])
+        if re.search(
+            r"\bwhen(?:'s| is)\s+my\s+birthday\b|\bwhat(?:'s| is)\s+my\s+birthday\b|"
+            r"\b(?:do\s+you\s+(?:remember|know)|remember)\s+(?:when|what)\s+my\s+birthday\b",
+            low,
+        ):
+            fact = facts_by_key.get("profile:birthday")
+            if fact:
+                return result("birthday", fact_core(fact), ["I'll remember that.", "What's your favorite way to celebrate?"], fact=fact)
+            return result("birthday", "You haven't told me when your birthday is - when is it?", [])
+
         # 2) Job / study ---------------------------------------------------------
         if re.search(
             r"\b(?:what\s+(?:do\s+i\s+do(?:\s+for\s+work)?|i\s+do(?:\s+for\s+work)?|i\s+work\s+as)|"

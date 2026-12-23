@@ -368,6 +368,33 @@ user questions during this period.
 - 22:04 | `memory_e2e_test.py --confirm-clear`: 13/13 PASS (facts name/job/boss/
   favorite + 2 episodes; new-session recall of all + boss episode text; cleared).
 - 22:05 | Removed dead `_STOP_BIGRAM_WORDS` line; AUDIT_REPORT/BENCHMARKS updated
-  with memory E2E, VRAM stability, Electron smoke results. NEXT: cleanup check
-  of repo/docs stale refs, more probes/improvements while time remains (~10.5h),
-  final DB restore near deadline.
+  with memory E2E, VRAM stability, Electron smoke results. Committed+pushed
+  (`058cdff`).
+- 22:12 | Memory gap found by testing real-life durable personal facts: the
+  rule-based extractor ignored allergies ("I'm allergic to peanuts"), birthday,
+  vegetarian/vegan diet, food/drink restrictions ("I don't eat pork") and
+  "I have a younger sister named Mia"/"my older sister Mia". Added conservative,
+  denial-aware extraction rules: `allergy:<x>`, `profile:birthday`,
+  `profile:diet`, `pref:neg:<x>` for don't/can't eat/drink X (temporary forms
+  like "I don't eat right now" skipped), family relations with modifiers
+  (younger/older/little/big/best/close + named/called). Direct recall adds
+  "what am I allergic to?" / "what are my allergies?" / "am I vegetarian?" /
+  "when is my birthday?" (birthday no longer falls through to episode recall).
+  Tests added (conversation_quality PASS; memory tests PASS).
+- 22:17 | Live durable probe `probe_diet1` found recall-intent false positive:
+  "what should I cook for dinner tonight?" matched `_RECALL_INTENT_RE` because
+  the old pattern allowed present-tense "what ... I cook/make/buy" -> direct
+  recall returned an old episode ("...you don't eat pork. How did you feel
+  about that?"). Fixed `_RECALL_INTENT_RE` to require past auxiliary
+  (did/have/had i + verb); "what did I cook yesterday?" / "what have I baked?"
+  still match, "what should I cook/make/buy..." don't. Tests added.
+- 22:20 | Re-ran durable probe `probe_diet2` after restart: allergy/birthday/
+  vegetarian direct recalls correct; "what do you remember about me?" ->
+  "you are allergic to peanuts, you are vegetarian, and your birthday is
+  June 5"; dinner question now goes to LLM; fresh-session check with
+  retrieval-debug shows the stored episode is selected and reply is "Let's
+  make some warm miso soup with tofu and maybe some grilled veggies since
+  you're vegetarian and don't eat pork." Memory: allergy:peanuts, profile:diet,
+  profile:birthday, pref:neg:pork, topic; 1 episode. Docs updated. Committing +
+  pushing this batch. NEXT: final restore later, more edge probes / cleanup
+  checks while time remains.

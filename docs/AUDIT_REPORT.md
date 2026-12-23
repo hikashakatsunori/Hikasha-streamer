@@ -121,7 +121,13 @@ are superseded; those features and their code/tests/docs were removed.
   didn't say I like cats" no longer creates `pref:pos:cats` or a bogus "cats"
   topic summary, while "I don't like coffee, but I love tea" keeps both.
   Favorite updates strip filler ("is now pistachio ice cream" -> value
-  "pistachio ice cream").
+  "pistachio ice cream"). Durable personal facts added: allergies
+  (`allergy:<x>`), birthday (`profile:birthday`), vegetarian/vegan/pescatarian
+  (`profile:diet`), food/drink restrictions ("I don't eat pork" ->
+  `pref:neg:pork`), and family names with modifiers ("my older sister Mia",
+  "I have a younger sister named Mia" -> `person:sister`); denials and
+  temporary statements ("I don't eat right now") are skipped. Direct recall
+  answers "what am I allergic to?", "when is my birthday?", "am I vegetarian?".
 - Seeded persistent Hika self facts (rainy days, sweet snacks, cats, favorite
   food ramen, warm tea; the earlier "clumsy in the kitchen" trait was removed
   because the model overused it and `cleanup_core_self_facts()` deactivates

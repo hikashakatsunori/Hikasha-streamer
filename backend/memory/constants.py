@@ -151,7 +151,7 @@ _RECALL_INTENT_RE = re.compile(
     r"\bwhat\s+do\s+you\s+remember\s+about\s+(?:our|the)\s+conversation\b|"
     r"\bremind\s+me\s+(?:what|who|where|when|which)\s+i\b|"
     r"\bwhat(?:'s| is)\s+the\s+name\s+of\s+my\b|"
-    r"\bwhat\b[^.!?]{0,60}\bi\s+(?:finished|finish|made|make|makes|cooked|cook|cooks|baked|bake|bakes|bought|buy|buys|got|get|gets|planned|plan|plans|decided|chose|picked|started|start|starts|worked\s+on|work\s+on|works\s+on)\b)",
+    r"\bwhat\b[^.!?]{0,60}\b(?:did|have|had)\s+i\s+(?:just\s+)?(?:finished|finish|made|make|cooked|cook|baked|bake|bought|buy|got|get|planned|plan|decided|chose|picked|started|start|worked\s+on|work\s+on)\b)",
     re.IGNORECASE,
 )
 # Questions that ASK ABOUT stored facts ("do you remember what my favorite food
@@ -203,7 +203,11 @@ _RECALL_QUERY_RE = re.compile(
     r"|\bwhat\s+did\s+you\s+(?:bake|cook|make|eat|buy|read|watch|learn|build)\b"
     r"|\bwhat\s+do\s+you\s+(?:like|love|enjoy|prefer|hate)\b"
     r"|\bwhat\s+do\s+you\s+remember\b"
-    r"|\bwhat(?:'s| is)\s+your\s+favou?rite\b",
+    r"|\bwhat(?:'s| is)\s+your\s+favou?rite\b"
+    # Durable personal facts (allergies, diet).
+    r"|\bwhat\s+am\s+i\s+allergic\s+to\b|\bwhat\s+are\s+my\s+allergies\b"
+    r"|\bdo\s+i\s+have\s+(?:any\s+)?allergies\b|\bremember\s+what\s+i(?:'m| am)\s+allergic\s+to\b"
+    r"|\bam\s+i\s+(?:a\s+|an\s+)?(?:vegetarian|vegan|pescatarian)\b",
     re.IGNORECASE,
 )
 

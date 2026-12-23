@@ -498,6 +498,11 @@ def main() -> int:
             and not is_recall_question("do you know that song?")
             and not is_recall_question("do you know, is like a song name")
             and not is_recall_question("what did you do today?")
+            and not is_recall_question("what should I cook for dinner tonight?")
+            and not is_recall_question("what can I make for dinner?")
+            and not is_recall_question("what should I buy at the store?")
+            and is_recall_question("what did I cook yesterday?")
+            and is_recall_question("what have I baked?")
             and is_recall_question("do you know my name?")
             and is_recall_question("do you know what my favorite food is?"),
             "breed/was-making/thinking/remind/negative",
@@ -628,6 +633,32 @@ def main() -> int:
             rem_like_text,
         )
         pref_mem.close() if hasattr(pref_mem, "close") else None
+        # Durable personal facts: allergies, birthday, diet, family modifiers.
+        from backend.memory.extract import extract_fact_candidates as _ex
+        durable_bad = _ex("I am not allergic to peanuts.") + _ex("I do not eat right now.")
+        durable_mem = ConversationMemory(Path(td) / "durable.sqlite3")
+        durable_mem.initialize()
+        durable_mem.record_turn(
+            session_id="d1",
+            turn_id="d1-t1",
+            user_text="I am allergic to peanuts, my birthday is June 5, and I am vegetarian. "
+                      "I do not eat pork. I have a younger sister named Mia.",
+            assistant_text="Got it.",
+        )
+        a_text = (durable_mem.direct_recall("what am I allergic to?", current_history=[]) or {}).get("text", "")
+        b_text = (durable_mem.direct_recall("when is my birthday?", current_history=[]) or {}).get("text", "")
+        d_text = (durable_mem.direct_recall("am I vegetarian?", current_history=[]) or {}).get("text", "")
+        s_text = (durable_mem.direct_recall("who is my sister?", current_history=[]) or {}).get("text", "")
+        check(
+            "durable facts (allergy/birthday/diet/negated food/sister) are extracted and directly recalled",
+            not durable_bad
+            and "peanuts" in a_text.lower()
+            and "june 5" in b_text.lower() and "allergic" not in b_text.lower()
+            and "vegetarian" in d_text.lower()
+            and "sister is Mia" in s_text,
+            f"bad={[(c.key, c.value) for c in durable_bad]} a={a_text!r} b={b_text!r} d={d_text!r} s={s_text!r}",
+        )
+        durable_mem.close() if hasattr(durable_mem, "close") else None
         for chat_line in (
             "Yeah, what what kind of song was it?",
             "You mean the little do you know one?",

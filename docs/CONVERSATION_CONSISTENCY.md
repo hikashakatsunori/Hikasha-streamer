@@ -87,7 +87,15 @@ and responsive. Older Luna-1.5B/1B/RpRMax notes were superseded and removed.
   - Extraction is negation-aware (`_denied_before`): "I didn't say I like cats"
     never creates `pref:pos:cats`/topic noise; "I don't like coffee, but I love
     tea" still keeps both. Favorite updates strip filler ("is now pistachio ice
-    cream" -> `favorite:snack = pistachio ice cream`).
+    cream" -> `favorite:snack = pistachio ice cream`). Durable personal facts
+    are captured conservatively: allergies ("I'm allergic to peanuts" ->
+    `allergy:peanuts`), birthday (`profile:birthday`), vegetarian/vegan/
+    pescatarian (`profile:diet`), food/drink restrictions ("I don't eat pork" ->
+    `pref:neg:pork`), and family names with modifiers ("my older sister Mia",
+    "I have a younger sister named Mia" -> `person:sister`). Temporary statements
+    ("I don't eat right now") and denials ("I'm not allergic to peanuts") are
+    skipped; direct recall answers "what am I allergic to?", "when is my
+    birthday?" and "am I vegetarian?".
   - Embeddings (`hs-embed-1` CPU ONNX) are kept resident by default
     (`EMBEDDING_IDLE_UNLOAD_SECONDS=0`), and facts/episodes are embedded
     asynchronously with coverage reported in `/api/memory` and `/health`.
