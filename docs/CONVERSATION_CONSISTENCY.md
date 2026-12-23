@@ -143,7 +143,11 @@ and responsive. Older Luna-1.5B/1B/RpRMax notes were superseded and removed.
   "are you real/human?" -> "I'm right here with you, Hikasha - that's real
   enough, right" (no AI/model talk, no "I'm not an AI" lines). Self recall is
   gated to explicit self-experience questions only, so "do you know that
-  song?" / "little do you know" never inject a Hika fact. Episode follow-ups adapt to feelings or future plans. Direct recall
+  song?" / "little do you know" never inject a Hika fact. Present-tense
+  everyday questions like "what do I want to eat there?" / "what do I need to
+  pack for the trip?" / "what do I want for dinner?" are treated as normal
+  conversation (answered from live history), not as memory queries; "what do I
+  want to build in Minecraft?" still recalls a stored goal. Episode follow-ups adapt to feelings or future plans. Direct recall
   bypasses the LLM (~0.1 ms) and takes the normal TTS path.
 - **Sentence streaming to TTS:** chosen reply sentences go to deltas + TTS
   worker in order; `assistant_final` is authoritative. TTS is 8-bit

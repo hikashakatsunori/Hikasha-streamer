@@ -633,3 +633,22 @@ user questions during this period.
   commentary); facts=5 (self only), episodes=1, no false preference facts; 0
   fallbacks. Docs/worklog updated. Committing+pushing, then restoring clean
   runtime DB again.
+- 02:53 | Trip/planning probe `probe_trip1` (8 turns: planning Osaka trip this
+  weekend with friend Rohan, Osaka castle + takoyaki, recall where/who/plans,
+  packing advice, "what do I want to eat there?", "how was my trip?"):
+  turns 1-6 good (Hika recalled Osaka/Rohan/takoyaki from live history and
+  gave packing advice; goal + person:friend facts stored, 1 episode). BUG:
+  turn 7 "what do I want to eat there?" matched recall-intent present-tense
+  "what do I want ..." -> direct recall returned the trip episode ("you told
+  me you're planning a trip...") instead of answering takoyaki from history;
+  turn 8 also briefly mixed future/past. Fixed: `_RECALL_INTENT_RE` and
+  `_RECALL_QUERY_RE` now exclude present-tense "what do I want/need ... to
+  eat/drink/cook/order/have/wear/watch/play/do/buy/bring/take/pack" and "for
+  dinner/lunch/breakfast/today/tonight" (negative lookahead); goal recall
+  "what do I want to build in Minecraft?" still works. Tests added
+  (conversation_quality + conversation_memory PASS).
+- 02:56 | Restarted backend; `probe_trip2`: turn 7 now "You should eat lots of
+  takoyaki and maybe some okonomiyaki too!..." (from live history, no direct
+  recall misfire); turn 8 "You haven't been on your trip yet because it is
+  this weekend..." coherent; turns 1-6 fine; 0 fallbacks. Docs updated.
+  Committing+pushing, then restoring clean runtime DB again.

@@ -529,6 +529,10 @@ def main() -> int:
             and not is_recall_question("what should I buy at the store?")
             and is_recall_question("what did I cook yesterday?")
             and is_recall_question("what have I baked?")
+            and is_recall_question("what do I want to build in Minecraft?")
+            and not is_recall_question("what do I want to eat there?")
+            and not is_recall_question("what do I need to pack for the trip?")
+            and not is_recall_question("what do I want for dinner tonight?")
             and is_recall_question("do you know my name?")
             and is_recall_question("do you know what my favorite food is?"),
             "breed/was-making/thinking/remind/negative",
