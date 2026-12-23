@@ -280,6 +280,11 @@ below passed:
   reply "Yes, I heard you loud and clear. It's good that you said hello. Did
   you come back from work today?" (curious, reply 1.4 s, audio 4.2 s); 0
   renderer errors; screenshots verified; memory stayed clean (0 new episodes).
+  Also verified the voice-call lifecycle through the real UI with Chromium
+  fake-media flags: clicking Start call switches the panel to "On call —
+  listening…" (orb listening, button "End call") with the backend session
+  active; clicking End call returns to "Ready when you are" (orb idle),
+  0 renderer/WS errors.
   (With the user's existing saved profile where the panel was closed, only the
   overlay auto-opens by design; the panel toggles back from tray.)
 - **Long conversation (60 turns, base Q4_K_M, latest run):** avg turn metric

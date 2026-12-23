@@ -602,3 +602,11 @@ user questions during this period.
   profile + CDP: both targets now open ("Companion" overlay + "Hika" panel).
   Killed Electron; backend untouched/stopped, clean DB unchanged. Committing
   worklog. Backend stopped/clean state intact.
+- 01:38 | Electron voice-call lifecycle smoke via CDP with fake-media flags
+  (fresh profile, backend on clean DB): Start call -> panel "On call —
+  listening…" / orb listening / button "End call", backend session active
+  (active_connections=1); End call -> "Ready when you are" / orb idle /
+  "Start call"; 0 renderer errors; log only "[hikasha] backend -> ready" +
+  "WebSocket open". Killed Electron; stopped backend; restored/pruned clean
+  DB again (12 active/12 emb, integrity ok, only memory.sqlite3, ports closed,
+  0 electron/llama procs). AUDIT updated. Committing worklog/docs.
