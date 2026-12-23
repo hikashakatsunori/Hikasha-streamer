@@ -68,14 +68,18 @@ are superseded; those features and their code/tests/docs were removed.
   amnesia, just pick the thread back up; "remember (that) you ..." is a
   reminder about Hika herself (first-person acknowledgement); user-asserted
   shared events ("that time we...", "last week we...") are only agreed to if
-  really in memory/history, otherwise Hika says she doesn't remember.
+  really in memory/history, otherwise Hika says she doesn't remember; playful
+  teasing ("you're kinda dumb", "bro shut up", "you're so cute when you're
+  clueless") gets a light one-line banter-back without acting hurt/apologizing
+  or thinking he insulted himself.
 - Reply gates (`backend/brain/fallbacks.py`): reject role swaps (including
   "I made you"), assistant boilerplate and memory-meta talk ("I'll update my
   memory"), Hika calling the user "Hika" (vocative; self-introductions like
   "I'm Hika" are allowed), self-pity/no-friends breaks (including "feel lonely"
   only for first-person; empathy for the user is allowed), invented shared
   memories, fake pets/jobs/family, stray third-person "he/him/his" when no
-  third person is in context, amnesia lines ("my brain got fuzzy", "I forgot
+  third person is in context, Hika talking about herself in third person
+  ("Hika just felt happy too!"), amnesia lines ("my brain got fuzzy", "I forgot
   what we were doing"), repeated questions (same/near-same question in the
   last 8 replies), near-duplicate whole replies and recycled substantial
   sentences. Repeated-topic bigrams were REMOVED from the repetition check

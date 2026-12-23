@@ -285,6 +285,18 @@ class HikaBrain:
                 "in this conversation; if it is not, do not pretend to remember and do not invent any details. "
                 "Say simply that you don't remember that and let him tell you about it."
             )
+        if re.search(
+            r"\b(?:you'?re|you\s+are)\s+(?:so\s+|such\s+|kinda\s+|kind\s+of\s+|really\s+|just\s+)?"
+            r"(?:dumb|stupid|silly|clueless|weird|annoying|a\s+dork|a\s+nerd|hopeless)\b|"
+            r"\b(?:dumbass|idiot|shut\s+up|shut\s+it|you\s+suck|silly\s+girl|so\s+clueless|"
+            r"clueless\s+sometimes|cute\s+when\s+you'?re\s+clueless)\b",
+            t,
+        ):
+            return (
+                "Hikasha is teasing you playfully. Banter back lightly in one short, funny line; do not act hurt, do "
+                "not apologize, do not call yourself dumb or stupid, and do not think he is insulting himself. Keep "
+                "it warm and cute (if he seems truly upset, be gentle instead)."
+            )
         low_markers = bool(
             re.search(
                 r"\b(?:i\s+don'?t\s+know|idk|nothing\s+much|not\s+much|nothing\s+to\s+(?:talk|say)|"

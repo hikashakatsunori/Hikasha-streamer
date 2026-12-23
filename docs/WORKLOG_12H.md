@@ -494,3 +494,25 @@ user questions during this period.
   non-empty -wal here; final cleanup must checkpoint TRUNCATE via a RW
   connection before removing -wal/-shm.) Committing script + worklog.
   Runtime DB currently clean final state, backend stopped, ports closed.
+- 23:07 | Social probe `probe_social1` (18 turns: friend Rohan new job, jealous/
+  proud, sister Mia exam, who-is-friend/sister direct recall, teasing "you're
+  kinda dumb"/"bro shut up"/"you're so cute when clueless", GPU-vs-save advice,
+  can't sleep, bored, story, favorite movie, do you like me, best friend,
+  goodnight): 0 fallbacks; person:friend Rohan + person:sister Mia recalled
+  with names; advice/comfort/banter mostly good; 3 meaningful episodes. Two
+  issues: (a) turn 3 reply "Hika just felt happy too!" (third-person self
+  reference); (b) turns 8-9 teasing misread as hurt/apology ("That stings",
+  "Sorry I messed up", thought user called himself dumb). Fixes: guard
+  `_THIRD_PERSON_SELF_RE` rejects Hika referring to herself as "Hika is/feels/
+  likes/..." in replies (self-intro "I'm Hika" allowed); new situation
+  directive for playful teasing ("you're kinda dumb/stupid/silly/clueless",
+  "bro shut up", "you're so cute when clueless") -> light funny banter back,
+  don't act hurt/apologize/call self dumb/think he insulted himself. Tests
+  added; conversation_quality PASS. Restarted backend; social probe
+  `probe_social2`: 0 fallbacks; turn 3 fixed (no third-person self);
+  turn 8 "Hey! I don't know what you're talking about. You're the smart one
+  who made me..."; turn 9 "You're the rude one sometimes! Just kidding, I love
+  you."; turn 10 "That's the best compliment ever! Now you have to give me a
+  high five."; advice/comfort/story/movie/likes all fine. Docs updated.
+  Committing + pushing, then restoring clean runtime DB again (probe viewers
+  added rows).

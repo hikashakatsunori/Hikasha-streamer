@@ -49,6 +49,15 @@ _PET_NAME_RE = re.compile(
     r"\b(?:my love|my darling|my sweetheart|sweetheart|darling|babe|sweetie|sweetums|honeybun|honey pie)\b",
     re.IGNORECASE,
 )
+# Hika talking about herself in the third person ("Hika just felt happy too!").
+# Self-introductions ("I'm Hika, your friend") are fine; "Hika is/feels/..." is not.
+_THIRD_PERSON_SELF_RE = re.compile(
+    r"\bhika\s+(?:just\s+|also\s+|really\s+|actually\s+|kind\s+of\s+|kinda\s+|a\s+little\s+)?"
+    r"(?:felt|feels?|thinks?|thought|wants?|wanted|likes?|loves?|loved|hopes?|hoped|tries?|tried|"
+    r"knows?|knew|remembers?|remembered|is|was|has|had|can|could|will|would|does|did|"
+    r"doesn'?t|didn'?t|isn'?t|wasn'?t)\b",
+    re.IGNORECASE,
+)
 _SELF_PITY_RE = re.compile(
     r"\b(?:i(?:'m| am) (?:so |really |kind of |just |a bit )?(?:lonely|all alone|sad and alone)|"
     r"i(?:'m| am)?\s+(?:so |really |kind of |just |a bit )?(?:feeling|feel|felt)\s+(?:so |really |kind of )?lonely|"
@@ -254,6 +263,8 @@ def _reply_is_conversational(reply: str, user_text: str = "", context_text: str 
     if _CALLS_USER_HIKA_RE.search(text):
         return False
     if _PET_NAME_RE.search(text):
+        return False
+    if _THIRD_PERSON_SELF_RE.search(text):
         return False
     if _SELF_PITY_RE.search(text):
         return False

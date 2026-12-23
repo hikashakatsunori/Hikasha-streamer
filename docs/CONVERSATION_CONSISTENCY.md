@@ -55,7 +55,11 @@ and responsive. Older Luna-1.5B/1B/RpRMax notes were superseded and removed.
       about HERSELF and to acknowledge it in first person;
     - if Hikasha asserts a past shared event ("that time we...", "last week
       we..."), tells Hika to agree only if it is really in her notes/history,
-      otherwise say she doesn't remember and not invent details.
+      otherwise say she doesn't remember and not invent details;
+    - if Hikasha teases her playfully ("you're kinda dumb", "bro shut up",
+      "you're so cute when you're clueless"), tells Hika to banter back
+      lightly in one funny line - not act hurt, not apologize, not call herself
+      dumb/stupid, and not think he is insulting himself.
 - **Memory notes and identity:**
   - Core identity facts (`profile:name`, `location`, `developer`,
     `companion`, seeded with `source_session=core-identity`) are kept in
@@ -106,8 +110,9 @@ and responsive. Older Luna-1.5B/1B/RpRMax notes were superseded and removed.
     (including "I made you"), Hika calling the user "Hika", self-pity/no-friends
     persona breaks, invented shared memories ("that time we...", "we went...
     last week"), fake persona details (my cat/job/family), stray third-person
-    "he/him/his" when no third person is in context, and amnesia lines ("my
-    brain got fuzzy", "I forgot what we were doing").
+    "he/him/his" when no third person is in context, Hika talking about
+    herself in the third person ("Hika just felt happy too!"), and amnesia
+    lines ("my brain got fuzzy", "I forgot what we were doing").
   - `_reply_is_repetitive` rejects repeated questions (same/near-same
     normalized question in the last 8 replies), near-duplicate whole replies,
     and recycled substantial sentences. Repeated topic words/bigrams

@@ -167,7 +167,7 @@ def run_quality_checks() -> None:
         and not L._reply_is_conversational("Hika, are you okay?")
         and not L._reply_is_conversational("Good night, Hika.")
         and L._reply_is_conversational("I'm Hika, your best friend.")
-        and L._reply_is_conversational("Hika is right here with you.")
+        and L._reply_is_conversational("My name is Hika, and I like tea.")
         and L._reply_is_conversational("Okay Hikasha, let's try making ramen together."),
         "vocative Hika guard",
     )
@@ -229,6 +229,14 @@ def run_prompt_checks() -> None:
         "[tags]" in brain.system_prompt() and "Hikasha" in brain.system_prompt() and "no emojis" in brain.system_prompt().lower(),
         brain.system_prompt()[:120],
     )
+    tease_dir = brain._situation_directive("you're kinda dumb sometimes, you know that?", [])
+    shut_dir = brain._situation_directive("bro shut up", [])
+    check(
+        "situation directives cover playful teasing/banter",
+        "teasing you playfully" in tease_dir and "teasing you playfully" in shut_dir
+        and "teasing you playfully" not in brain._situation_directive("I had a rough day at work.", []),
+        f"tease={tease_dir[:60]!r} shut={shut_dir[:60]!r}",
+    )
     corr_dir = brain._situation_directive(
         "No, no, no, that's not. I'm telling you the song name. The song name is like a little, do you know, is like a song name.",
         [],
@@ -251,6 +259,13 @@ def run_prompt_checks() -> None:
         "assistant-speak guard rejects 'I'll update my memory' meta talk",
         not L._reply_is_conversational("Oh, pistachio ice cream sounds delicious! I'll update my memory.")
         and L._reply_is_conversational("Oh, pistachio ice cream sounds delicious! I'll remember that."),
+    )
+    check(
+        "quality gate rejects Hika talking about herself in the third person",
+        not L._reply_is_conversational("It is okay to feel that way, Hika just felt happy too!")
+        and not L._reply_is_conversational("Hika likes warm tea and rainy days.")
+        and L._reply_is_conversational("I'm Hika, your closest friend.")
+        and L._reply_is_conversational("My name is Hika, and I like tea."),
     )
     check(
         "quality gate rejects romantic pet names but allows honey tea",
