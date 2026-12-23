@@ -1,0 +1,598 @@
+"""Unit checks for Hika reply cleanup, quality gates, prompting and deterministic recall.
+
+Runs without loading any model (pure Python + temp SQLite).
+"""
+
+from __future__ import annotations
+
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import backend.llm as L  # noqa: E402
+from backend import prompts as P  # noqa: E402
+from backend.brain import fallbacks as F  # noqa: E402
+from backend.brain.cleanup import ReplyStreamCleaner, _clean_display_text  # noqa: E402
+from backend.config import Settings  # noqa: E402
+from backend.memory import ConversationMemory  # noqa: E402
+
+failures: list[str] = []
+
+
+def check(name: str, ok: bool, detail: str = "") -> None:
+    if ok:
+        print(f"PASS - {name}" + (f" | {detail}" if detail else ""))
+    else:
+        failures.append(name)
+        print(f"FAIL - {name}" + (f" | {detail}" if detail else ""))
+
+
+def clean(text: str, context: str = "", **kwargs) -> tuple[str, dict]:
+    return L.clean_reply_text(text, context_text=kwargs.get("context_text", context))
+
+
+def run_cleanup_checks() -> None:
+    heart = chr(0x2764) + chr(0xFE0F)
+    reply, info = clean(f"[teasing] no. make me. {heart} <3", context_text="bro shut up")
+    check(
+        "cleanup strips legacy bracket tag, emoji, emoticon and keeps natural reply",
+        reply == "no. make me." and info.get("tag") == "teasing" and all(ord(c) < 127 for c in reply),
+        f"reply={reply!r} info={info}",
+    )
+    reply, _ = clean("Sure! *smiles* I'd love to hear about your day.")
+    check("cleanup strips markdown/stage asterisks", reply == "Sure! I'd love to hear about your day.", reply)
+    reply, _ = clean("Hika smiles and leans forward. That sounds rough, what happened?")
+    check("cleanup drops third-person body narration sentence", reply == "That sounds rough, what happened?", reply)
+    reply, _ = clean("I'm an AI language model, how can I help you?")
+    check("cleanup drops assistant boilerplate", reply == "", reply)
+    reply, _ = clean("Here is a memory note about Hikasha. How was your day?")
+    check("cleanup drops meta leak sentence", reply == "How was your day?", reply)
+    reply, _ = clean("I had a really rough day, but I'm okay now. Do you want to hear about it?")
+    check("cleanup keeps natural multi-sentence reply and closing question", "Do you want to hear about it?" in reply and "I'm okay now" in reply, reply)
+    reply, _ = clean("I'm making carne asada and pesto pasta for dinner, want some?")
+    check("cleanup no longer drops ordinary/foreign food words", "carne asada" in reply and "pesto" in reply, reply)
+    reply, _ = clean("hey hikasha, what's up?")
+    check("cleanup preserves Hikasha vocative", reply == "hey hikasha, what's up?", reply)
+    long_reply, _ = clean(" ".join(f"This is sentence number {i} with enough words to count." for i in range(1, 12)))
+    check("cleanup caps runaway replies at five sentences", long_reply.count("sentence number") == 5, long_reply[:120])
+
+    cleaner = ReplyStreamCleaner()
+    out = cleaner.feed("[soft] Hey there. How was your day? I")
+    out += cleaner.flush()
+    check("stream cleaner handles tag prefix, sentences and trailing text", out == ["Hey there.", "How was your day?", "I"], str(out))
+    cleaner2 = ReplyStreamCleaner()
+    out2 = cleaner2.feed("Hika smiles softly. That's great news! I'm happy for you.")
+    out2 += cleaner2.flush()
+    check("stream cleaner drops narration but keeps real sentences", all("smiles" not in s for s in out2) and "That's great news!" in out2 and "I'm happy for you." in out2, str(out2))
+
+
+def run_quality_checks() -> None:
+    check("quality gate accepts natural short reactions", L._reply_is_conversational("no way, that's great!") and L._reply_is_conversational("nice."))
+    check("quality gate rejects empty and boilerplate", not L._reply_is_conversational("") and not L._reply_is_conversational("As an AI language model, how can I help?"))
+    check("quality gate rejects role swap", not L._reply_is_conversational("I built you, remember?") and not L._reply_is_conversational("I'm not Hika."))
+    check(
+        "quality gate rejects self-pity / no-friends persona breaks",
+        not L._reply_is_conversational("it makes me feel so lonely sometimes.")
+        and not L._reply_is_conversational("I feel lonely tonight.")
+        and not L._reply_is_conversational("I have no friends at all.")
+        and L._reply_is_conversational("i just want a snack.")
+        and L._reply_is_conversational("i'm sorry you're feeling lonely tonight."),
+    )
+    check(
+        "quality gate rejects invented shared memories and forbidden persona details",
+        not L._reply_is_conversational("that time we got stuck in traffic last week")
+        and not L._reply_is_conversational("my cat always sits on the windowsill")
+        and not L._reply_is_conversational("i had a long day at my job")
+        and L._reply_is_conversational("i like cats and warm tea."),
+    )
+    check(
+        "quality gate rejects stray third-person 'he' when no third person is in context",
+        not L._reply_is_conversational("I wonder if he will like a new cozy blanket soon.", "yeah, what kind of song was it?")
+        and not L._reply_is_conversational("He is probably hungry.", "it's raining outside")
+        and L._reply_is_conversational("I wonder if he will like it.", "my brother is visiting", "my brother is visiting")
+        and L._reply_is_conversational("I wonder if he will like it.", "my friend called", "he said hi"),
+    )
+    check(
+        "quality gate rejects 'I forgot what we were doing / brain got fuzzy' amnesia lines",
+        not L._reply_is_conversational("Oh! I'm so sorry, my brain got a little fuzzy from the heat.")
+        and not L._reply_is_conversational("You're right, I was making the ramen! I'm so silly sometimes I forget what I was doing.")
+        and not L._reply_is_conversational("I completely forgot we were cooking.")
+        and L._reply_is_conversational("I forgot to tell you, I made tea earlier.")
+        and L._reply_is_conversational("Oh, I forgot to ask - how was your day?"),
+    )
+    a = "Ugh, that really sounds rough. What happened at work today?"
+    check(
+        "repetition detector catches exact/near whole replies and long recycled sentences but allows short reactions",
+        L._reply_is_repetitive(a, [a])
+        and L._reply_is_repetitive("Ugh, that really sounds rough. What happened at work today?", ["ugh that really sounds rough what happened work today"])
+        and L._reply_is_repetitive(
+            "That sounds awful. I'm really sorry you have to deal with that every single week.",
+            ["Hmm. I'm really sorry you have to deal with that every single week."],
+        )
+        and not L._reply_is_repetitive("that's awesome! congrats!", ["that's awesome! what a day."])
+        and L._reply_is_repetitive("So what's on your mind?", ["What's on your mind? tell me more."])
+        and L._reply_is_repetitive("What do you want to talk about?", ["So what do you want to talk about?"])
+        and not L._reply_is_repetitive("haha, no! what about you?", ["that's awesome! what a day."]),
+    )
+    check("repetition detector allows distinct replies", not L._reply_is_repetitive("Tell me everything about the new job!", [a]))
+    check(
+        "repetition detector keeps continuity on the same topic (ramen/heater) instead of rejecting it",
+        not L._reply_is_repetitive(
+            "Okay, I will turn on the heater now while you shower. I'll be right here waiting for you when your ramen is ready.",
+            ["Okay! I'll turn on the heater now so you can relax in your bath. Just tell me when you're all clean and ready for your hot bowl of ramen."],
+            "so I want you to turn on the heater of my room.",
+        ),
+    )
+    check(
+        "sad detector is negation-aware",
+        not F._is_down_user("I'm not stressed, I'm really happy.")
+        and F._is_down_user("I had a really rough day.")
+        and F._is_down_user("I'm not sad, just tired")
+        and not F._is_down_user("I don't want you to like hurt, so be careful while cooking.")
+        and not F._is_down_user("your feet are tired from dancing while cooking")
+        and F._is_down_user("I'm a little tired and I feel a little sleepy"),
+    )
+    check(
+        "retry hint no longer asks for bracket tags",
+        "[sympathetic]" not in L._retry_hint("i had a rough day", []) and "[happy]" not in L._retry_hint("hey", [])
+        and "[tags]" in L._retry_hint("hey", []),
+    )
+    sad1 = L._pick_varied_fallback([], "i had a really rough day at work today.")
+    sad2 = L._pick_varied_fallback([sad1], "i had a really rough day at work today.")
+    check("fallbacks are natural and vary after repetition", sad1 in L._FALLBACKS_BY_MOOD["sad"] and sad2 in L._FALLBACKS_BY_MOOD["sad"] and sad1 != sad2)
+    check("happy/greeting fallbacks fit the mood", L._pick_varied_fallback([], "i got the job!!") in L._FALLBACKS_BY_MOOD["happy"] and L._pick_varied_fallback([], "hey hika") in L._FALLBACKS_BY_MOOD["greeting"])
+    check(
+        "candidate gate accepts good natural reply",
+        L.HikaBrain._best_candidate([{"reply": "idk, but they're kinda cute! what about you?", "tag": "curious"}], "maybe a beagle?", False) is not None,
+    )
+    check(
+        "candidate gate rejects third-person Hikasha in private chat but allows vocative",
+        L.HikaBrain._best_candidate([{"reply": "so, what do you think hikasha would do if he found out?", "tag": "excited"}], "the story", False) is None
+        and L.HikaBrain._best_candidate([{"reply": "hey hikasha, what's up?", "tag": "happy"}], "hey", False) is not None
+        and L.HikaBrain._best_candidate([{"reply": "i'm Hikasha's best friend, obviously.", "tag": "warm"}], "are you my friend?", False) is not None,
+    )
+    check(
+        "candidate gate rejects role swap and boilerplate",
+        L.HikaBrain._best_candidate([{"reply": "i'm not hika, he's busy.", "tag": "neutral"}], "how are you", False) is None
+        and L.HikaBrain._best_candidate([{"reply": "As an AI language model, I can help.", "tag": "neutral"}], "how are you", False) is None,
+    )
+    check("display cleanup is ASCII-only and strips controls", _clean_display_text("caf\u00e9 \u2764\ufe0f\x07 ok") == "caf ok", repr(_clean_display_text("caf\u00e9 \u2764\ufe0f\x07 ok")))
+    check(
+        "prompt style bank remains concise plain-ASCII banter",
+        len(P.STYLE_EXAMPLE_BANK) >= 30
+        and all("\n" not in raw and len(raw) <= 420 for _, raw in P.STYLE_EXAMPLE_BANK)
+        and all(all(32 <= ord(c) <= 126 for c in raw) for _, raw in P.STYLE_EXAMPLE_BANK),
+        f"{len(P.STYLE_EXAMPLE_BANK)} examples",
+    )
+    from backend.speech_style import extract_lead_tag, normalize_speech_tag, resolve_speech_tag, tag_emotion_payload
+
+    check("legacy tag parser still strips a stray leading bracket", extract_lead_tag("[Softly amused] hi")[0].lower().startswith("softly") and normalize_speech_tag("flirty") == "playful")
+    check(
+        "tag/content consistency relabels sad tag on happy reply and excited on sad user",
+        resolve_speech_tag("sad", "that sounds like the most amazing thing. how is your dad doing?", "I'm building a treehouse with my dad this weekend") in ("excited", "happy", "playful")
+        and resolve_speech_tag("excited", "i'm sorry, that sounds exhausting. what happened?", "I had a really rough day today") in ("sympathetic", "soft"),
+    )
+    check("tag_emotion_payload infer emotion when tag empty", tag_emotion_payload("", "that sounds exhausting, i'm sorry", "rough day")["emotion"] in ("sympathetic", "sad"))
+
+
+def run_prompt_checks() -> None:
+    settings = Settings()
+    brain = L.HikaBrain(settings)
+    user = "hey hikasha, how's it going?"
+    msgs = brain.build_messages(
+        [{"role": "user", "content": "hi"}, {"role": "assistant", "content": "hey"}],
+        user,
+        memory_context="- Hikasha's favorite food is ramen.",
+    )
+    sys_msgs = [m for m in msgs if m["role"] == "system"]
+    system_text = "\n".join(m["content"] for m in sys_msgs)
+    last_user = msgs[-1]["content"]
+    check(
+        "build_messages keeps one static leading system message with grounding; memory notes ride in the final user turn",
+        len(sys_msgs) == 1
+        and msgs[0]["role"] == "system"
+        and "Who is who" in system_text
+        and "Hikasha is 'you/your'" in system_text
+        and "favorite food is ramen" not in system_text
+        and last_user.startswith(user)
+        and "favorite food is ramen" in last_user
+        and msgs[-2] == {"role": "assistant", "content": "hey"},
+        f"{len(sys_msgs)} system messages",
+    )
+    msgs_b = brain.build_messages(
+        [{"role": "user", "content": "hi"}, {"role": "assistant", "content": "hey"}],
+        user,
+        memory_context="- Hikasha's favorite food is sushi.",
+    )
+    check(
+        "system message stays identical across turns with different memory notes (prefix-cache safe)",
+        msgs_b[0] == msgs[0] and msgs_b[1:-1] == msgs[1:-1],
+        f"sys_equal={msgs_b[0] == msgs[0]}",
+    )
+    check(
+        "persona prompt requires no [tag] and includes identity/employs plain ASCII",
+        "[tags]" in brain.system_prompt() and "Hikasha" in brain.system_prompt() and "no emojis" in brain.system_prompt().lower(),
+        brain.system_prompt()[:120],
+    )
+    corr_dir = brain._situation_directive(
+        "No, no, no, that's not. I'm telling you the song name. The song name is like a little, do you know, is like a song name.",
+        [],
+    )
+    lost_dir = brain._situation_directive("What are you talking about before you wake up? You were cooking the ramen.", [])
+    check(
+        "situation directives cover corrections and lost-track challenges without firing on normal questions",
+        "Accept his exact words" in corr_dir
+        and "Do not say you forgot" in lost_dir
+        and "just asked you a question" in brain._situation_directive("what did you do today?", [])
+        and "Accept his exact words" not in brain._situation_directive("what did you do today?", [])
+        and "Accept his exact words" not in brain._situation_directive("What do you mean, you? Gentil today.", []),
+        f"corr={corr_dir[:60]!r} lost={lost_dir[:60]!r}",
+    )
+    recall_msgs = brain.build_messages([], "what's my name?", memory_context="- Your name is Alex.", recall=True)
+    check(
+        "recall turns add the answer-from-notes directive in the final user turn",
+        len([m for m in recall_msgs if m["role"] == "system"]) == 1
+        and recall_msgs[0] == msgs[0]
+        and recall_msgs[-1]["role"] == "user"
+        and "what's my name?" in recall_msgs[-1]["content"]
+        and "asking what you remember" in recall_msgs[-1]["content"]
+        and "Your name is Alex." in recall_msgs[-1]["content"],
+        "recall directive",
+    )
+    # History trimming uses gentle hysteresis (drops only to ~80% once over
+    # budget) and keeps raw turns so the cached prompt prefix stays stable.
+    long_hist = []
+    for i in range(40):
+        long_hist.append({"role": "user", "content": f"user message {i}"})
+        long_hist.append({"role": "assistant", "content": f"assistant reply {i}"})
+    settings_trim = Settings()
+    settings_trim.llm_max_history_messages = 16
+    settings_trim.llm_max_history_chars = 5600
+    brain_trim = L.HikaBrain(settings_trim)
+    trimmed = brain_trim._trim_history(long_hist)
+    check(
+        "history trims gently (~80% of window) and starts on a user turn",
+        len(trimmed) == 12 and trimmed[0]["role"] == "user"
+        and trimmed[-1]["content"] == "assistant reply 39",
+        f"kept={len(trimmed)} first={trimmed[0]} last={trimmed[-1]}",
+    )
+    settings_trim.llm_max_history_messages = 64
+    settings_trim.llm_max_history_chars = 900
+    big_hist = []
+    for i in range(40):
+        big_hist.append({"role": "user", "content": f"user message {i} " + "x" * 30})
+        big_hist.append({"role": "assistant", "content": f"assistant reply {i} " + "y" * 30})
+    trimmed_big = brain_trim._trim_history(big_hist)
+    kept_chars = sum(len(m["content"]) for m in trimmed_big)
+    check(
+        "char-budget trim drops only to ~80% (not half) and keeps the newest turns",
+        trimmed_big[0]["role"] == "user" and 600 <= kept_chars <= 900
+        and trimmed_big[-1]["content"].startswith("assistant reply 39"),
+        f"kept={len(trimmed_big)} chars={kept_chars}",
+    )
+    settings2 = Settings()
+    settings2.llm_fewshot_examples = 3
+    brain2 = L.HikaBrain(settings2)
+    shot_msgs = brain2.build_messages([], "what's your favorite food?")
+    check(
+        "few-shot examples are optional and disabled by default",
+        len(msgs) < len(shot_msgs)
+        and sum(1 for m in shot_msgs if m["role"] == "assistant") >= 3,
+        f"default_msgs={len(msgs)} fewshot_msgs={len(shot_msgs)}",
+    )
+    picked = P.select_fewshot_examples("who made you", k=5, salt=1)
+    check(
+        "dynamic few-shot selector picks the identity example",
+        any("you did" in a.lower() and "built me" in a.lower() for _, a in picked) and len(picked) == 5,
+        str(picked),
+    )
+    from backend.session.pipeline import _direct_speech_tag
+
+    check(
+        "direct recall tags fit content",
+        _direct_speech_tag({"kind": "name", "text": "Your name is Hikasha"}, "what's my name?") == "warm"
+        and _direct_speech_tag({"kind": "creator", "text": "You did, Hikasha"}, "who made you?") == "playful"
+        and _direct_speech_tag({"kind": "episode", "text": "Yeah, I remember"}, "what did I make?") == "curious",
+    )
+    from backend.memory.extract import extract_fact_candidates
+
+    acts = extract_fact_candidates("I'm trying to learn the piano too, practicing every evening.")
+    check("activity extraction covers 'I'm trying to learn ...'", any(c.category == "activity" and "piano" in c.value for c in acts), str([(c.key, c.value) for c in acts]))
+
+
+def main() -> int:
+    run_cleanup_checks()
+    run_quality_checks()
+    run_prompt_checks()
+
+    # ---------------------------------------------------------------- direct recall
+    with tempfile.TemporaryDirectory() as td:
+        mem = ConversationMemory(Path(td) / "m.sqlite3")
+        mem.initialize()
+        mem.record_turn(
+            session_id="s1",
+            turn_id="t1",
+            user_text="Hi! My name is Alex. I work as a game developer, my favorite food is ramen, and my boss is Dana.",
+            assistant_text="Nice to meet you, Alex!",
+        )
+        mem.record_turn(
+            session_id="s1",
+            turn_id="t2",
+            user_text="My boss dumped three deadlines on me and everyone acted like it was normal.",
+            assistant_text="That's ridiculous.",
+        )
+        hist = [
+            {"role": "user", "content": "My boss dumped three deadlines on me and everyone acted like it was normal."},
+            {"role": "user", "content": "what's my name?"},
+        ]
+        cases = [
+            ("what's my name?", "Your name is Alex", "name"),
+            ("what do I do for work?", "You work as a game developer", "job"),
+            ("do you remember what I do for work?", "You work as a game developer", "job"),
+            ("what's my favorite food?", "Your favorite food is ramen", "favorite"),
+            ("what's my boss's name?", "Your boss is Dana", "person"),
+            ("do you remember what my boss did?", "dumped three deadlines", "episode"),
+            ("what did my boss do?", "dumped three deadlines", "episode"),
+        ]
+        for q, expected, kind in cases:
+            got = mem.direct_recall(q, current_history=hist)
+            text = got["text"] if got else ""
+            check(f"direct recall: {q}", expected in text and got.get("kind") == kind, text)
+
+        got = mem.direct_recall("what's my favorite color?", current_history=hist)
+        text = got["text"] if got else ""
+        _ep_before = mem.stats()["episodes"]
+        mem.record_turn(session_id="s6", turn_id="g1", user_text="Hey, Hika.", assistant_text="hey")
+        mem.record_turn(session_id="s6", turn_id="g2", user_text="Um, I don't know.", assistant_text="ok")
+        _ep_after = mem.stats()["episodes"]
+        check("trivial greeting/filler turns are not stored as episodes", _ep_after == _ep_before and _ep_before >= 2, f"{_ep_before}->{_ep_after}")
+        got_vague = mem.direct_recall("Someone remember what.")
+        check(
+            "'Someone remember what.' asks for a hint, not a fabricated memory",
+            got_vague is not None and got_vague.get("kind") == "clarify"
+            and not got_vague.get("facts_used_ids") and not got_vague.get("episodes_used")
+            and (got_vague.get("text") or "").startswith("Remember what?"),
+            str(got_vague),
+        )
+        got_act = mem.direct_recall("What am I trying to build?", current_history=hist)
+        check("unknown activity returns None instead of inventing", got_act is None or "haven't" in (got_act.get("text") or "").lower(), str(got_act))
+        check("unknown favourite colour does not return ramen", "ramen" not in text and "haven't" in text.lower(), text)
+        got = mem.direct_recall("who is my best friend?", current_history=hist)
+        text = got["text"] if got else ""
+        check("unknown person admits it instead of inventing", "haven't" in text.lower() and got.get("kind") == "person", text)
+
+        mem.record_turn(
+            session_id="s2",
+            turn_id="u1",
+            user_text="Pretty good. I just got back from a run and now I'm making some pasta. What did you do today?",
+            assistant_text="Nice.",
+        )
+        got = mem.direct_recall("do you remember what I was making earlier?", current_history=hist)
+        text = got["text"] if got else ""
+        check(
+            "episode recall: 'what was I making' answers pasta cleanly",
+            "pasta" in text.lower() and "what did you do today" not in text.lower() and "pretty good" not in text.lower(),
+            text,
+        )
+        mem.record_turn(
+            session_id="s2",
+            turn_id="u2",
+            user_text="I'd probably get a small rescue dog, maybe a beagle. What would you name a dog like that?",
+            assistant_text="Cute.",
+        )
+        got = mem.direct_recall("what breed of dog did I say I'd probably get?", current_history=hist)
+        text = got["text"] if got else ""
+        check("episode recall: 'what breed of dog did I say' answers beagle", "beagle" in text.lower() and got.get("kind") == "episode", text)
+        got = mem.direct_recall("what was I making earlier?", current_history=hist)
+        text = got["text"] if got else ""
+        check("episode recall: 'what was I making earlier' answers pasta", "pasta" in text.lower(), text)
+        got = mem.direct_recall("No, I said pasta, not cookies. Do you remember what kind of dog I want?", current_history=hist)
+        text = (got["text"] if got else "") or ""
+        check("correction prefix does not hijack episode recall to wrong topic", "pasta" not in text.lower() and "beagle" in text.lower(), text or "None")
+        got = mem.direct_recall("No, I said pasta, not cookies. Do you remember what kind of dog I want?")
+        text = (got["text"] if got else "") or ""
+        check("dog->breed lexical bridge finds beagle episode", "beagle" in text.lower(), text)
+        mem.record_turn(
+            session_id="s3",
+            turn_id="u3",
+            user_text="Mine's been pretty good. I finally finished a coding project I was stuck on. What have you been up to?",
+            assistant_text="Nice!",
+        )
+        got = mem.direct_recall("do you remember what I said I finished today?")
+        text = got["text"] if got else ""
+        check(
+            "episode recall skips filler sentence and cleans pronouns",
+            "finished a coding project" in text.lower() and "yours's" not in text.lower() and "mine's" not in text.lower() and "pretty good" not in text.lower(),
+            text,
+        )
+        mem.record_turn(
+            session_id="s4",
+            turn_id="u4b",
+            user_text="My sister is named Mia and she is visiting next week with her cat.",
+            assistant_text="Aw, fun!",
+        )
+        got = mem.direct_recall("and what's the name of my sister?")
+        text = got["text"] if got else ""
+        check("direct recall: 'name of my sister' answers Mia", "sister is Mia" in text, text)
+        mem.record_turn(
+            session_id="s4",
+            turn_id="u4",
+            user_text="Awesome. I think I'll grab some dinner now. I'm making tacos.",
+            assistant_text="Yum!",
+        )
+        got = mem.direct_recall("By the way, do you remember what I was making for dinner?")
+        text = got["text"] if got else ""
+        check(
+            "episode recall picks the answer sentence, not a two-sentence run-on",
+            "making tacos" in text.lower() and "grab some dinner" not in text.lower() and "you think" not in text.lower(),
+            text,
+        )
+        meta_ask = mem.record_turn(
+            session_id="s5",
+            turn_id="u5",
+            user_text="By the way, do you remember what I said I finished today?",
+            assistant_text="Yeah, I remember - you finally finished a coding project.",
+        )
+        check("pure recall question is not stored as a memory episode", meta_ask.get("episode_recorded") is False, str(meta_ask))
+        got = mem.direct_recall("That's right, tacos. One more thing, can you remind me what I finished today?")
+        text = got["text"] if got else ""
+        check(
+            "'can you remind me what I finished today' recalls the coding project episode",
+            "finished a coding project" in text.lower() and "remind" not in text.lower() and "tacos" not in text.lower() and "sounds sensible" not in text.lower(),
+            text,
+        )
+        from backend.memory import is_recall_question
+
+        check(
+            "recall question patterns expanded",
+            not is_recall_question("Someone remember what.")
+            and not is_recall_question("Hey, Hika.")
+            and is_recall_question("What did I make for my mom?")
+            and is_recall_question("What am I learning to play?")
+            and is_recall_question("what breed of dog did I say I'd probably get?")
+            and is_recall_question("what was I making earlier?")
+            and is_recall_question("what am I thinking about doing this weekend?")
+            and is_recall_question("and what's the name of my sister?")
+            and is_recall_question("can you remind me what I finished today?")
+            and is_recall_question("That's right, tacos. One more thing, can you remind me what I finished today?")
+            and not is_recall_question("What do you want to name your dog?")
+            and not is_recall_question("do you know that song?")
+            and not is_recall_question("do you know, is like a song name")
+            and not is_recall_question("what did you do today?")
+            and is_recall_question("do you know my name?")
+            and is_recall_question("do you know what my favorite food is?"),
+            "breed/was-making/thinking/remind/negative",
+        )
+        # Extraction must not turn empty conversation filler into memories.
+        from backend.memory.extract import extract_fact_candidates
+
+        noise_acts = extract_fact_candidates("I want to talk but I don't have anything to talk about.")
+        check(
+            "trivial 'want to talk' goal is not extracted as a fact",
+            not any(c.category == "goal" for c in noise_acts),
+            str([(c.key, c.value) for c in noise_acts]),
+        )
+        denied = extract_fact_candidates(
+            "But I didn't say I like cats or I didn't ask ah ah if you like cats though."
+        )
+        contrast = extract_fact_candidates("I don't like coffee, but I love tea.")
+        check(
+            "negated preference statements are not mined as positive facts",
+            not any(c.category == "preference" for c in denied)
+            and any(c.key == "pref:pos:tea" for c in contrast)
+            and any(c.key == "pref:neg:coffee" for c in contrast),
+            f"denied={[(c.key, c.value) for c in denied]} contrast={[(c.key, c.value) for c in contrast]}",
+        )
+        transient = extract_fact_candidates("I'm making some pasta for dinner.")
+        check(
+            "transient cooking activity is not stored as a durable fact",
+            not any(c.category == "activity" for c in transient),
+            str([(c.key, c.value) for c in transient]),
+        )
+        ep_before = mem.stats()["episodes"]
+        for uid, txt in (
+            ("n1", "Nothing much. Just here to chat."),
+            ("n2", "I want to talk though."),
+            ("n3", "You're saying the same thing again."),
+            ("n4", "Now share your thoughts."),
+            ("n5", "Um, I don't know. I have like an empty brain."),
+            ("n6", "But I didn't say I like cats or I didn't ask if you like cats though."),
+            ("n7", "I mean, I don't want you to like hurt, so be careful while cooking."),
+            ("n8", "What are you talking about? We were in the middle of cooking the ramen."),
+            ("n9", "All right, finished, and let me know when you're done."),
+            ("n10", "Alrighty, make sure to notify me when you're done."),
+        ):
+            mem.record_turn(session_id="s7", turn_id=uid, user_text=txt, assistant_text="ok")
+        check(
+            "small talk and meta chatter are not stored as episodes",
+            mem.stats()["episodes"] == ep_before,
+            f"episodes {ep_before} -> {mem.stats()['episodes']}",
+        )
+        mem.record_turn(
+            session_id="s8",
+            turn_id="sm1",
+            user_text="Remember that you baked cinnamon cookies yesterday.",
+            assistant_text="Okay!",
+        )
+        got_self = mem.direct_recall("what did you bake?", current_history=[])
+        self_text = (got_self or {}).get("text") or ""
+        check(
+            "self memory: 'remember that you baked...' is recalled as Hika's own action",
+            got_self is not None and self_text.startswith("I ") and "cinnamon cookies" in self_text.lower(),
+            self_text,
+        )
+        mem.record_self_memory("Hika's favorite food is ramen.")
+        got_self_fav = mem.direct_recall("what is your favorite food?", current_history=[])
+        self_fav_text = (got_self_fav or {}).get("text") or ""
+        check(
+            "self memory: 'what is your favorite food?' answers from Hika's own profile",
+            got_self_fav is not None and "ramen" in self_fav_text.lower() and self_fav_text.lower().startswith("my "),
+            self_fav_text,
+        )
+        mem.record_self_memory("Hika likes sweet snacks.")
+        got_self_like = mem.direct_recall("what do you like?", current_history=[])
+        self_like_text = (got_self_like or {}).get("text") or ""
+        check(
+            "self memory: 'what do you like?' answers from Hika's own likes",
+            got_self_like is not None and "snacks" in self_like_text.lower() and self_like_text.lower().startswith("i "),
+            self_like_text,
+        )
+        for chat_line in (
+            "Yeah, what what kind of song was it?",
+            "You mean the little do you know one?",
+            "No, no, no, that's not. The song name is like a little, do you know, is like a song name.",
+            "do you know that song?",
+            "what did you do today?",
+            "Did you eat yet?",
+        ):
+            check(
+                f"self memory: small talk does not trigger self-recall ({chat_line[:38]!r})",
+                mem.direct_recall(chat_line, current_history=[]) is None,
+                str(mem.direct_recall(chat_line, current_history=[])),
+            )
+        # Core identity facts stay available to direct recall but must not be
+        # injected as memory notes (old "Your name is Hikasha" notes confused
+        # the model about who is who).
+        core_mem = ConversationMemory(Path(td) / "core.sqlite3")
+        core_mem.initialize()
+        core_mem.record_structured_memory(
+            viewer_id="local",
+            scope="viewer",
+            category="profile",
+            key="profile:name",
+            text="Their name is Hikasha.",
+            value="Hikasha",
+            confidence=0.99,
+            importance=0.99,
+            session_id="core-identity",
+            turn_id="core-identity",
+            singleton=True,
+        )
+        core_ctx, core_meta = core_mem.build_context("what's my name?", session_id="c1")
+        core_dr = core_mem.direct_recall("what's my name?", current_history=[])
+        check(
+            "core identity facts are excluded from prompt notes but still answer direct recall",
+            core_ctx == "" and core_meta.get("selected_ids") == [] and core_dr is not None and "Hikasha" in core_dr.get("text", ""),
+            f"ctx={core_ctx!r} direct={core_dr}",
+        )
+        # Small-talk episodes are skipped even when a turn repeats the same chatty text.
+        for uid, txt in (
+            ("c2", "I don't know. I have like an empty brain."),
+            ("c3", "I want to talk though."),
+        ):
+            core_mem.record_turn(session_id="chat", turn_id=uid, user_text=txt, assistant_text="ok")
+        check("small-talk turns stay out of episode memory", core_mem.stats()["episodes"] == 0, str(core_mem.stats()))
+        core_mem.close()
+
+        mem.close()
+
+    print("\nConversation quality tests:", "PASS" if not failures else f"FAILED ({len(failures)}): {failures}")
+    return 0 if not failures else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

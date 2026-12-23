@@ -1,0 +1,198 @@
+# Hika Companion - 12h Autonomous Worklog
+
+**Started:** 2026-12-23 20:42 +05:45 (Nepal Standard Time, Asia/Kathmandu)
+**Deadline:** 2026-12-24 08:42 +05:45 (12 hours)
+**User instruction:** Work continuously for at least 12 hours; check the PC time; if the
+deadline has not passed, keep working; never stop early. Improve, test, validate and
+harden the whole project for real local use (not just test passes), iterate again and
+again. Use the local PC, internet, browser, and installed tools freely. Do not ask the
+user questions during this period.
+
+## GitHub remote (user request 20:50)
+
+- Remote: `https://github.com/hikashakatsunori/Hikasha-streamer.git`, branch `main`.
+  Username `hikashakatsunori`, email `biswaspoudel141@gmail.com` (already set in git
+  config + stored GitHub credentials in GCM work non-interactively).
+- IMPORTANT: the GitHub repo is **sha256 object format**. Local `D:\Hikasha` repo is
+  initialized with `git init -b main --object-format=sha256` and tracks `origin/main`
+  (initial remote commit `7195d3a` is just LICENSE/MIT). Do NOT re-init with sha1.
+  `core.autocrlf=false` locally (keeps LF as-is).
+- The old `hikasha-frontend/.git` (origin aivtuber-2d-frontend.git) was moved to
+  `C:\Users\hikasha\HikashaAI\backups\hikasha-frontend-git-20261223` so the whole
+  project is ONE repo. `character_models/`, `hikasha-voice/`, `node_modules/`, `dist/`,
+  `__pycache__/`, `.env`, `*.sqlite3*`, logs are gitignored (never commit private
+  voice/audio or runtime data).
+- Workflow: after each validated batch of changes, `git add -A`, commit with a clear
+  message, `git push -u origin main` (frequent pushes, at least every ~30 min while
+  evolving). Never commit the clean memory backup, probe logs, `C:\Users\hikasha`
+  runtime DB, or `hikasha-voice/hikasha-voice.wav`. Keep `docs/WORKLOG_12H.md`
+  committed/updated as the running log.
+
+## Ground rules for every continuation run
+
+1. Run `Get-Date -Format "yyyy-MM-dd HH:mm:ss zzz"`. If local time is before
+   `2026-12-24 08:42:08 +05:45`, DO NOT stop - pick the next task from the plan below.
+2. Read this worklog first, then check `git status`/running processes/backend health as
+   needed. Update this file after each meaningful work session (time, what changed,
+   test/probe results, next steps).
+3. Do not modify or delete:
+   - `C:\Users\hikasha\AppData\Local\Temp\opencode\user_memory_backup_20261223_final.sqlite3`
+     (clean 7-fact runtime memory backup used for final restore).
+   - `D:\Hikasha\config\persona.md` consistency with `backend\prompts.py`
+     `DEFAULT_PERSONA_PROMPT` (keep them mirrored).
+4. Live probes must use a fresh `viewer_id=probe_*` (or `?viewer_id=...`) so the real
+   `local` memory DB stays clean; `/api/memory/clear` clears `local` - avoid unless you
+   plan to restore the backup afterward.
+5. Backend lifecycle: `D:\Hikasha\scripts\start_backend.ps1` (wait ~50s) /
+   `D:\Hikasha\scripts\stop_backend.ps1`. Runtime home: `C:\Users\hikasha\HikashaAI`
+   (venv python: `C:\Users\hikasha\HikashaAI\venv\Scripts\python.exe`, set
+   `$env:PYTHONUTF8='1'`). Backend: http://127.0.0.1:8765, llama-server 8080.
+6. Before the final report (only after deadline or explicit user instruction): stop
+   backend/Electron/llama-server, restore clean memory DB (delete memory.sqlite3*,
+   copy backup, start backend once to seed/upsert 4 core identity + 5 self:core facts,
+   stop, delete inactive facts + orphan embeddings + -wal/-shm), verify 12 active
+   facts (3 user prefs + 4 core identity + 5 self core), 0 episodes, 12/12 current
+   embeddings, ports 8765/8080 closed, no probe temp files left in the project.
+7. Keep the frontend tests/lint/build green: in `D:\Hikasha\hikasha-frontend`:
+   `node --test tests/`, `npm.cmd run lint`, `npm.cmd run build`.
+
+## Current architecture (as of 2026-12-23 ~20:45)
+
+- Brain: `unsloth/Qwen3.5-4B-GGUF` `Qwen3.5-4B-Q4_K_M.gguf` (2.74 GB) at
+  `C:\Users\hikasha\HikashaAI\models\qwen-3.5-4b-base\`, llama-server CUDA, ctx 6144.
+- TTS: VoXtream3 TorchAO `int8_weight_only` (`TTS_QUANT=int8` default; `proj_mus` kept
+  bf16), 221 quantized linear layers, bf16 compute; ASR Audio8 int8 177 layers;
+  FireRedVAD CPU only; hs-embed-1 INT8 ONNX CPU, resident by default
+  (`EMBEDDING_IDLE_UNLOAD_SECONDS=0`).
+- Persona: `config/persona.md` (mirrored in `backend/prompts.py`): warm/cute/slightly
+  silly young woman, simple English, 1-3 short sentences, leads conversation, no
+  invented shared memories/pets/jobs/family, answers questions, correction/lost-track
+  rules.
+- Prompt: one static system message + raw history + memory/directive/retry tail on the
+  final user turn. History defaults now `LLM_MAX_HISTORY_CHARS=12000`,
+  `LLM_MAX_HISTORY_MESSAGES=80`, gentle trim to ~80% (was 6400/32 + half trim).
+- Memory: SQLite facts + RAM-only episodes; core identity facts (Hikasha) stored
+  third-person, excluded from prompt notes, used by direct recall; user facts rendered
+  as attributed quotes; Hika self facts separate; selective episode gating; low-value
+  fact cleanup; negation-aware preference extraction (`_denied_before`);
+  episode instruction/meta gating; direct recall for user + self facts.
+- Reply gates (`backend/brain/fallbacks.py`): rejects boilerplate, role swaps,
+  self-pity, invented shared memories/pets/jobs/family, stray third-person `he`,
+  amnesia lines ("forgot what we were doing"/"brain got fuzzy"), repeated questions,
+  near-duplicate replies, recycled substantial sentences. Repeated-topic bigram
+  rejection was REMOVED (caused false rejections in continuity). Fallback pools
+  refreshed (no more "my turn to be confused"/"see this is why i like talking to you").
+- UI: assistant labelled Hika; floating BotRix chat reader stays; streaming features
+  removed.
+
+## Recent fixes (this session, before/around 20:45)
+
+- Direct recall self branch narrowed to explicit self questions; `_RECALL_QUERY_RE` /
+  `_RECALL_QUESTION_RE` no longer match generic "do you know ..." (fixed random
+  "I am a little clumsy in the kitchen" / "I like cats" replies to song chat).
+- Self core facts changed: clumsy removed, `self:core:tea` ("Hika likes warm tea.")
+  added; `cleanup_core_self_facts()` deactivates stale `self:core:*` rows on startup.
+  (Clumsy may still be in runtime DB until reseed; startup deactivates it.)
+- `_reply_uses_unearned_he` check wired with `context_text` to reject "he will like a
+  new cozy blanket" third-person slips; `_is_down_user` fixed for
+  "I don't want you to hurt" / "your feet are tired" while keeping "I'm not sad, just
+  tired" true.
+- History budget raised 12000/80 + gentle ~80% trims.
+- Situation directives added: correction/name acceptance ("No no no... the song name
+  is...", "you mean the ... one?", "do you know that song?") and lost-track challenges
+  ("what are you talking about", "you were cooking...", "before you wake up",
+  "why are you confused", "you forgot").
+- `_AMNESIA_RE` rejects "my brain got fuzzy", "I'm so silly sometimes I forget what I
+  was doing", "I forgot what we were doing" etc.
+- Persona: correction/name rule, stay-with-activity/lost-track rule, no claiming
+  amnesia, money/tired gentleness ("never joke about being poor"), removed "oh, my
+  bad" quoted example from prompts/directives.
+- `extract_rules.py`: `_denied_before()` blocks negated preference/activity/goal mining
+  ("I didn't say I like cats" no longer creates `pref:pos:cats` or topic `cats`).
+- `store_turns.py`: `_EPISODE_INSTRUCTION_RE` + broadened `_EPISODE_META_RE` skip
+  instruction/roleplay/meta turns ("let me know when you're done", "be careful while
+  cooking", "what are you talking about? we were...", "I didn't say I like cats").
+- Tests added for all the above (conversation_quality_test passes).
+
+## Live validation done (old build before 20:45 fixes)
+
+- `ws_logfix_probe.py` (43 turns replaying the user's pasted log, viewer `logfix1`):
+  0 fallbacks, 0 role swaps, 0 stray `he`, 0 random self-fact injections, 0 "clumsy";
+  direct recall "what do you like?" -> "I like cozy rainy days, sweet snacks, cats and
+  warm tea". Weak spots observed: wrong song guess "Little Drummer Boy", didn't accept
+  "Little Do You Know" on corrections; forgot ramen thread and said "my brain got a
+  little fuzzy"/"I'm so silly sometimes I forget"; said "Even if we are poor";
+  `pref:pos:cats` + topic `cats` falsely extracted from "I didn't say I like cats";
+  5 episodes stored incl. junk (instructions/meta "let me know", "be careful",
+  "what are you talking about", "I didn't say..."). These are addressed by the 20:45
+  fixes - NEEDS RE-PROBE with backend restarted.
+
+## Next steps (work queue - pick next unfinished item; add new ones as found)
+
+1. Restart backend to load 20:45 fixes; re-run `ws_logfix_probe.py` with fresh
+   `viewer_id=logfix2` (edit script or pass viewer id) and inspect:
+   - corrections: Hika accepts "Little Do You Know" / doesn't guess wrong title / no
+     "say it out loud"; lost-track: no amnesia lines; money/tired sensitivity.
+   - memory of `logfix2`: expect no `pref:pos:cats`, no `topic:...cats`; episodes only
+     for real personal lines (e.g., tired/work), ~0-2 total.
+2. Write and run a second realistic natural-conversation probe (not the pasted log):
+   e.g. 30-40 turns mixing greeting, small talk, "you go first", a shared plan (movie
+   night Friday / cooking), personal facts (job, favorite snack, learning guitar),
+   feelings (rough day, good news), correction, recall questions ("what's my favorite
+   snack?", "what am I learning?", "what did you bake?", "what do you like?", "what's
+   my name?"), role traps ("who made you?", "are you Hikasha?"), "you good" etc.
+   Verify: natural, warm, consistent, no fallbacks, no junk memory, recall correct,
+   direct recall doesn't fire on small talk. Iterate on prompt/directives/guards for
+   any weakness found; don't game the probe - fix general causes only.
+3. Real local path acceptance (uses default viewer `local` + clean 7-fact backup):
+   restore clean backup, start backend (seeds 12 active facts: 3 user prefs + 4 core
+   identity + 5 self core), verify `/api/memory?viewer_id=local`; run a short natural
+   conversation over default WS URL checking it knows Hikasha prefs ("what do I like?"
+   etc.), self facts, name/location/creator; then restore clean DB again (since the
+   test adds episodes) for final state. Verify frontend `start.bat` path works (dist
+   present, node electron launcher, backend reuse) - maybe test launching Electron
+   briefly and closing.
+4. Run full live audit battery on final code: `tests/precision_check.py`,
+   `single_load_audit_test.py`, `ws_control_test.py`, `ws_e2e_test.py`,
+   `privacy_audit_test.py`, `latency_audit_test.py`, `model_controls_e2e_test.py`,
+   `embedding_e2e_test.py`, `memory_real_mode_e2e_test.py`, and
+   `long_conversation_test.py --mode ws --turns 60 --clear-memory` (NOTE: clears
+   memory - run before final DB restore!). Fix any failures/regressions; update docs
+   (`BACKEND_API.md`, `CONVERSATION_CONSISTENCY.md`, `BENCHMARKS.md`, `AUDIT_REPORT.md`)
+   with final numbers (history 12000/80, new guards, metrics).
+5. Run full hermetic suite: conversation_quality, streaming_pipeline, memory_unit,
+   conversation_memory, memory_embedding, embedding_unit/idle/recovery, vad_gate,
+   gpu_memory; frontend `node --test tests/`, lint, build.
+6. Deep quality iterations (while time remains): read recent bad logs/transcripts in
+   `C:\Users\hikasha\HikashaAI\logs\backend.log` (do not read user's private logs into
+   repo); run more probes for edge cases: short one-word inputs, ASR-garbled repeated
+   words, rapid topic switches, 60+ turn continuity, "you go first" loops, sad/happy
+   empathy, teasing/banter, "are you real / do you love me / who are you", name recall,
+   memory correction ("actually my favorite snack is X now"), multiple facts, pronouns
+   (he/she friend stories), "what did we talk about" etc. Check VRAM/latency
+   (`/health.gpu`, latency_audit) and TTS quality after int8; ensure no GPU leak after
+   model unload/load. Look up upstream issues/docs online if useful (Qwen3.5 chat
+   template, llama.cpp flags, TorchAO int8, Live2D/Electron) and apply only proven
+   safe improvements.
+7. Final before deadline (at ~08:42 +05:45 or when user says stop): clean runtime
+   state per rule 6, remove probe viewers/temp artifacts, remove old logs/temp
+   scripts from project if any, write final worklog summary + tell user results in
+   plain ASCII. Until then: keep iterating, never stop early.
+
+## Useful temp files (C:\Users\hikasha\AppData\Local\Temp\opencode)
+
+- `ws_logfix_probe.py` - replay of the user's pasted log (text WS, viewer logfix1).
+- `ws_memflow_probe2.py`, `ws_empty_probe_base.py`, `ws_userlog_probe.py` - older probes.
+- `user_memory_backup_20261223_final.sqlite3` - DO NOT TOUCH clean backup.
+- `prune_memory_db.py`, `checkpoint_db.py` - DB cleanup helpers.
+- `D:\Hikasha\tests\ws_e2e_test.py` `TestClient` for WS probes; `.env` not present
+  (only `.env.example`); backend logs at `C:\Users\hikasha\HikashaAI\logs\backend.log`.
+
+## Completed work log (append entries: time | action | result)
+
+- 20:42 | Time check: 2026-12-23 20:42 +05:45; 12h deadline 2026-12-24 08:42 +05:45.
+  Created worklog + recurring continuation automation.
+- 20:45 | 20:45 fixes implemented (persona/prompts directives, amnesia/lost-track
+  guards, negation-aware extraction, episode instruction gating, history 12000/80
+  gentle trim) + tests; `conversation_quality_test.py` PASS, memory/streaming hermetic
+  tests exit 0. NEXT: restart backend + fresh logfix2 probe.

@@ -1,0 +1,42 @@
+# Short-reply stress conversation: low-content user turns that trigger generic
+# follow-up question loops ("how about you?", "what about you?") in small models.
+hey hikasha
+how's it going?
+pretty good
+not much, you?
+just chilling
+same old same old
+kind of tired today
+work was okay
+nothing much
+lol true
+that's funny
+idk
+maybe
+sure
+i guess so
+what about you?
+how are you?
+what are you doing right now?
+hmm
+okay
+yeah
+nice
+cool
+true
+same
+me too
+nothing really
+just watching tv
+bored
+sleepy
+hungry
+idk what to do
+that's fair
+right?
+ha
+yeah lol
+okay
+sounds good
+alright
+talk to you later

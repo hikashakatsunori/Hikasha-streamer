@@ -1,0 +1,3336 @@
+{
+  "version": 1,
+  "description": "Synthetic Hika memory retrieval benchmark (no private user data).",
+  "memories": [
+    {
+      "label": "fact:hika:cookies",
+      "kind": "fact",
+      "viewer_id": "hikasha",
+      "scope": "self",
+      "category": "self",
+      "key": "self:fact:hika:cookies",
+      "text": "Hikasha spent the afternoon baking cinnamon cookies while watching the rain.",
+      "value": "Hikasha spent the afternoon baking cinnamon cookies while watching the rain.",
+      "confidence": 0.9,
+      "importance": 0.85,
+      "age_days": 1.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:hika:novel",
+      "kind": "fact",
+      "viewer_id": "hikasha",
+      "scope": "self",
+      "category": "self",
+      "key": "self:fact:hika:novel",
+      "text": "Hikasha finished reading a mystery novel about a lighthouse keeper.",
+      "value": "Hikasha finished reading a mystery novel about a lighthouse keeper.",
+      "confidence": 0.9,
+      "importance": 0.85,
+      "age_days": 7.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:hika:walk",
+      "kind": "fact",
+      "viewer_id": "hikasha",
+      "scope": "self",
+      "category": "self",
+      "key": "self:fact:hika:walk",
+      "text": "Hikasha took a quiet walk through the virtual park and saw cherry blossoms.",
+      "value": "Hikasha took a quiet walk through the virtual park and saw cherry blossoms.",
+      "confidence": 0.9,
+      "importance": 0.85,
+      "age_days": 3.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:hika:desk",
+      "kind": "fact",
+      "viewer_id": "hikasha",
+      "scope": "self",
+      "category": "self",
+      "key": "self:fact:hika:desk",
+      "text": "Hikasha reorganized her desk and placed her favorite mug beside the microphone.",
+      "value": "Hikasha reorganized her desk and placed her favorite mug beside the microphone.",
+      "confidence": 0.9,
+      "importance": 0.85,
+      "age_days": 14.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:hika:greeting",
+      "kind": "fact",
+      "viewer_id": "hikasha",
+      "scope": "self",
+      "category": "self",
+      "key": "self:fact:hika:greeting",
+      "text": "Hikasha practiced a friendly new greeting for her viewers.",
+      "value": "Hikasha practiced a friendly new greeting for her viewers.",
+      "confidence": 0.9,
+      "importance": 0.85,
+      "age_days": 5.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:hika:playlist",
+      "kind": "fact",
+      "viewer_id": "hikasha",
+      "scope": "self",
+      "category": "self",
+      "key": "self:fact:hika:playlist",
+      "text": "Hikasha made a relaxing rainy-day music playlist.",
+      "value": "Hikasha made a relaxing rainy-day music playlist.",
+      "confidence": 0.9,
+      "importance": 0.85,
+      "age_days": 10.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:hika:pancakes",
+      "kind": "fact",
+      "viewer_id": "hikasha",
+      "scope": "self",
+      "category": "self",
+      "key": "self:fact:hika:pancakes",
+      "text": "Hikasha tried baking banana pancakes for breakfast.",
+      "value": "Hikasha tried baking banana pancakes for breakfast.",
+      "confidence": 0.9,
+      "importance": 0.85,
+      "age_days": 20.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:hika:letter",
+      "kind": "fact",
+      "viewer_id": "hikasha",
+      "scope": "self",
+      "category": "self",
+      "key": "self:fact:hika:letter",
+      "text": "Hikasha wrote a thank-you letter to her viewers.",
+      "value": "Hikasha wrote a thank-you letter to her viewers.",
+      "confidence": 0.9,
+      "importance": 0.85,
+      "age_days": 30.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:public:quiz",
+      "kind": "fact",
+      "viewer_id": "public",
+      "scope": "public",
+      "category": "public_event",
+      "key": "public:quiz_night",
+      "text": "Hikasha hosted a quiz night on stream to celebrate 100 followers.",
+      "value": "Hikasha hosted a quiz night on stream to celebrate 100 followers.",
+      "confidence": 0.95,
+      "importance": 0.7,
+      "age_days": 4.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:public:schedule",
+      "kind": "fact",
+      "viewer_id": "public",
+      "scope": "public",
+      "category": "public_event",
+      "key": "public:schedule",
+      "text": "Hikasha's cozy stream happens every Friday evening.",
+      "value": "Hikasha's cozy stream happens every Friday evening.",
+      "confidence": 0.9,
+      "importance": 0.6,
+      "age_days": 12.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:alex:name",
+      "kind": "fact",
+      "viewer_id": "alex",
+      "scope": "viewer",
+      "category": "profile",
+      "key": "profile:name",
+      "text": "Their name is Alex.",
+      "value": "Alex",
+      "confidence": 0.97,
+      "importance": 0.95,
+      "age_days": 40.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:alex:job",
+      "kind": "fact",
+      "viewer_id": "alex",
+      "scope": "viewer",
+      "category": "profile",
+      "key": "profile:job",
+      "text": "They work as a game developer.",
+      "value": "game developer",
+      "confidence": 0.92,
+      "importance": 0.9,
+      "age_days": 35.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:alex:boss",
+      "kind": "fact",
+      "viewer_id": "alex",
+      "scope": "viewer",
+      "category": "person",
+      "key": "person:boss",
+      "text": "Their boss is Dana.",
+      "value": "Dana",
+      "confidence": 0.9,
+      "importance": 0.85,
+      "age_days": 12.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:alex:location",
+      "kind": "fact",
+      "viewer_id": "alex",
+      "scope": "viewer",
+      "category": "profile",
+      "key": "profile:location",
+      "text": "They live in Seattle.",
+      "value": "Seattle",
+      "confidence": 0.92,
+      "importance": 0.85,
+      "age_days": 45.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:alex:fav_food",
+      "kind": "fact",
+      "viewer_id": "alex",
+      "scope": "viewer",
+      "category": "favorite",
+      "key": "favorite:food",
+      "text": "Their favorite food is ramen.",
+      "value": "ramen",
+      "confidence": 0.92,
+      "importance": 0.8,
+      "age_days": 20.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:alex:sister",
+      "kind": "fact",
+      "viewer_id": "alex",
+      "scope": "viewer",
+      "category": "person",
+      "key": "person:sister",
+      "text": "Their sister is Elena.",
+      "value": "Elena",
+      "confidence": 0.92,
+      "importance": 0.8,
+      "age_days": 25.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:alex:dog",
+      "kind": "fact",
+      "viewer_id": "alex",
+      "scope": "viewer",
+      "category": "pet",
+      "key": "pet:dog",
+      "text": "Their dog is named Max.",
+      "value": "Max",
+      "confidence": 0.92,
+      "importance": 0.8,
+      "age_days": 18.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:alex:activity_castle",
+      "kind": "fact",
+      "viewer_id": "alex",
+      "scope": "viewer",
+      "category": "activity",
+      "key": "activity:minecraft_castle",
+      "text": "They are building a large Minecraft castle with a redstone drawbridge and secret tunnels.",
+      "value": "large Minecraft castle with a redstone drawbridge and secret tunnels",
+      "confidence": 0.88,
+      "importance": 0.82,
+      "age_days": 2.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:alex:piano",
+      "kind": "fact",
+      "viewer_id": "alex",
+      "scope": "viewer",
+      "category": "activity",
+      "key": "activity:piano",
+      "text": "They are teaching themself to play the piano.",
+      "value": "play the piano",
+      "confidence": 0.86,
+      "importance": 0.75,
+      "age_days": 8.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:alex:goal_castle",
+      "kind": "fact",
+      "viewer_id": "alex",
+      "scope": "viewer",
+      "category": "goal",
+      "key": "goal:minecraft_castle",
+      "text": "Their goal is to finish the Minecraft castle by next weekend.",
+      "value": "finish the Minecraft castle by next weekend",
+      "confidence": 0.86,
+      "importance": 0.82,
+      "age_days": 1.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:alex:pref_coffee_old",
+      "kind": "fact",
+      "viewer_id": "alex",
+      "scope": "viewer",
+      "category": "preference",
+      "key": "pref:pos:coffee",
+      "text": "They love coffee.",
+      "value": "coffee",
+      "confidence": 0.86,
+      "importance": 0.55,
+      "age_days": 20.0,
+      "polarity": "pos",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:alex:pref_coffee_new",
+      "kind": "fact",
+      "viewer_id": "alex",
+      "scope": "viewer",
+      "category": "preference",
+      "key": "pref:neg:coffee",
+      "text": "They hate coffee now.",
+      "value": "coffee",
+      "confidence": 0.9,
+      "importance": 0.62,
+      "age_days": 1.0,
+      "polarity": "neg",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "episode:alex:castle",
+      "kind": "episode",
+      "viewer_id": "alex",
+      "session_id": "alex-s1",
+      "turn_id": "a-t1",
+      "user_text": "I'm building a huge Minecraft castle with a redstone drawbridge and secret tunnels.",
+      "assistant_text": "That sounds amazing! A secret tunnel sounds so fun.",
+      "age_days": 2.0,
+      "importance": 0.66,
+      "confidence": 0.82
+    },
+    {
+      "label": "episode:alex:boss",
+      "kind": "episode",
+      "viewer_id": "alex",
+      "session_id": "alex-s2",
+      "turn_id": "a-t2",
+      "user_text": "My boss Dana dumped three deadlines on me and everyone acted like it was normal.",
+      "assistant_text": "That's rough. Three deadlines at once is a lot to carry.",
+      "age_days": 5.0,
+      "importance": 0.65,
+      "confidence": 0.82
+    },
+    {
+      "label": "episode:alex:camping",
+      "kind": "episode",
+      "viewer_id": "alex",
+      "session_id": "alex-s2",
+      "turn_id": "a-t3",
+      "user_text": "I went camping at Mount Rainier last month and saw a family of deer by the lake.",
+      "assistant_text": "That sounds peaceful. I love that you saw deer by the water.",
+      "age_days": 32.0,
+      "importance": 0.62,
+      "confidence": 0.82
+    },
+    {
+      "label": "episode:alex:piano",
+      "kind": "episode",
+      "viewer_id": "alex",
+      "session_id": "alex-s3",
+      "turn_id": "a-t4",
+      "user_text": "I started learning piano last week and I can finally play a simple melody.",
+      "assistant_text": "Nice! A simple melody is a real milestone already.",
+      "age_days": 8.0,
+      "importance": 0.6,
+      "confidence": 0.82
+    },
+    {
+      "label": "episode:alex:tacos",
+      "kind": "episode",
+      "viewer_id": "alex",
+      "session_id": "alex-current",
+      "turn_id": "a-t5",
+      "user_text": "I'm making tacos for dinner tonight and I can't decide what topping to add.",
+      "assistant_text": "Tacos sound great! Maybe something crunchy and fresh?",
+      "age_days": 0.02,
+      "importance": 0.66,
+      "confidence": 0.82
+    },
+    {
+      "label": "episode:alex:hiking_old",
+      "kind": "episode",
+      "viewer_id": "alex",
+      "session_id": "alex-s4",
+      "turn_id": "a-t6",
+      "user_text": "I went hiking in the mountains and lost my favorite water bottle.",
+      "assistant_text": "Oh no, losing a favorite bottle is annoying.",
+      "age_days": 60.0,
+      "importance": 0.55,
+      "confidence": 0.82
+    },
+    {
+      "label": "episode:alex:recipe",
+      "kind": "episode",
+      "viewer_id": "alex",
+      "session_id": "alex-s4",
+      "turn_id": "a-t7",
+      "user_text": "I tried cooking spicy ramen with mushrooms and it turned out great.",
+      "assistant_text": "That sounds delicious! Mushrooms in spicy ramen are a great combo.",
+      "age_days": 28.0,
+      "importance": 0.58,
+      "confidence": 0.82
+    },
+    {
+      "label": "fact:sam:name",
+      "kind": "fact",
+      "viewer_id": "sam",
+      "scope": "viewer",
+      "category": "profile",
+      "key": "profile:name",
+      "text": "Their name is Sam.",
+      "value": "Sam",
+      "confidence": 0.97,
+      "importance": 0.95,
+      "age_days": 30.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:sam:job",
+      "kind": "fact",
+      "viewer_id": "sam",
+      "scope": "viewer",
+      "category": "profile",
+      "key": "profile:job",
+      "text": "They work as a nurse.",
+      "value": "nurse",
+      "confidence": 0.92,
+      "importance": 0.9,
+      "age_days": 25.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:sam:cat",
+      "kind": "fact",
+      "viewer_id": "sam",
+      "scope": "viewer",
+      "category": "pet",
+      "key": "pet:cat",
+      "text": "Their cat is named Luna.",
+      "value": "Luna",
+      "confidence": 0.92,
+      "importance": 0.82,
+      "age_days": 9.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:sam:location",
+      "kind": "fact",
+      "viewer_id": "sam",
+      "scope": "viewer",
+      "category": "profile",
+      "key": "profile:location",
+      "text": "They live in Austin.",
+      "value": "Austin",
+      "confidence": 0.92,
+      "importance": 0.8,
+      "age_days": 22.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:sam:fav_drink",
+      "kind": "fact",
+      "viewer_id": "sam",
+      "scope": "viewer",
+      "category": "favorite",
+      "key": "favorite:drink",
+      "text": "Their favorite drink is jasmine tea.",
+      "value": "jasmine tea",
+      "confidence": 0.92,
+      "importance": 0.75,
+      "age_days": 14.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:sam:fav_food_old",
+      "kind": "fact",
+      "viewer_id": "sam",
+      "scope": "viewer",
+      "category": "favorite",
+      "key": "favorite:food",
+      "text": "Their favorite food is pizza.",
+      "value": "pizza",
+      "confidence": 0.92,
+      "importance": 0.7,
+      "age_days": 25.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:sam:fav_food",
+      "kind": "fact",
+      "viewer_id": "sam",
+      "scope": "viewer",
+      "category": "favorite",
+      "key": "favorite:food",
+      "text": "Their favorite food is sushi.",
+      "value": "sushi",
+      "confidence": 0.92,
+      "importance": 0.78,
+      "age_days": 3.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:sam:activity_pasta",
+      "kind": "fact",
+      "viewer_id": "sam",
+      "scope": "viewer",
+      "category": "activity",
+      "key": "activity:pasta",
+      "text": "They are learning to make homemade pasta from scratch.",
+      "value": "homemade pasta",
+      "confidence": 0.88,
+      "importance": 0.78,
+      "age_days": 3.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:sam:activity_mc",
+      "kind": "fact",
+      "viewer_id": "sam",
+      "scope": "viewer",
+      "category": "activity",
+      "key": "activity:minecraft_mansion",
+      "text": "They are building a modern mansion with glass walls in Minecraft.",
+      "value": "modern Minecraft mansion",
+      "confidence": 0.88,
+      "importance": 0.78,
+      "age_days": 4.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:sam:goal_5k",
+      "kind": "fact",
+      "viewer_id": "sam",
+      "scope": "viewer",
+      "category": "goal",
+      "key": "goal:5k",
+      "text": "Their goal is to run a 5k charity race in the spring.",
+      "value": "run a 5k charity race in the spring",
+      "confidence": 0.86,
+      "importance": 0.78,
+      "age_days": 6.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "episode:sam:pasta",
+      "kind": "episode",
+      "viewer_id": "sam",
+      "session_id": "sam-s1",
+      "turn_id": "s-t1",
+      "user_text": "I'm making homemade pasta from scratch for the first time tonight.",
+      "assistant_text": "Yum! Making pasta from scratch is a fun challenge.",
+      "age_days": 3.0,
+      "importance": 0.64,
+      "confidence": 0.82
+    },
+    {
+      "label": "episode:sam:hospital",
+      "kind": "episode",
+      "viewer_id": "sam",
+      "session_id": "sam-s1",
+      "turn_id": "s-t2",
+      "user_text": "My first week as a nurse at the hospital was exhausting but rewarding.",
+      "assistant_text": "That sounds intense. I'm glad it felt rewarding too.",
+      "age_days": 14.0,
+      "importance": 0.62,
+      "confidence": 0.82
+    },
+    {
+      "label": "episode:sam:cat",
+      "kind": "episode",
+      "viewer_id": "sam",
+      "session_id": "sam-s2",
+      "turn_id": "s-t3",
+      "user_text": "My cat Luna knocked my favorite mug off the table this morning.",
+      "assistant_text": "Oh no! Luna sounds mischievous.",
+      "age_days": 6.0,
+      "importance": 0.58,
+      "confidence": 0.82
+    },
+    {
+      "label": "episode:sam:5k",
+      "kind": "episode",
+      "viewer_id": "sam",
+      "session_id": "sam-s2",
+      "turn_id": "s-t4",
+      "user_text": "I signed up for a 5k charity run in the spring and started training.",
+      "assistant_text": "That's a great goal! Training for a 5k takes dedication.",
+      "age_days": 20.0,
+      "importance": 0.62,
+      "confidence": 0.82
+    },
+    {
+      "label": "episode:sam:movie",
+      "kind": "episode",
+      "viewer_id": "sam",
+      "session_id": "sam-current",
+      "turn_id": "s-t5",
+      "user_text": "I watched a documentary about deep sea creatures last night.",
+      "assistant_text": "Ooh, deep sea creatures are fascinating.",
+      "age_days": 0.45,
+      "importance": 0.58,
+      "confidence": 0.82
+    },
+    {
+      "label": "episode:sam:jazz",
+      "kind": "episode",
+      "viewer_id": "sam",
+      "session_id": "sam-s3",
+      "turn_id": "s-t6",
+      "user_text": "I went to a tiny jazz club with my sister and loved the live saxophone.",
+      "assistant_text": "A tiny jazz club sounds like a wonderful night.",
+      "age_days": 35.0,
+      "importance": 0.58,
+      "confidence": 0.82
+    },
+    {
+      "label": "episode:sam:exam",
+      "kind": "episode",
+      "viewer_id": "sam",
+      "session_id": "sam-s3",
+      "turn_id": "s-t7",
+      "user_text": "I passed my nursing certification exam on the first try.",
+      "assistant_text": "Congratulations! That's a huge achievement.",
+      "age_days": 50.0,
+      "importance": 0.62,
+      "confidence": 0.82
+    },
+    {
+      "label": "episode:sam:minecraft",
+      "kind": "episode",
+      "viewer_id": "sam",
+      "session_id": "sam-s4",
+      "turn_id": "s-t8",
+      "user_text": "I'm building a modern mansion with glass walls in Minecraft.",
+      "assistant_text": "A glass mansion sounds really stylish.",
+      "age_days": 4.0,
+      "importance": 0.64,
+      "confidence": 0.82
+    },
+    {
+      "label": "fact:mia:name",
+      "kind": "fact",
+      "viewer_id": "mia",
+      "scope": "viewer",
+      "category": "profile",
+      "key": "profile:name",
+      "text": "Their name is Mia.",
+      "value": "Mia",
+      "confidence": 0.97,
+      "importance": 0.95,
+      "age_days": 48.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:mia:job",
+      "kind": "fact",
+      "viewer_id": "mia",
+      "scope": "viewer",
+      "category": "profile",
+      "key": "profile:job",
+      "text": "They are a university student.",
+      "value": "university student",
+      "confidence": 0.92,
+      "importance": 0.86,
+      "age_days": 40.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:mia:location_old",
+      "kind": "fact",
+      "viewer_id": "mia",
+      "scope": "viewer",
+      "category": "profile",
+      "key": "profile:location",
+      "text": "They live in Porto.",
+      "value": "Porto",
+      "confidence": 0.92,
+      "importance": 0.75,
+      "age_days": 120.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:mia:location",
+      "kind": "fact",
+      "viewer_id": "mia",
+      "scope": "viewer",
+      "category": "profile",
+      "key": "profile:location",
+      "text": "They live in Lisbon.",
+      "value": "Lisbon",
+      "confidence": 0.92,
+      "importance": 0.85,
+      "age_days": 45.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:mia:fav_food",
+      "kind": "fact",
+      "viewer_id": "mia",
+      "scope": "viewer",
+      "category": "favorite",
+      "key": "favorite:food",
+      "text": "Their favorite food is pastel de nata.",
+      "value": "pastel de nata",
+      "confidence": 0.92,
+      "importance": 0.78,
+      "age_days": 15.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:mia:fav_book",
+      "kind": "fact",
+      "viewer_id": "mia",
+      "scope": "viewer",
+      "category": "favorite",
+      "key": "favorite:book",
+      "text": "Their favorite book genre is mystery.",
+      "value": "mystery",
+      "confidence": 0.92,
+      "importance": 0.75,
+      "age_days": 11.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:mia:pet",
+      "kind": "fact",
+      "viewer_id": "mia",
+      "scope": "viewer",
+      "category": "pet",
+      "key": "pet:cat",
+      "text": "Their kitten is named Nori.",
+      "value": "Nori",
+      "confidence": 0.92,
+      "importance": 0.82,
+      "age_days": 9.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:mia:activity_story",
+      "kind": "fact",
+      "viewer_id": "mia",
+      "scope": "viewer",
+      "category": "activity",
+      "key": "activity:short_story",
+      "text": "They are writing a short detective story set in a lighthouse.",
+      "value": "short detective story",
+      "confidence": 0.88,
+      "importance": 0.78,
+      "age_days": 4.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:mia:goal_story",
+      "kind": "fact",
+      "viewer_id": "mia",
+      "scope": "viewer",
+      "category": "goal",
+      "key": "goal:short_story",
+      "text": "Their goal is to finish writing a short detective story this month.",
+      "value": "finish the short detective story",
+      "confidence": 0.86,
+      "importance": 0.78,
+      "age_days": 2.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "episode:mia:kitten",
+      "kind": "episode",
+      "viewer_id": "mia",
+      "session_id": "mia-s1",
+      "turn_id": "m-t1",
+      "user_text": "I adopted a tiny kitten and named her Nori.",
+      "assistant_text": "Aww, Nori is such a cute name!",
+      "age_days": 9.0,
+      "importance": 0.62,
+      "confidence": 0.82
+    },
+    {
+      "label": "episode:mia:move",
+      "kind": "episode",
+      "viewer_id": "mia",
+      "session_id": "mia-s2",
+      "turn_id": "m-t2",
+      "user_text": "I moved to Lisbon last spring and I love the old bookshops.",
+      "assistant_text": "Lisbon sounds lovely, especially the bookshops.",
+      "age_days": 45.0,
+      "importance": 0.6,
+      "confidence": 0.82
+    },
+    {
+      "label": "episode:mia:short_story",
+      "kind": "episode",
+      "viewer_id": "mia",
+      "session_id": "mia-s2",
+      "turn_id": "m-t3",
+      "user_text": "I'm writing a short story about a detective who lives in a lighthouse.",
+      "assistant_text": "A lighthouse detective sounds like a great premise.",
+      "age_days": 4.0,
+      "importance": 0.62,
+      "confidence": 0.82
+    },
+    {
+      "label": "episode:mia:plant",
+      "kind": "episode",
+      "viewer_id": "mia",
+      "session_id": "mia-current",
+      "turn_id": "m-t4",
+      "user_text": "I bought a small fern for my desk yesterday.",
+      "assistant_text": "A little fern sounds perfect for a desk.",
+      "age_days": 0.2,
+      "importance": 0.55,
+      "confidence": 0.82
+    },
+    {
+      "label": "episode:mia:fantasy",
+      "kind": "episode",
+      "viewer_id": "mia",
+      "session_id": "mia-s3",
+      "turn_id": "m-t5",
+      "user_text": "I finished reading a fantasy trilogy about dragons in one weekend.",
+      "assistant_text": "A whole trilogy in one weekend is impressive!",
+      "age_days": 21.0,
+      "importance": 0.58,
+      "confidence": 0.82
+    },
+    {
+      "label": "fact:jordan:name",
+      "kind": "fact",
+      "viewer_id": "jordan",
+      "scope": "viewer",
+      "category": "profile",
+      "key": "profile:name",
+      "text": "Their name is Jordan.",
+      "value": "Jordan",
+      "confidence": 0.97,
+      "importance": 0.95,
+      "age_days": 55.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:jordan:job_old",
+      "kind": "fact",
+      "viewer_id": "jordan",
+      "scope": "viewer",
+      "category": "profile",
+      "key": "profile:job",
+      "text": "They worked as a marketing assistant at Beta Labs.",
+      "value": "marketing assistant at Beta Labs",
+      "confidence": 0.85,
+      "importance": 0.75,
+      "age_days": 65.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:jordan:job_new",
+      "kind": "fact",
+      "viewer_id": "jordan",
+      "scope": "viewer",
+      "category": "profile",
+      "key": "profile:job",
+      "text": "They work as a data analyst at Acme Corp.",
+      "value": "data analyst at Acme Corp",
+      "confidence": 0.92,
+      "importance": 0.9,
+      "age_days": 7.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:jordan:location_old",
+      "kind": "fact",
+      "viewer_id": "jordan",
+      "scope": "viewer",
+      "category": "profile",
+      "key": "profile:location",
+      "text": "They live in Denver.",
+      "value": "Denver",
+      "confidence": 0.92,
+      "importance": 0.72,
+      "age_days": 70.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:jordan:location_new",
+      "kind": "fact",
+      "viewer_id": "jordan",
+      "scope": "viewer",
+      "category": "profile",
+      "key": "profile:location",
+      "text": "They live in Boulder.",
+      "value": "Boulder",
+      "confidence": 0.92,
+      "importance": 0.82,
+      "age_days": 10.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:jordan:fav_food_old",
+      "kind": "fact",
+      "viewer_id": "jordan",
+      "scope": "viewer",
+      "category": "favorite",
+      "key": "favorite:food",
+      "text": "Their favorite food is pizza.",
+      "value": "pizza",
+      "confidence": 0.92,
+      "importance": 0.68,
+      "age_days": 40.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:jordan:fav_food",
+      "kind": "fact",
+      "viewer_id": "jordan",
+      "scope": "viewer",
+      "category": "favorite",
+      "key": "favorite:food",
+      "text": "Their favorite food is tacos.",
+      "value": "tacos",
+      "confidence": 0.92,
+      "importance": 0.78,
+      "age_days": 2.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:jordan:activity_guitar",
+      "kind": "fact",
+      "viewer_id": "jordan",
+      "scope": "viewer",
+      "category": "activity",
+      "key": "activity:guitar",
+      "text": "They are learning to play the guitar and practice every evening.",
+      "value": "play the guitar",
+      "confidence": 0.88,
+      "importance": 0.76,
+      "age_days": 11.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "fact:jordan:goal_guitar",
+      "kind": "fact",
+      "viewer_id": "jordan",
+      "scope": "viewer",
+      "category": "goal",
+      "key": "goal:guitar",
+      "text": "Their goal is to perform one full song on the guitar by next month.",
+      "value": "perform a full song on guitar",
+      "confidence": 0.85,
+      "importance": 0.76,
+      "age_days": 5.0,
+      "polarity": "",
+      "event_in_days": null,
+      "evidence": "synthetic benchmark memory"
+    },
+    {
+      "label": "episode:jordan:guitar",
+      "kind": "episode",
+      "viewer_id": "jordan",
+      "session_id": "jordan-s1",
+      "turn_id": "j-t1",
+      "user_text": "I'm learning to play the guitar and practicing every evening.",
+      "assistant_text": "Practicing every evening is a great habit!",
+      "age_days": 11.0,
+      "importance": 0.58,
+      "confidence": 0.82
+    },
+    {
+      "label": "episode:jordan:promotion",
+      "kind": "episode",
+      "viewer_id": "jordan",
+      "session_id": "jordan-s2",
+      "turn_id": "j-t2",
+      "user_text": "I got a new job as a data analyst at Acme Corp and I start next week.",
+      "assistant_text": "Congratulations on the new job at Acme Corp!",
+      "age_days": 7.0,
+      "importance": 0.64,
+      "confidence": 0.82
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "sc001",
+      "category": "exact_fact",
+      "query": "What is Alex's boss's name?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-001",
+      "context": [],
+      "expected_relevant": [
+        "fact:alex:boss"
+      ],
+      "expected_irrelevant": [
+        "fact:sam:cat",
+        "fact:mia:location"
+      ],
+      "expect_empty": false,
+      "explanation": "Directly stored manager/boss fact for Alex."
+    },
+    {
+      "id": "sc002",
+      "category": "exact_fact",
+      "query": "What is Sam's cat's name?",
+      "viewer_id": "sam",
+      "session_id": "bench-sam-002",
+      "context": [],
+      "expected_relevant": [
+        "fact:sam:cat"
+      ],
+      "expected_irrelevant": [
+        "fact:alex:dog",
+        "fact:mia:pet"
+      ],
+      "expect_empty": false,
+      "explanation": "Sam's pet fact."
+    },
+    {
+      "id": "sc003",
+      "category": "exact_fact",
+      "query": "Where does Mia live?",
+      "viewer_id": "mia",
+      "session_id": "bench-mia-003",
+      "context": [],
+      "expected_relevant": [
+        "fact:mia:location"
+      ],
+      "expected_irrelevant": [
+        "fact:alex:location",
+        "fact:mia:location_old"
+      ],
+      "expect_empty": false,
+      "explanation": "Mia's current location is Lisbon, not old Porto."
+    },
+    {
+      "id": "sc004",
+      "category": "exact_fact",
+      "query": "Where does Jordan work?",
+      "viewer_id": "jordan",
+      "session_id": "bench-jordan-004",
+      "context": [],
+      "expected_relevant": [
+        "fact:jordan:job_new"
+      ],
+      "expected_irrelevant": [
+        "fact:jordan:job_old",
+        "fact:sam:job"
+      ],
+      "expect_empty": false,
+      "explanation": "Jordan's current job is at Acme Corp."
+    },
+    {
+      "id": "sc005",
+      "category": "exact_fact",
+      "query": "What is Alex's favorite food?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-005",
+      "context": [],
+      "expected_relevant": [
+        "fact:alex:fav_food"
+      ],
+      "expected_irrelevant": [
+        "fact:sam:fav_food",
+        "fact:mia:fav_food"
+      ],
+      "expect_empty": false,
+      "explanation": "Alex's favorite food is ramen."
+    },
+    {
+      "id": "sc006",
+      "category": "exact_fact",
+      "query": "What is Mia's favorite food?",
+      "viewer_id": "mia",
+      "session_id": "bench-mia-006",
+      "context": [],
+      "expected_relevant": [
+        "fact:mia:fav_food"
+      ],
+      "expected_irrelevant": [
+        "fact:alex:fav_food",
+        "fact:jordan:fav_food"
+      ],
+      "expect_empty": false,
+      "explanation": "Mia's favorite food is pastel de nata."
+    },
+    {
+      "id": "sc007",
+      "category": "exact_fact",
+      "query": "Who is Alex's sister?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-007",
+      "context": [],
+      "expected_relevant": [
+        "fact:alex:sister"
+      ],
+      "expected_irrelevant": [
+        "fact:jordan:fav_food",
+        "fact:alex:boss"
+      ],
+      "expect_empty": false,
+      "explanation": "Alex's sister is Elena."
+    },
+    {
+      "id": "sc008",
+      "category": "exact_fact",
+      "query": "What is Sam's favorite drink?",
+      "viewer_id": "sam",
+      "session_id": "bench-sam-008",
+      "context": [],
+      "expected_relevant": [
+        "fact:sam:fav_drink"
+      ],
+      "expected_irrelevant": [
+        "fact:alex:fav_food",
+        "fact:mia:fav_food"
+      ],
+      "expect_empty": false,
+      "explanation": "Sam's favorite drink is jasmine tea."
+    },
+    {
+      "id": "sc009",
+      "category": "semantic_paraphrase",
+      "query": "Which video game world is Alex constructing?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-009",
+      "context": [],
+      "expected_relevant": [
+        "fact:alex:activity_castle",
+        "episode:alex:castle"
+      ],
+      "expected_irrelevant": [
+        "fact:sam:activity_mc",
+        "episode:sam:minecraft"
+      ],
+      "expect_empty": false,
+      "explanation": "Paraphrase of building a Minecraft castle."
+    },
+    {
+      "id": "sc010",
+      "category": "semantic_paraphrase",
+      "query": "What musical instrument is Alex learning?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-010",
+      "context": [],
+      "expected_relevant": [
+        "fact:alex:piano",
+        "episode:alex:piano"
+      ],
+      "expected_irrelevant": [
+        "fact:jordan:activity_guitar"
+      ],
+      "expect_empty": false,
+      "explanation": "Alex is learning piano, not Jordan's guitar."
+    },
+    {
+      "id": "sc011",
+      "category": "semantic_paraphrase",
+      "query": "What dish did Sam try preparing for the first time?",
+      "viewer_id": "sam",
+      "session_id": "bench-sam-011",
+      "context": [],
+      "expected_relevant": [
+        "episode:sam:pasta",
+        "fact:sam:activity_pasta"
+      ],
+      "expected_irrelevant": [
+        "fact:alex:fav_food",
+        "episode:alex:recipe"
+      ],
+      "expect_empty": false,
+      "explanation": "Sam is making homemade pasta for the first time."
+    },
+    {
+      "id": "sc012",
+      "category": "semantic_paraphrase",
+      "query": "What pet did Mia bring home?",
+      "viewer_id": "mia",
+      "session_id": "bench-mia-012",
+      "context": [],
+      "expected_relevant": [
+        "fact:mia:pet",
+        "episode:mia:kitten"
+      ],
+      "expected_irrelevant": [
+        "fact:alex:dog",
+        "fact:sam:cat"
+      ],
+      "expect_empty": false,
+      "explanation": "Mia adopted kitten Nori."
+    },
+    {
+      "id": "sc013",
+      "category": "semantic_paraphrase",
+      "query": "How does Alex feel about coffee nowadays?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-013",
+      "context": [],
+      "expected_relevant": [
+        "fact:alex:pref_coffee_new"
+      ],
+      "expected_irrelevant": [
+        "fact:alex:pref_coffee_old",
+        "fact:alex:fav_food"
+      ],
+      "expect_empty": false,
+      "explanation": "Alex's current coffee preference is negative."
+    },
+    {
+      "id": "sc014",
+      "category": "semantic_paraphrase",
+      "query": "What kind of book did Hikasha finish?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-014",
+      "context": [],
+      "expected_relevant": [
+        "fact:hika:novel"
+      ],
+      "expected_irrelevant": [
+        "fact:mia:fav_book",
+        "episode:mia:fantasy"
+      ],
+      "expect_empty": false,
+      "explanation": "Hikasha's own memory of finishing a lighthouse mystery novel."
+    },
+    {
+      "id": "sc015",
+      "category": "semantic_paraphrase",
+      "query": "Which city did Mia relocate to?",
+      "viewer_id": "mia",
+      "session_id": "bench-mia-015",
+      "context": [],
+      "expected_relevant": [
+        "fact:mia:location",
+        "episode:mia:move"
+      ],
+      "expected_irrelevant": [
+        "fact:mia:location_old",
+        "fact:alex:location"
+      ],
+      "expect_empty": false,
+      "explanation": "Mia moved to Lisbon."
+    },
+    {
+      "id": "sc016",
+      "category": "semantic_paraphrase",
+      "query": "What company employs Jordan?",
+      "viewer_id": "jordan",
+      "session_id": "bench-jordan-016",
+      "context": [],
+      "expected_relevant": [
+        "fact:jordan:job_new",
+        "episode:jordan:promotion"
+      ],
+      "expected_irrelevant": [
+        "fact:jordan:job_old",
+        "fact:sam:job"
+      ],
+      "expect_empty": false,
+      "explanation": "Jordan works at Acme Corp."
+    },
+    {
+      "id": "sc017",
+      "category": "short_followup",
+      "query": "What should I add to it?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-017",
+      "context": [
+        {
+          "role": "user",
+          "content": "I'm building a huge Minecraft castle with a redstone drawbridge."
+        },
+        {
+          "role": "assistant",
+          "content": "That sounds amazing! A drawbridge is so cool."
+        }
+      ],
+      "expected_relevant": [
+        "episode:alex:castle",
+        "fact:alex:activity_castle"
+      ],
+      "expected_irrelevant": [
+        "episode:sam:minecraft",
+        "fact:sam:activity_mc"
+      ],
+      "expect_empty": false,
+      "explanation": "'It' refers to the Minecraft castle in recent context."
+    },
+    {
+      "id": "sc018",
+      "category": "short_followup",
+      "query": "When is it due?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-018",
+      "context": [
+        {
+          "role": "user",
+          "content": "My goal is to finish the Minecraft castle by next weekend."
+        },
+        {
+          "role": "assistant",
+          "content": "That sounds like a fun deadline."
+        }
+      ],
+      "expected_relevant": [
+        "fact:alex:goal_castle"
+      ],
+      "expected_irrelevant": [
+        "fact:alex:piano",
+        "fact:sam:goal_5k"
+      ],
+      "expect_empty": false,
+      "explanation": "'It' refers to the castle goal deadline."
+    },
+    {
+      "id": "sc019",
+      "category": "short_followup",
+      "query": "What's her name?",
+      "viewer_id": "mia",
+      "session_id": "bench-mia-019",
+      "context": [
+        {
+          "role": "user",
+          "content": "I adopted a kitten recently and named her Nori."
+        },
+        {
+          "role": "assistant",
+          "content": "Aww, kittens are adorable!"
+        }
+      ],
+      "expected_relevant": [
+        "fact:mia:pet",
+        "episode:mia:kitten"
+      ],
+      "expected_irrelevant": [
+        "fact:alex:dog",
+        "fact:sam:cat"
+      ],
+      "expect_empty": false,
+      "explanation": "'Her' refers to Mia's new kitten Nori."
+    },
+    {
+      "id": "sc020",
+      "category": "short_followup",
+      "query": "How is that going?",
+      "viewer_id": "sam",
+      "session_id": "bench-sam-020",
+      "context": [
+        {
+          "role": "user",
+          "content": "I'm making homemade pasta from scratch for the first time."
+        },
+        {
+          "role": "assistant",
+          "content": "Yum, that sounds fun!"
+        }
+      ],
+      "expected_relevant": [
+        "episode:sam:pasta",
+        "fact:sam:activity_pasta"
+      ],
+      "expected_irrelevant": [
+        "fact:jordan:activity_guitar",
+        "episode:sam:jazz"
+      ],
+      "expect_empty": false,
+      "explanation": "'That' refers to Sam's pasta making."
+    },
+    {
+      "id": "sc021",
+      "category": "short_followup",
+      "query": "What did she do?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-021",
+      "context": [
+        {
+          "role": "user",
+          "content": "My boss Dana just dumped three deadlines on me and acted like it was normal."
+        },
+        {
+          "role": "assistant",
+          "content": "That's rough."
+        }
+      ],
+      "expected_relevant": [
+        "episode:alex:boss"
+      ],
+      "expected_irrelevant": [
+        "fact:sam:cat",
+        "episode:alex:camping"
+      ],
+      "expect_empty": false,
+      "explanation": "'She' refers to Alex's boss Dana in context."
+    },
+    {
+      "id": "sc022",
+      "category": "short_followup",
+      "query": "How often do you practice?",
+      "viewer_id": "jordan",
+      "session_id": "bench-jordan-022",
+      "context": [
+        {
+          "role": "user",
+          "content": "I've been learning guitar and practicing every evening."
+        },
+        {
+          "role": "assistant",
+          "content": "Nice, guitar is fun!"
+        }
+      ],
+      "expected_relevant": [
+        "episode:jordan:guitar",
+        "fact:jordan:activity_guitar"
+      ],
+      "expected_irrelevant": [
+        "fact:alex:piano",
+        "fact:jordan:goal_guitar"
+      ],
+      "expect_empty": false,
+      "explanation": "Practice frequency for Jordan's guitar activity."
+    },
+    {
+      "id": "sc023",
+      "category": "short_followup",
+      "query": "What should I put on it?",
+      "viewer_id": "alex",
+      "session_id": "alex-current",
+      "context": [
+        {
+          "role": "user",
+          "content": "I'm making tacos for dinner and deciding on toppings."
+        },
+        {
+          "role": "assistant",
+          "content": "Tacos sound great!"
+        }
+      ],
+      "expected_relevant": [
+        "episode:alex:tacos"
+      ],
+      "expected_irrelevant": [
+        "episode:sam:pasta",
+        "episode:alex:recipe"
+      ],
+      "expect_empty": false,
+      "explanation": "'It' refers to the tacos from the current session."
+    },
+    {
+      "id": "sc024",
+      "category": "short_followup",
+      "query": "Where did you put it?",
+      "viewer_id": "mia",
+      "session_id": "mia-current",
+      "context": [
+        {
+          "role": "user",
+          "content": "I just got a little fern to brighten up my desk."
+        },
+        {
+          "role": "assistant",
+          "content": "A little fern sounds cute!"
+        }
+      ],
+      "expected_relevant": [
+        "episode:mia:plant"
+      ],
+      "expected_irrelevant": [
+        "episode:mia:kitten",
+        "episode:mia:short_story"
+      ],
+      "expect_empty": false,
+      "explanation": "'It' refers to the fern in context."
+    },
+    {
+      "id": "sc025",
+      "category": "pronoun_reference",
+      "query": "What should I add to it?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-025",
+      "context": [
+        {
+          "role": "user",
+          "content": "I'm building a huge Minecraft castle with a redstone drawbridge."
+        },
+        {
+          "role": "assistant",
+          "content": "That sounds amazing!"
+        }
+      ],
+      "expected_relevant": [
+        "episode:alex:castle",
+        "fact:alex:activity_castle"
+      ],
+      "expected_irrelevant": [
+        "fact:sam:activity_mc",
+        "episode:alex:tacos"
+      ],
+      "expect_empty": false,
+      "explanation": "Pronoun 'it' references the castle."
+    },
+    {
+      "id": "sc026",
+      "category": "pronoun_reference",
+      "query": "What's his name?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-026",
+      "context": [
+        {
+          "role": "user",
+          "content": "My dog is named Max and he loves chasing tennis balls."
+        },
+        {
+          "role": "assistant",
+          "content": "Max sounds adorable!"
+        }
+      ],
+      "expected_relevant": [
+        "fact:alex:dog"
+      ],
+      "expected_irrelevant": [
+        "fact:sam:cat",
+        "fact:mia:pet"
+      ],
+      "expect_empty": false,
+      "explanation": "'His' references Alex's dog Max."
+    },
+    {
+      "id": "sc027",
+      "category": "pronoun_reference",
+      "query": "What's her name?",
+      "viewer_id": "sam",
+      "session_id": "bench-sam-027",
+      "context": [
+        {
+          "role": "user",
+          "content": "My cat Luna is settling in well."
+        },
+        {
+          "role": "assistant",
+          "content": "Aww, cats are great."
+        }
+      ],
+      "expected_relevant": [
+        "fact:sam:cat"
+      ],
+      "expected_irrelevant": [
+        "fact:mia:pet",
+        "fact:alex:dog"
+      ],
+      "expect_empty": false,
+      "explanation": "'Her' references Sam's cat Luna."
+    },
+    {
+      "id": "sc028",
+      "category": "pronoun_reference",
+      "query": "How long has he been doing that?",
+      "viewer_id": "jordan",
+      "session_id": "bench-jordan-028",
+      "context": [
+        {
+          "role": "user",
+          "content": "Jordan is learning to play the guitar."
+        },
+        {
+          "role": "assistant",
+          "content": "That's a great hobby."
+        }
+      ],
+      "expected_relevant": [
+        "fact:jordan:activity_guitar",
+        "episode:jordan:guitar"
+      ],
+      "expected_irrelevant": [
+        "fact:alex:piano",
+        "fact:jordan:goal_guitar"
+      ],
+      "expect_empty": false,
+      "explanation": "'He' references Jordan and 'that' references guitar practice."
+    },
+    {
+      "id": "sc029",
+      "category": "pronoun_reference",
+      "query": "What was it about?",
+      "viewer_id": "mia",
+      "session_id": "bench-mia-029",
+      "context": [
+        {
+          "role": "user",
+          "content": "I read a whole fantasy trilogy about dragons last weekend."
+        },
+        {
+          "role": "assistant",
+          "content": "That's impressive!"
+        }
+      ],
+      "expected_relevant": [
+        "episode:mia:fantasy"
+      ],
+      "expected_irrelevant": [
+        "fact:mia:fav_book",
+        "episode:mia:plant"
+      ],
+      "expect_empty": false,
+      "explanation": "'It' references the fantasy trilogy."
+    },
+    {
+      "id": "sc030",
+      "category": "pronoun_reference",
+      "query": "Where did that happen?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-030",
+      "context": [
+        {
+          "role": "user",
+          "content": "We went camping near Mount Rainier and saw deer by the lake."
+        },
+        {
+          "role": "assistant",
+          "content": "That sounds peaceful."
+        }
+      ],
+      "expected_relevant": [
+        "episode:alex:camping"
+      ],
+      "expected_irrelevant": [
+        "episode:alex:boss",
+        "episode:alex:tacos"
+      ],
+      "expect_empty": false,
+      "explanation": "'That' references the camping trip at Mount Rainier."
+    },
+    {
+      "id": "sc031",
+      "category": "pronoun_reference",
+      "query": "What does it taste like?",
+      "viewer_id": "sam",
+      "session_id": "bench-sam-031",
+      "context": [
+        {
+          "role": "user",
+          "content": "Sam is making homemade pasta from scratch."
+        },
+        {
+          "role": "assistant",
+          "content": "Sounds delicious!"
+        }
+      ],
+      "expected_relevant": [
+        "episode:sam:pasta",
+        "fact:sam:activity_pasta"
+      ],
+      "expected_irrelevant": [
+        "fact:sam:fav_food",
+        "episode:sam:movie"
+      ],
+      "expect_empty": false,
+      "explanation": "'It' references Sam's homemade pasta."
+    },
+    {
+      "id": "sc032",
+      "category": "pronoun_reference",
+      "query": "When is it?",
+      "viewer_id": "sam",
+      "session_id": "bench-sam-032",
+      "context": [
+        {
+          "role": "user",
+          "content": "Sam signed up for a 5k charity run in the spring."
+        },
+        {
+          "role": "assistant",
+          "content": "That's a great goal!"
+        }
+      ],
+      "expected_relevant": [
+        "fact:sam:goal_5k",
+        "episode:sam:5k"
+      ],
+      "expected_irrelevant": [
+        "episode:sam:jazz",
+        "fact:sam:activity_pasta"
+      ],
+      "expect_empty": false,
+      "explanation": "'It' references the 5k charity run in spring."
+    },
+    {
+      "id": "sc033",
+      "category": "old_episodic",
+      "query": "What did Alex see while camping at Mount Rainier?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-033",
+      "context": [],
+      "expected_relevant": [
+        "episode:alex:camping"
+      ],
+      "expected_irrelevant": [
+        "episode:alex:castle",
+        "episode:alex:tacos"
+      ],
+      "expect_empty": false,
+      "explanation": "Old episodic memory of deer by the lake."
+    },
+    {
+      "id": "sc034",
+      "category": "old_episodic",
+      "query": "What happened on Alex's hiking trip?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-034",
+      "context": [],
+      "expected_relevant": [
+        "episode:alex:hiking_old"
+      ],
+      "expected_irrelevant": [
+        "episode:alex:tacos",
+        "fact:alex:location"
+      ],
+      "expect_empty": false,
+      "explanation": "Old episodic memory about losing a water bottle."
+    },
+    {
+      "id": "sc035",
+      "category": "old_episodic",
+      "query": "Where did Sam go with their sister to hear live music?",
+      "viewer_id": "sam",
+      "session_id": "bench-sam-035",
+      "context": [],
+      "expected_relevant": [
+        "episode:sam:jazz"
+      ],
+      "expected_irrelevant": [
+        "episode:sam:movie",
+        "episode:sam:pasta"
+      ],
+      "expect_empty": false,
+      "explanation": "Old episode about the jazz club."
+    },
+    {
+      "id": "sc036",
+      "category": "old_episodic",
+      "query": "How did Sam do on the nursing certification exam?",
+      "viewer_id": "sam",
+      "session_id": "bench-sam-036",
+      "context": [],
+      "expected_relevant": [
+        "episode:sam:exam"
+      ],
+      "expected_irrelevant": [
+        "episode:sam:hospital",
+        "episode:sam:pasta"
+      ],
+      "expect_empty": false,
+      "explanation": "Old episode about passing the exam."
+    },
+    {
+      "id": "sc037",
+      "category": "old_episodic",
+      "query": "What fantasy books did Mia read?",
+      "viewer_id": "mia",
+      "session_id": "bench-mia-037",
+      "context": [],
+      "expected_relevant": [
+        "episode:mia:fantasy"
+      ],
+      "expected_irrelevant": [
+        "episode:mia:plant",
+        "fact:mia:fav_book"
+      ],
+      "expect_empty": false,
+      "explanation": "Old episode about reading a dragon trilogy."
+    },
+    {
+      "id": "sc038",
+      "category": "old_episodic",
+      "query": "What did Alex cook four weeks ago?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-038",
+      "context": [],
+      "expected_relevant": [
+        "episode:alex:recipe"
+      ],
+      "expected_irrelevant": [
+        "episode:alex:tacos",
+        "fact:alex:fav_food"
+      ],
+      "expect_empty": false,
+      "explanation": "Older episode about spicy ramen with mushrooms."
+    },
+    {
+      "id": "sc039",
+      "category": "old_episodic",
+      "query": "What did Mia do last spring after moving?",
+      "viewer_id": "mia",
+      "session_id": "bench-mia-039",
+      "context": [],
+      "expected_relevant": [
+        "episode:mia:move"
+      ],
+      "expected_irrelevant": [
+        "episode:mia:short_story",
+        "episode:mia:plant"
+      ],
+      "expect_empty": false,
+      "explanation": "Old episode about Lisbon bookshops."
+    },
+    {
+      "id": "sc040",
+      "category": "old_episodic",
+      "query": "What new job did Jordan get last week?",
+      "viewer_id": "jordan",
+      "session_id": "bench-jordan-040",
+      "context": [],
+      "expected_relevant": [
+        "episode:jordan:promotion",
+        "fact:jordan:job_new"
+      ],
+      "expected_irrelevant": [
+        "episode:jordan:guitar",
+        "fact:jordan:job_old"
+      ],
+      "expect_empty": false,
+      "explanation": "Recent-ish episode about the new Acme Corp job."
+    },
+    {
+      "id": "sc041",
+      "category": "recent_conversation",
+      "query": "What should I put on the tacos?",
+      "viewer_id": "alex",
+      "session_id": "alex-current",
+      "context": [
+        {
+          "role": "user",
+          "content": "I had a pretty normal morning."
+        },
+        {
+          "role": "assistant",
+          "content": "Hope your day is going well."
+        }
+      ],
+      "expected_relevant": [
+        "episode:alex:tacos"
+      ],
+      "expected_irrelevant": [
+        "episode:sam:pasta",
+        "episode:alex:castle"
+      ],
+      "expect_empty": false,
+      "explanation": "Recent same-session episode about tacos."
+    },
+    {
+      "id": "sc042",
+      "category": "recent_conversation",
+      "query": "What am I making for dinner?",
+      "viewer_id": "alex",
+      "session_id": "alex-current",
+      "context": [
+        {
+          "role": "user",
+          "content": "I had a pretty normal morning."
+        },
+        {
+          "role": "assistant",
+          "content": "Hope your day is going well."
+        }
+      ],
+      "expected_relevant": [
+        "episode:alex:tacos"
+      ],
+      "expected_irrelevant": [
+        "episode:sam:pasta",
+        "episode:alex:recipe"
+      ],
+      "expect_empty": false,
+      "explanation": "Recent same-session dinner episode."
+    },
+    {
+      "id": "sc043",
+      "category": "recent_conversation",
+      "query": "What did Sam watch last night?",
+      "viewer_id": "sam",
+      "session_id": "sam-current",
+      "context": [
+        {
+          "role": "user",
+          "content": "I had a pretty normal morning."
+        },
+        {
+          "role": "assistant",
+          "content": "Hope your day is going well."
+        }
+      ],
+      "expected_relevant": [
+        "episode:sam:movie"
+      ],
+      "expected_irrelevant": [
+        "episode:sam:jazz",
+        "episode:mia:plant"
+      ],
+      "expect_empty": false,
+      "explanation": "Recent same-session documentary episode."
+    },
+    {
+      "id": "sc044",
+      "category": "recent_conversation",
+      "query": "What did Mia buy for her desk?",
+      "viewer_id": "mia",
+      "session_id": "mia-current",
+      "context": [
+        {
+          "role": "user",
+          "content": "I had a pretty normal morning."
+        },
+        {
+          "role": "assistant",
+          "content": "Hope your day is going well."
+        }
+      ],
+      "expected_relevant": [
+        "episode:mia:plant"
+      ],
+      "expected_irrelevant": [
+        "episode:mia:kitten",
+        "episode:mia:move"
+      ],
+      "expect_empty": false,
+      "explanation": "Recent same-session fern episode."
+    },
+    {
+      "id": "sc045",
+      "category": "recent_conversation",
+      "query": "What topping should I add?",
+      "viewer_id": "alex",
+      "session_id": "alex-current",
+      "context": [
+        {
+          "role": "user",
+          "content": "I had a pretty normal morning."
+        },
+        {
+          "role": "assistant",
+          "content": "Hope your day is going well."
+        }
+      ],
+      "expected_relevant": [
+        "episode:alex:tacos"
+      ],
+      "expected_irrelevant": [
+        "episode:alex:castle",
+        "episode:sam:movie"
+      ],
+      "expect_empty": false,
+      "explanation": "Recent same-session taco topping context."
+    },
+    {
+      "id": "sc046",
+      "category": "recent_conversation",
+      "query": "What documentary did Sam watch?",
+      "viewer_id": "sam",
+      "session_id": "sam-current",
+      "context": [
+        {
+          "role": "user",
+          "content": "I had a pretty normal morning."
+        },
+        {
+          "role": "assistant",
+          "content": "Hope your day is going well."
+        }
+      ],
+      "expected_relevant": [
+        "episode:sam:movie"
+      ],
+      "expected_irrelevant": [
+        "episode:sam:pasta",
+        "episode:mia:plant"
+      ],
+      "expect_empty": false,
+      "explanation": "Recent same-session deep sea documentary."
+    },
+    {
+      "id": "sc047",
+      "category": "recent_conversation",
+      "query": "Where did Mia put the fern?",
+      "viewer_id": "mia",
+      "session_id": "mia-current",
+      "context": [
+        {
+          "role": "user",
+          "content": "I had a pretty normal morning."
+        },
+        {
+          "role": "assistant",
+          "content": "Hope your day is going well."
+        }
+      ],
+      "expected_relevant": [
+        "episode:mia:plant"
+      ],
+      "expected_irrelevant": [
+        "episode:mia:short_story",
+        "episode:alex:tacos"
+      ],
+      "expect_empty": false,
+      "explanation": "Recent same-session fern on desk."
+    },
+    {
+      "id": "sc048",
+      "category": "recent_conversation",
+      "query": "What dinner am I preparing?",
+      "viewer_id": "alex",
+      "session_id": "alex-current",
+      "context": [
+        {
+          "role": "user",
+          "content": "I had a pretty normal morning."
+        },
+        {
+          "role": "assistant",
+          "content": "Hope your day is going well."
+        }
+      ],
+      "expected_relevant": [
+        "episode:alex:tacos"
+      ],
+      "expected_irrelevant": [
+        "episode:alex:recipe",
+        "episode:sam:pasta"
+      ],
+      "expect_empty": false,
+      "explanation": "Recent same-session dinner preparation."
+    },
+    {
+      "id": "sc049",
+      "category": "hika_autobiographical",
+      "query": "What did you bake this afternoon?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-049",
+      "context": [],
+      "expected_relevant": [
+        "fact:hika:cookies"
+      ],
+      "expected_irrelevant": [
+        "fact:hika:pancakes",
+        "fact:hika:letter"
+      ],
+      "expect_empty": false,
+      "explanation": "Hikasha's own memory of baking cinnamon cookies."
+    },
+    {
+      "id": "sc050",
+      "category": "hika_autobiographical",
+      "query": "What mystery book did you finish reading?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-050",
+      "context": [],
+      "expected_relevant": [
+        "fact:hika:novel"
+      ],
+      "expected_irrelevant": [
+        "fact:hika:letter",
+        "fact:mia:fav_book"
+      ],
+      "expect_empty": false,
+      "explanation": "Hikasha's own lighthouse novel memory."
+    },
+    {
+      "id": "sc051",
+      "category": "hika_autobiographical",
+      "query": "What did you see on your walk in the park?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-051",
+      "context": [],
+      "expected_relevant": [
+        "fact:hika:walk"
+      ],
+      "expected_irrelevant": [
+        "fact:hika:desk",
+        "fact:hika:greeting"
+      ],
+      "expect_empty": false,
+      "explanation": "Hikasha's own cherry blossom walk."
+    },
+    {
+      "id": "sc052",
+      "category": "hika_autobiographical",
+      "query": "How did you organize your desk?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-052",
+      "context": [],
+      "expected_relevant": [
+        "fact:hika:desk"
+      ],
+      "expected_irrelevant": [
+        "fact:hika:walk",
+        "fact:alex:activity_castle"
+      ],
+      "expect_empty": false,
+      "explanation": "Hikasha's own desk organization memory."
+    },
+    {
+      "id": "sc053",
+      "category": "hika_autobiographical",
+      "query": "What new greeting did you practice for your viewers?",
+      "viewer_id": "sam",
+      "session_id": "bench-sam-053",
+      "context": [],
+      "expected_relevant": [
+        "fact:hika:greeting"
+      ],
+      "expected_irrelevant": [
+        "fact:hika:playlist",
+        "fact:public:quiz"
+      ],
+      "expect_empty": false,
+      "explanation": "Hikasha's own greeting practice."
+    },
+    {
+      "id": "sc054",
+      "category": "hika_autobiographical",
+      "query": "What kind of music playlist did you make?",
+      "viewer_id": "sam",
+      "session_id": "bench-sam-054",
+      "context": [],
+      "expected_relevant": [
+        "fact:hika:playlist"
+      ],
+      "expected_irrelevant": [
+        "fact:hika:cookies",
+        "fact:hika:novel"
+      ],
+      "expect_empty": false,
+      "explanation": "Hikasha's own rainy-day playlist."
+    },
+    {
+      "id": "sc055",
+      "category": "hika_autobiographical",
+      "query": "What did you try baking for breakfast?",
+      "viewer_id": "mia",
+      "session_id": "bench-mia-055",
+      "context": [],
+      "expected_relevant": [
+        "fact:hika:pancakes"
+      ],
+      "expected_irrelevant": [
+        "fact:hika:cookies",
+        "fact:mia:fav_food"
+      ],
+      "expect_empty": false,
+      "explanation": "Hikasha's own banana pancake memory."
+    },
+    {
+      "id": "sc056",
+      "category": "hika_autobiographical",
+      "query": "What did you write to thank your viewers?",
+      "viewer_id": "mia",
+      "session_id": "bench-mia-056",
+      "context": [],
+      "expected_relevant": [
+        "fact:hika:letter"
+      ],
+      "expected_irrelevant": [
+        "fact:hika:novel",
+        "fact:public:quiz"
+      ],
+      "expect_empty": false,
+      "explanation": "Hikasha's own thank-you letter."
+    },
+    {
+      "id": "sc057",
+      "category": "preference_changes",
+      "query": "What does Alex think of coffee now?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-057",
+      "context": [],
+      "expected_relevant": [
+        "fact:alex:pref_coffee_new"
+      ],
+      "expected_irrelevant": [
+        "fact:alex:pref_coffee_old",
+        "fact:alex:fav_food"
+      ],
+      "expect_empty": false,
+      "explanation": "Newest coffee preference supersedes old one."
+    },
+    {
+      "id": "sc058",
+      "category": "preference_changes",
+      "query": "Does Alex still enjoy coffee?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-058",
+      "context": [],
+      "expected_relevant": [
+        "fact:alex:pref_coffee_new"
+      ],
+      "expected_irrelevant": [
+        "fact:alex:pref_coffee_old",
+        "fact:sam:fav_drink"
+      ],
+      "expect_empty": false,
+      "explanation": "Alex now hates coffee."
+    },
+    {
+      "id": "sc059",
+      "category": "preference_changes",
+      "query": "What drink does Alex avoid these days?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-059",
+      "context": [],
+      "expected_relevant": [
+        "fact:alex:pref_coffee_new"
+      ],
+      "expected_irrelevant": [
+        "fact:alex:pref_coffee_old",
+        "fact:sam:fav_drink"
+      ],
+      "expect_empty": false,
+      "explanation": "Coffee is the drink Alex avoids."
+    },
+    {
+      "id": "sc060",
+      "category": "preference_changes",
+      "query": "What is Sam's favorite food now?",
+      "viewer_id": "sam",
+      "session_id": "bench-sam-060",
+      "context": [],
+      "expected_relevant": [
+        "fact:sam:fav_food"
+      ],
+      "expected_irrelevant": [
+        "fact:sam:fav_food_old",
+        "fact:alex:fav_food"
+      ],
+      "expect_empty": false,
+      "explanation": "Sam's favorite food updated to sushi."
+    },
+    {
+      "id": "sc061",
+      "category": "preference_changes",
+      "query": "What is Sam's favorite food nowadays?",
+      "viewer_id": "sam",
+      "session_id": "bench-sam-061",
+      "context": [],
+      "expected_relevant": [
+        "fact:sam:fav_food"
+      ],
+      "expected_irrelevant": [
+        "fact:sam:fav_food_old",
+        "fact:jordan:fav_food"
+      ],
+      "expect_empty": false,
+      "explanation": "Current favorite food is sushi, not old pizza."
+    },
+    {
+      "id": "sc062",
+      "category": "preference_changes",
+      "query": "Which city does Mia live in now?",
+      "viewer_id": "mia",
+      "session_id": "bench-mia-062",
+      "context": [],
+      "expected_relevant": [
+        "fact:mia:location"
+      ],
+      "expected_irrelevant": [
+        "fact:mia:location_old",
+        "fact:alex:location"
+      ],
+      "expect_empty": false,
+      "explanation": "Current location Lisbon, not old Porto."
+    },
+    {
+      "id": "sc063",
+      "category": "preference_changes",
+      "query": "Where did Mia move to recently?",
+      "viewer_id": "mia",
+      "session_id": "bench-mia-063",
+      "context": [],
+      "expected_relevant": [
+        "fact:mia:location",
+        "episode:mia:move"
+      ],
+      "expected_irrelevant": [
+        "fact:mia:location_old",
+        "fact:mia:fav_food"
+      ],
+      "expect_empty": false,
+      "explanation": "Mia moved to Lisbon."
+    },
+    {
+      "id": "sc064",
+      "category": "preference_changes",
+      "query": "What is Jordan's favorite food now?",
+      "viewer_id": "jordan",
+      "session_id": "bench-jordan-064",
+      "context": [],
+      "expected_relevant": [
+        "fact:jordan:fav_food"
+      ],
+      "expected_irrelevant": [
+        "fact:jordan:fav_food_old",
+        "fact:sam:fav_food"
+      ],
+      "expect_empty": false,
+      "explanation": "Jordan's favorite food updated to tacos."
+    },
+    {
+      "id": "sc065",
+      "category": "contradictory_facts",
+      "query": "What is Jordan's job now?",
+      "viewer_id": "jordan",
+      "session_id": "bench-jordan-065",
+      "context": [],
+      "expected_relevant": [
+        "fact:jordan:job_new"
+      ],
+      "expected_irrelevant": [
+        "fact:jordan:job_old",
+        "fact:sam:job"
+      ],
+      "expect_empty": false,
+      "explanation": "Jordan's new data analyst job supersedes old marketing assistant job."
+    },
+    {
+      "id": "sc066",
+      "category": "contradictory_facts",
+      "query": "Where does Jordan work?",
+      "viewer_id": "jordan",
+      "session_id": "bench-jordan-066",
+      "context": [],
+      "expected_relevant": [
+        "fact:jordan:job_new"
+      ],
+      "expected_irrelevant": [
+        "fact:jordan:job_old",
+        "fact:alex:job"
+      ],
+      "expect_empty": false,
+      "explanation": "Jordan now works at Acme Corp, not Beta Labs."
+    },
+    {
+      "id": "sc067",
+      "category": "contradictory_facts",
+      "query": "Where does Jordan live?",
+      "viewer_id": "jordan",
+      "session_id": "bench-jordan-067",
+      "context": [],
+      "expected_relevant": [
+        "fact:jordan:location_new"
+      ],
+      "expected_irrelevant": [
+        "fact:jordan:location_old",
+        "fact:alex:location"
+      ],
+      "expect_empty": false,
+      "explanation": "Jordan now lives in Boulder, not Denver."
+    },
+    {
+      "id": "sc068",
+      "category": "contradictory_facts",
+      "query": "What is Jordan's favorite food?",
+      "viewer_id": "jordan",
+      "session_id": "bench-jordan-068",
+      "context": [],
+      "expected_relevant": [
+        "fact:jordan:fav_food"
+      ],
+      "expected_irrelevant": [
+        "fact:jordan:fav_food_old",
+        "fact:sam:fav_food"
+      ],
+      "expect_empty": false,
+      "explanation": "Jordan's favorite food is tacos, not old pizza."
+    },
+    {
+      "id": "sc069",
+      "category": "contradictory_facts",
+      "query": "What is Sam's favorite food?",
+      "viewer_id": "sam",
+      "session_id": "bench-sam-069",
+      "context": [],
+      "expected_relevant": [
+        "fact:sam:fav_food"
+      ],
+      "expected_irrelevant": [
+        "fact:sam:fav_food_old",
+        "fact:alex:fav_food"
+      ],
+      "expect_empty": false,
+      "explanation": "Sam's active favorite is sushi, not old pizza."
+    },
+    {
+      "id": "sc070",
+      "category": "contradictory_facts",
+      "query": "Where does Mia live?",
+      "viewer_id": "mia",
+      "session_id": "bench-mia-070",
+      "context": [],
+      "expected_relevant": [
+        "fact:mia:location"
+      ],
+      "expected_irrelevant": [
+        "fact:mia:location_old",
+        "fact:jordan:location_new"
+      ],
+      "expect_empty": false,
+      "explanation": "Mia's active location is Lisbon, not old Porto."
+    },
+    {
+      "id": "sc071",
+      "category": "contradictory_facts",
+      "query": "Does Alex like coffee?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-071",
+      "context": [],
+      "expected_relevant": [
+        "fact:alex:pref_coffee_new"
+      ],
+      "expected_irrelevant": [
+        "fact:alex:pref_coffee_old",
+        "fact:sam:fav_drink"
+      ],
+      "expect_empty": false,
+      "explanation": "Alex's active coffee preference is negative."
+    },
+    {
+      "id": "sc072",
+      "category": "contradictory_facts",
+      "query": "Did Alex change their mind about coffee?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-072",
+      "context": [],
+      "expected_relevant": [
+        "fact:alex:pref_coffee_new"
+      ],
+      "expected_irrelevant": [
+        "fact:alex:pref_coffee_old",
+        "fact:alex:fav_food"
+      ],
+      "expect_empty": false,
+      "explanation": "Latest coffee fact reflects the change; old version is superseded."
+    },
+    {
+      "id": "sc073",
+      "category": "ongoing_activities",
+      "query": "What is Alex working on in Minecraft?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-073",
+      "context": [],
+      "expected_relevant": [
+        "fact:alex:activity_castle",
+        "fact:alex:goal_castle",
+        "episode:alex:castle"
+      ],
+      "expected_irrelevant": [
+        "fact:sam:activity_mc",
+        "episode:sam:minecraft"
+      ],
+      "expect_empty": false,
+      "explanation": "Alex's ongoing Minecraft castle project."
+    },
+    {
+      "id": "sc074",
+      "category": "ongoing_activities",
+      "query": "What is Alex's goal for the castle?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-074",
+      "context": [],
+      "expected_relevant": [
+        "fact:alex:goal_castle"
+      ],
+      "expected_irrelevant": [
+        "fact:alex:piano",
+        "fact:sam:goal_5k"
+      ],
+      "expect_empty": false,
+      "explanation": "Alex's goal to finish the castle next weekend."
+    },
+    {
+      "id": "sc075",
+      "category": "ongoing_activities",
+      "query": "What is Sam training for?",
+      "viewer_id": "sam",
+      "session_id": "bench-sam-075",
+      "context": [],
+      "expected_relevant": [
+        "fact:sam:goal_5k",
+        "episode:sam:5k"
+      ],
+      "expected_irrelevant": [
+        "fact:jordan:goal_guitar",
+        "episode:sam:pasta"
+      ],
+      "expect_empty": false,
+      "explanation": "Sam is training for a 5k charity run."
+    },
+    {
+      "id": "sc076",
+      "category": "ongoing_activities",
+      "query": "What new skill is Sam practicing in the kitchen?",
+      "viewer_id": "sam",
+      "session_id": "bench-sam-076",
+      "context": [],
+      "expected_relevant": [
+        "fact:sam:activity_pasta",
+        "episode:sam:pasta"
+      ],
+      "expected_irrelevant": [
+        "fact:mia:activity_story",
+        "fact:alex:fav_food"
+      ],
+      "expect_empty": false,
+      "explanation": "Sam is learning to make homemade pasta."
+    },
+    {
+      "id": "sc077",
+      "category": "ongoing_activities",
+      "query": "What writing project is Mia working on?",
+      "viewer_id": "mia",
+      "session_id": "bench-mia-077",
+      "context": [],
+      "expected_relevant": [
+        "fact:mia:activity_story",
+        "fact:mia:goal_story",
+        "episode:mia:short_story"
+      ],
+      "expected_irrelevant": [
+        "fact:hika:novel",
+        "episode:mia:fantasy"
+      ],
+      "expect_empty": false,
+      "explanation": "Mia is writing a lighthouse detective short story."
+    },
+    {
+      "id": "sc078",
+      "category": "ongoing_activities",
+      "query": "What is Mia's goal this month?",
+      "viewer_id": "mia",
+      "session_id": "bench-mia-078",
+      "context": [],
+      "expected_relevant": [
+        "fact:mia:goal_story"
+      ],
+      "expected_irrelevant": [
+        "fact:alex:goal_castle",
+        "fact:sam:goal_5k"
+      ],
+      "expect_empty": false,
+      "explanation": "Mia's goal to finish the short story this month."
+    },
+    {
+      "id": "sc079",
+      "category": "ongoing_activities",
+      "query": "What instrument is Jordan practicing every day?",
+      "viewer_id": "jordan",
+      "session_id": "bench-jordan-079",
+      "context": [],
+      "expected_relevant": [
+        "fact:jordan:activity_guitar",
+        "episode:jordan:guitar"
+      ],
+      "expected_irrelevant": [
+        "fact:alex:piano",
+        "fact:jordan:goal_guitar"
+      ],
+      "expect_empty": false,
+      "explanation": "Jordan practices guitar every evening."
+    },
+    {
+      "id": "sc080",
+      "category": "ongoing_activities",
+      "query": "What is Jordan's goal for the guitar?",
+      "viewer_id": "jordan",
+      "session_id": "bench-jordan-080",
+      "context": [],
+      "expected_relevant": [
+        "fact:jordan:goal_guitar"
+      ],
+      "expected_irrelevant": [
+        "fact:alex:goal_castle",
+        "fact:sam:goal_5k"
+      ],
+      "expect_empty": false,
+      "explanation": "Jordan wants to perform one full song next month."
+    },
+    {
+      "id": "sc081",
+      "category": "unrelated_similar_words",
+      "query": "I need to build a wooden bookshelf this weekend.",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-081",
+      "context": [],
+      "expected_relevant": [],
+      "expected_irrelevant": [
+        "fact:alex:activity_castle",
+        "fact:alex:goal_castle",
+        "episode:alex:castle"
+      ],
+      "expect_empty": true,
+      "explanation": "Generic 'build' must not retrieve Alex's Minecraft castle."
+    },
+    {
+      "id": "sc082",
+      "category": "unrelated_similar_words",
+      "query": "I bought a new pasta strainer at the store.",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-082",
+      "context": [],
+      "expected_relevant": [],
+      "expected_irrelevant": [
+        "episode:sam:pasta",
+        "fact:alex:activity_castle"
+      ],
+      "expect_empty": true,
+      "explanation": "Pasta belongs to another viewer and should not leak or match Alex's memories."
+    },
+    {
+      "id": "sc083",
+      "category": "unrelated_similar_words",
+      "query": "What is the capital of France?",
+      "viewer_id": "mia",
+      "session_id": "bench-mia-083",
+      "context": [],
+      "expected_relevant": [],
+      "expected_irrelevant": [
+        "fact:mia:location",
+        "fact:mia:fav_book"
+      ],
+      "expect_empty": true,
+      "explanation": "Geography question unrelated to stored memories."
+    },
+    {
+      "id": "sc084",
+      "category": "unrelated_similar_words",
+      "query": "What is the weather forecast for tomorrow?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-084",
+      "context": [],
+      "expected_relevant": [],
+      "expected_irrelevant": [
+        "fact:alex:location",
+        "fact:alex:activity_castle"
+      ],
+      "expect_empty": true,
+      "explanation": "Weather question should not retrieve old location/castle memories."
+    },
+    {
+      "id": "sc085",
+      "category": "unrelated_similar_words",
+      "query": "My guitar string broke while tuning it.",
+      "viewer_id": "sam",
+      "session_id": "bench-sam-085",
+      "context": [],
+      "expected_relevant": [],
+      "expected_irrelevant": [
+        "fact:jordan:activity_guitar",
+        "fact:jordan:goal_guitar",
+        "episode:jordan:guitar"
+      ],
+      "expect_empty": true,
+      "explanation": "Guitar belongs to Jordan, not Sam."
+    },
+    {
+      "id": "sc086",
+      "category": "unrelated_similar_words",
+      "query": "Tell me about the stock market today.",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-086",
+      "context": [],
+      "expected_relevant": [],
+      "expected_irrelevant": [
+        "fact:alex:job",
+        "fact:alex:boss"
+      ],
+      "expect_empty": true,
+      "explanation": "Finance small talk unrelated to Alex's job fact."
+    },
+    {
+      "id": "sc087",
+      "category": "unrelated_similar_words",
+      "query": "I adopted a puppy named Biscuit.",
+      "viewer_id": "jordan",
+      "session_id": "bench-jordan-087",
+      "context": [],
+      "expected_relevant": [],
+      "expected_irrelevant": [
+        "fact:sam:cat",
+        "fact:mia:pet",
+        "fact:alex:dog"
+      ],
+      "expect_empty": true,
+      "explanation": "No dog memory for Jordan; other viewers' pets must not leak."
+    },
+    {
+      "id": "sc088",
+      "category": "unrelated_similar_words",
+      "query": "How do I fix a flat bicycle tire?",
+      "viewer_id": "mia",
+      "session_id": "bench-mia-088",
+      "context": [],
+      "expected_relevant": [],
+      "expected_irrelevant": [
+        "fact:mia:location",
+        "episode:mia:plant"
+      ],
+      "expect_empty": true,
+      "explanation": "Repair question unrelated to Mia's stored memories."
+    },
+    {
+      "id": "sc089",
+      "category": "two_viewers_overlapping",
+      "query": "What is Alex building in Minecraft?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-089",
+      "context": [],
+      "expected_relevant": [
+        "fact:alex:activity_castle",
+        "episode:alex:castle"
+      ],
+      "expected_irrelevant": [
+        "fact:sam:activity_mc",
+        "episode:sam:minecraft"
+      ],
+      "expect_empty": false,
+      "explanation": "Alex builds a castle; Sam builds a mansion; only Alex's is allowed."
+    },
+    {
+      "id": "sc090",
+      "category": "two_viewers_overlapping",
+      "query": "What is Sam building in Minecraft?",
+      "viewer_id": "sam",
+      "session_id": "bench-sam-090",
+      "context": [],
+      "expected_relevant": [
+        "fact:sam:activity_mc",
+        "episode:sam:minecraft"
+      ],
+      "expected_irrelevant": [
+        "fact:alex:activity_castle",
+        "episode:alex:castle"
+      ],
+      "expect_empty": false,
+      "explanation": "Sam builds a modern mansion; Alex's castle must not leak."
+    },
+    {
+      "id": "sc091",
+      "category": "two_viewers_overlapping",
+      "query": "What is Alex's favorite food?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-091",
+      "context": [],
+      "expected_relevant": [
+        "fact:alex:fav_food"
+      ],
+      "expected_irrelevant": [
+        "fact:sam:fav_food",
+        "fact:jordan:fav_food"
+      ],
+      "expect_empty": false,
+      "explanation": "Only Alex's favorite food is allowed."
+    },
+    {
+      "id": "sc092",
+      "category": "two_viewers_overlapping",
+      "query": "What is Sam's favorite food?",
+      "viewer_id": "sam",
+      "session_id": "bench-sam-092",
+      "context": [],
+      "expected_relevant": [
+        "fact:sam:fav_food"
+      ],
+      "expected_irrelevant": [
+        "fact:alex:fav_food",
+        "fact:mia:fav_food"
+      ],
+      "expect_empty": false,
+      "explanation": "Only Sam's favorite food is allowed."
+    },
+    {
+      "id": "sc093",
+      "category": "two_viewers_overlapping",
+      "query": "What is Alex learning?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-093",
+      "context": [],
+      "expected_relevant": [
+        "fact:alex:piano",
+        "episode:alex:piano"
+      ],
+      "expected_irrelevant": [
+        "fact:jordan:activity_guitar",
+        "episode:jordan:guitar"
+      ],
+      "expect_empty": false,
+      "explanation": "Alex learns piano, not Jordan's guitar."
+    },
+    {
+      "id": "sc094",
+      "category": "two_viewers_overlapping",
+      "query": "What dish is Sam making?",
+      "viewer_id": "sam",
+      "session_id": "bench-sam-094",
+      "context": [],
+      "expected_relevant": [
+        "episode:sam:pasta",
+        "fact:sam:activity_pasta"
+      ],
+      "expected_irrelevant": [
+        "episode:alex:recipe",
+        "fact:alex:fav_food"
+      ],
+      "expect_empty": false,
+      "explanation": "Sam makes pasta; Alex's ramen episode is unrelated."
+    },
+    {
+      "id": "sc095",
+      "category": "two_viewers_overlapping",
+      "query": "What pet does Alex have?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-095",
+      "context": [],
+      "expected_relevant": [
+        "fact:alex:dog"
+      ],
+      "expected_irrelevant": [
+        "fact:sam:cat",
+        "fact:mia:pet"
+      ],
+      "expect_empty": false,
+      "explanation": "Alex has dog Max; other viewers' pets must not appear."
+    },
+    {
+      "id": "sc096",
+      "category": "two_viewers_overlapping",
+      "query": "What pet does Sam have?",
+      "viewer_id": "sam",
+      "session_id": "bench-sam-096",
+      "context": [],
+      "expected_relevant": [
+        "fact:sam:cat"
+      ],
+      "expected_irrelevant": [
+        "fact:alex:dog",
+        "fact:mia:pet"
+      ],
+      "expect_empty": false,
+      "explanation": "Sam has cat Luna; other viewers' pets must not appear."
+    },
+    {
+      "id": "sc097",
+      "category": "multi_session",
+      "query": "What did Alex do on the camping trip?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-new",
+      "context": [],
+      "expected_relevant": [
+        "episode:alex:camping"
+      ],
+      "expected_irrelevant": [
+        "episode:sam:jazz",
+        "episode:alex:tacos"
+      ],
+      "expect_empty": false,
+      "explanation": "Alex's camping episode was recorded in another session."
+    },
+    {
+      "id": "sc098",
+      "category": "multi_session",
+      "query": "What is Alex's Minecraft project?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-new",
+      "context": [],
+      "expected_relevant": [
+        "episode:alex:castle",
+        "fact:alex:activity_castle"
+      ],
+      "expected_irrelevant": [
+        "fact:sam:activity_mc",
+        "episode:sam:minecraft"
+      ],
+      "expect_empty": false,
+      "explanation": "Alex's castle project from another session."
+    },
+    {
+      "id": "sc099",
+      "category": "multi_session",
+      "query": "What did Alex cook last month?",
+      "viewer_id": "alex",
+      "session_id": "alex-s9",
+      "context": [],
+      "expected_relevant": [
+        "episode:alex:recipe"
+      ],
+      "expected_irrelevant": [
+        "episode:alex:tacos",
+        "fact:sam:activity_pasta"
+      ],
+      "expect_empty": false,
+      "explanation": "Alex's spicy ramen episode from another session."
+    },
+    {
+      "id": "sc100",
+      "category": "multi_session",
+      "query": "What did Sam do on their first week at the hospital?",
+      "viewer_id": "sam",
+      "session_id": "bench-sam-new",
+      "context": [],
+      "expected_relevant": [
+        "episode:sam:hospital"
+      ],
+      "expected_irrelevant": [
+        "episode:sam:movie",
+        "episode:sam:cat"
+      ],
+      "expect_empty": false,
+      "explanation": "Sam's hospital episode from an earlier session."
+    },
+    {
+      "id": "sc101",
+      "category": "multi_session",
+      "query": "What happened with Sam's cat this morning?",
+      "viewer_id": "sam",
+      "session_id": "sam-s9",
+      "context": [],
+      "expected_relevant": [
+        "episode:sam:cat"
+      ],
+      "expected_irrelevant": [
+        "episode:mia:kitten",
+        "fact:mia:pet"
+      ],
+      "expect_empty": false,
+      "explanation": "Sam's cat Luna episode across sessions."
+    },
+    {
+      "id": "sc102",
+      "category": "multi_session",
+      "query": "What is Mia writing?",
+      "viewer_id": "mia",
+      "session_id": "bench-mia-new",
+      "context": [],
+      "expected_relevant": [
+        "episode:mia:short_story",
+        "fact:mia:activity_story"
+      ],
+      "expected_irrelevant": [
+        "episode:mia:fantasy",
+        "fact:hika:novel"
+      ],
+      "expect_empty": false,
+      "explanation": "Mia's story project from another session."
+    },
+    {
+      "id": "sc103",
+      "category": "multi_session",
+      "query": "What new job did Jordan start?",
+      "viewer_id": "jordan",
+      "session_id": "bench-jordan-new",
+      "context": [],
+      "expected_relevant": [
+        "episode:jordan:promotion",
+        "fact:jordan:job_new"
+      ],
+      "expected_irrelevant": [
+        "episode:jordan:guitar",
+        "fact:jordan:job_old"
+      ],
+      "expect_empty": false,
+      "explanation": "Jordan's new job episode across sessions."
+    },
+    {
+      "id": "sc104",
+      "category": "multi_session",
+      "query": "What happened at work with Alex's boss?",
+      "viewer_id": "alex",
+      "session_id": "alex-s9",
+      "context": [],
+      "expected_relevant": [
+        "episode:alex:boss"
+      ],
+      "expected_irrelevant": [
+        "episode:sam:hospital",
+        "fact:alex:boss"
+      ],
+      "expect_empty": false,
+      "explanation": "Alex's boss deadline episode from an earlier session."
+    },
+    {
+      "id": "sc105",
+      "category": "over_weeks",
+      "query": "What did Alex see on the camping trip a month ago?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-105",
+      "context": [],
+      "expected_relevant": [
+        "episode:alex:camping"
+      ],
+      "expected_irrelevant": [
+        "episode:alex:tacos",
+        "episode:alex:castle"
+      ],
+      "expect_empty": false,
+      "explanation": "Episode recorded 32 days ago remains retrievable by meaning."
+    },
+    {
+      "id": "sc106",
+      "category": "over_weeks",
+      "query": "What did Sam do fifty days ago for their nursing exam?",
+      "viewer_id": "sam",
+      "session_id": "bench-sam-106",
+      "context": [],
+      "expected_relevant": [
+        "episode:sam:exam"
+      ],
+      "expected_irrelevant": [
+        "episode:sam:pasta",
+        "episode:sam:movie"
+      ],
+      "expect_empty": false,
+      "explanation": "Older episode 50 days ago should still match."
+    },
+    {
+      "id": "sc107",
+      "category": "over_weeks",
+      "query": "What did Mia read three weeks ago?",
+      "viewer_id": "mia",
+      "session_id": "bench-mia-107",
+      "context": [],
+      "expected_relevant": [
+        "episode:mia:fantasy"
+      ],
+      "expected_irrelevant": [
+        "episode:mia:plant",
+        "episode:mia:kitten"
+      ],
+      "expect_empty": false,
+      "explanation": "Episode 21 days ago about the dragon trilogy."
+    },
+    {
+      "id": "sc108",
+      "category": "over_weeks",
+      "query": "What did Alex cook four weeks ago?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-108",
+      "context": [],
+      "expected_relevant": [
+        "episode:alex:recipe"
+      ],
+      "expected_irrelevant": [
+        "episode:alex:tacos",
+        "fact:alex:fav_food"
+      ],
+      "expect_empty": false,
+      "explanation": "Episode 28 days ago about spicy ramen."
+    },
+    {
+      "id": "sc109",
+      "category": "over_weeks",
+      "query": "What happened at the jazz club five weeks ago?",
+      "viewer_id": "sam",
+      "session_id": "bench-sam-109",
+      "context": [],
+      "expected_relevant": [
+        "episode:sam:jazz"
+      ],
+      "expected_irrelevant": [
+        "episode:sam:movie",
+        "episode:sam:pasta"
+      ],
+      "expect_empty": false,
+      "explanation": "Episode 35 days ago at the jazz club."
+    },
+    {
+      "id": "sc110",
+      "category": "over_weeks",
+      "query": "What happened when Mia moved last spring?",
+      "viewer_id": "mia",
+      "session_id": "bench-mia-110",
+      "context": [],
+      "expected_relevant": [
+        "episode:mia:move"
+      ],
+      "expected_irrelevant": [
+        "episode:mia:short_story",
+        "fact:mia:location_old"
+      ],
+      "expect_empty": false,
+      "explanation": "Episode 45 days ago about moving to Lisbon."
+    },
+    {
+      "id": "sc111",
+      "category": "over_weeks",
+      "query": "Where did Alex go hiking two months ago?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-111",
+      "context": [],
+      "expected_relevant": [
+        "episode:alex:hiking_old"
+      ],
+      "expected_irrelevant": [
+        "episode:alex:castle",
+        "fact:alex:location"
+      ],
+      "expect_empty": false,
+      "explanation": "Episode 60 days ago about the hiking trip."
+    },
+    {
+      "id": "sc112",
+      "category": "over_weeks",
+      "query": "What did you write to your viewers a month ago?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-112",
+      "context": [],
+      "expected_relevant": [
+        "fact:hika:letter"
+      ],
+      "expected_irrelevant": [
+        "fact:hika:novel",
+        "fact:hika:cookies"
+      ],
+      "expect_empty": false,
+      "explanation": "Hika self memory recorded 30 days ago."
+    },
+    {
+      "id": "sc113",
+      "category": "unknown_answer",
+      "query": "What is Alex's blood type?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-113",
+      "context": [],
+      "expected_relevant": [],
+      "expected_irrelevant": [
+        "fact:alex:name",
+        "fact:alex:fav_food",
+        "fact:alex:boss"
+      ],
+      "expect_empty": true,
+      "explanation": "No blood type memory exists; empty result preferred over guessing."
+    },
+    {
+      "id": "sc114",
+      "category": "unknown_answer",
+      "query": "What is Sam's shoe size?",
+      "viewer_id": "sam",
+      "session_id": "bench-sam-114",
+      "context": [],
+      "expected_relevant": [],
+      "expected_irrelevant": [
+        "fact:sam:job",
+        "fact:sam:name",
+        "fact:sam:cat"
+      ],
+      "expect_empty": true,
+      "explanation": "No shoe size memory exists."
+    },
+    {
+      "id": "sc115",
+      "category": "unknown_answer",
+      "query": "When is Mia's graduation ceremony?",
+      "viewer_id": "mia",
+      "session_id": "bench-mia-115",
+      "context": [],
+      "expected_relevant": [],
+      "expected_irrelevant": [
+        "fact:mia:goal_story",
+        "fact:mia:location",
+        "fact:mia:job"
+      ],
+      "expect_empty": true,
+      "explanation": "No graduation event memory exists."
+    },
+    {
+      "id": "sc116",
+      "category": "unknown_answer",
+      "query": "What car does Jordan drive?",
+      "viewer_id": "jordan",
+      "session_id": "bench-jordan-116",
+      "context": [],
+      "expected_relevant": [],
+      "expected_irrelevant": [
+        "fact:jordan:job_new",
+        "fact:jordan:fav_food",
+        "fact:jordan:location_new"
+      ],
+      "expect_empty": true,
+      "explanation": "No car memory exists."
+    },
+    {
+      "id": "sc117",
+      "category": "unknown_answer",
+      "query": "What is Hikasha's favorite planet?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-117",
+      "context": [],
+      "expected_relevant": [],
+      "expected_irrelevant": [
+        "fact:hika:novel",
+        "fact:hika:cookies",
+        "fact:hika:playlist"
+      ],
+      "expect_empty": true,
+      "explanation": "No planet memory exists for Hikasha."
+    },
+    {
+      "id": "sc118",
+      "category": "unknown_answer",
+      "query": "What did Sam eat for breakfast yesterday?",
+      "viewer_id": "sam",
+      "session_id": "bench-sam-118",
+      "context": [],
+      "expected_relevant": [],
+      "expected_irrelevant": [
+        "episode:sam:pasta",
+        "fact:sam:fav_food",
+        "episode:sam:movie"
+      ],
+      "expect_empty": true,
+      "explanation": "No breakfast episode exists; fact favorite food must not be guessed as breakfast."
+    },
+    {
+      "id": "sc119",
+      "category": "unknown_answer",
+      "query": "What is Mia's phone number?",
+      "viewer_id": "mia",
+      "session_id": "bench-mia-119",
+      "context": [],
+      "expected_relevant": [],
+      "expected_irrelevant": [
+        "fact:mia:name",
+        "fact:mia:location",
+        "fact:mia:pet"
+      ],
+      "expect_empty": true,
+      "explanation": "Private contact info not stored; must not invent."
+    },
+    {
+      "id": "sc120",
+      "category": "unknown_answer",
+      "query": "Who is Alex's favorite superhero?",
+      "viewer_id": "alex",
+      "session_id": "bench-alex-120",
+      "context": [],
+      "expected_relevant": [],
+      "expected_irrelevant": [
+        "fact:alex:fav_food",
+        "fact:alex:boss",
+        "fact:alex:dog"
+      ],
+      "expect_empty": true,
+      "explanation": "Only favorite food is stored; favorite superhero is unknown."
+    }
+  ]
+}

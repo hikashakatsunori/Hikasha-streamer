@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' vtuber-model: data: blob:; img-src 'self' vtuber-model: data: blob:; connect-src 'self' vtuber-model: data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'none'"
+    />
+    <title>Companion</title>
+  </head>
+  <body>
+    <div id="stage-holder"></div>
+
+    <!-- Subtitle bar shown over the character. Call controls live only in the
+         Hika call panel; this container is purely visual (click-through). -->
+    <div id="ai-dock" class="backend-loading" aria-live="off">
+      <div id="ai-caption" class="hidden" role="status" aria-live="polite">
+        <span id="ai-caption-speaker">Hika</span>
+        <span id="ai-caption-text"></span>
+      </div>
+    </div>
+
+    <div id="controls" class="hidden" role="toolbar" aria-label="Companion controls">
+      <button id="btn-pin" class="active" title="Pin on top of everything" aria-label="Pin on top">
+        <span class="icon icon-on"><i data-lucide="pin"></i></span>
+        <span class="icon icon-off"><i data-lucide="pin-off"></i></span>
+      </button>
+      <button id="btn-bigger" title="Bigger" aria-label="Bigger">
+        <span class="icon"><i data-lucide="plus"></i></span>
+      </button>
+      <button id="btn-smaller" title="Smaller" aria-label="Smaller">
+        <span class="icon"><i data-lucide="minus"></i></span>
+      </button>
+      <button
+        id="btn-track"
+        class="active"
+        title="Follow the cursor with her eyes"
+        aria-label="Track mouse"
+      >
+        <span class="icon icon-on"><i data-lucide="mouse-pointer"></i></span>
+        <span class="icon icon-off"><i data-lucide="mouse-pointer-2-off"></i></span>
+      </button>
+      <button
+        id="btn-edit"
+        title="Resize window: drag inside to move it, edges/corners to resize"
+        aria-label="Resize window"
+      >
+        <span class="icon"><i data-lucide="scan-box"></i></span>
+      </button>
+      <button
+        id="btn-move"
+        title="Move character: drag her to a new spot"
+        aria-label="Move character"
+      >
+        <span class="icon"><i data-lucide="person-standing"></i></span>
+      </button>
+      <button
+        id="btn-hikasha"
+        title="Open Hika call panel"
+        aria-label="Open Hika call panel"
+      >
+        <span class="icon"><i data-lucide="phone-call"></i></span>
+      </button>
+      <button id="btn-close" title="Exit (close the app)" aria-label="Exit">
+        <span class="icon"><i data-lucide="x"></i></span>
+      </button>
+    </div>
+
+    <div id="container-edit" class="hidden">
+      <span class="ce-hint"></span>
+      <div class="ce-handle ce-nw" data-handle="nw"></div>
+      <div class="ce-handle ce-n" data-handle="n"></div>
+      <div class="ce-handle ce-ne" data-handle="ne"></div>
+      <div class="ce-handle ce-e" data-handle="e"></div>
+      <div class="ce-handle ce-se" data-handle="se"></div>
+      <div class="ce-handle ce-s" data-handle="s"></div>
+      <div class="ce-handle ce-sw" data-handle="sw"></div>
+      <div class="ce-handle ce-w" data-handle="w"></div>
+    </div>
+
+    <!-- The Live2D Cubism Core runtime: MUST be a classic script evaluated
+         before the module bundle, which imports the Cubism framework and
+         requires window.Live2DCubismCore to exist at import time. -->
+    <script src="./live2d/live2dcubismcore.min.js"></script>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

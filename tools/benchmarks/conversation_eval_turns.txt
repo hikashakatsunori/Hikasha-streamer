@@ -1,0 +1,26 @@
+# Consistent 24-turn conversation evaluation script.
+# Covers greetings, empathy, opinions, corrections, callbacks and memory checks.
+hey hika, how's it going?
+work was rough today, my boss dumped three deadlines on me and everyone acted like it was normal.
+ugh that sucks. anyway what's your favorite food?
+i was thinking about getting a small rescue dog, maybe a beagle. what do you think?
+do you remember what i do for work?
+actually i'm a software engineer. i just got back from a run and now i'm making some pasta for dinner.
+nice. i watched a scary movie last night and now i'm scared of my own hallway lol
+my sister Mia is visiting next week with her cat.
+i have to give a big presentation on friday and i'm nervous.
+do you ever feel like you're just going through the motions?
+my friend Jamie keeps canceling plans at the last minute and it's annoying.
+what's the best part about having a dog?
+i'm so tired today, i barely slept because of the thunderstorm.
+actually the presentation went great! my boss praised me and i'm so relieved.
+let's talk about something fun. if you could travel anywhere, where would you go?
+i'm trying to learn how to play the guitar.
+what do you think makes a good friend?
+i'm feeling a bit lonely tonight, honestly.
+do you remember what i was making for dinner earlier?
+and what's the name of my sister?
+what pet am i thinking about getting?
+i'm feeling much better today than yesterday. thanks for listening.
+let's do a quick check-in. what have i told you about my pets?
+goodnight hikasha, talk to you tomorrow!

@@ -1,0 +1,52 @@
+﻿# Hikasha AI VTuber backend - Python 3.12, CUDA 12.8 build, Windows x64
+# Install PyTorch from the CUDA 12.8 wheel index first:
+#   uv pip install torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cu128
+# then install this file, then:
+#   uv pip install voxtream==0.3.0 --no-deps
+#   uv pip install "fireredvad @ git+https://github.com/FireRedTeam/FireRedVAD.git"
+#
+# (scripts/setup.ps1 runs all of this for you.)
+
+# --- VoXtream3 inference stack (pinned by voxtream 0.3.0) -------------------
+# torchao 0.9.0 is also used for the 8-bit weight-only Audio8-ASR quantizer.
+torchtune==0.4.0
+torchao==0.9.0
+moshi>=0.2.13
+transformers==4.57.6
+huggingface-hub==0.36.2
+
+# --- audio / text front ends -------------------------------------------------
+g2p-en==2.1.0
+librosa==0.11.0
+soundfile==0.13.1
+inflect==7.5.0
+pyloudnorm==0.2.0
+jiwer==4.0.0
+silero-vad==6.2.0
+espeakng-loader>=0.2.4
+safetensors>=0.5.3
+regex>=2026.4.4
+packaging>=24.2
+numpy>=2.2,<3
+scipy>=1.17
+pandas>=2.3
+tqdm>=4.67
+# hs-embed-1 CPU memory embeddings: CPU-only onnxruntime + Rust tokenizers.
+# Never install onnxruntime-gpu: embeddings must stay on CPUExecutionProvider.
+onnxruntime>=1.20
+tokenizers>=0.20
+gguf>=0.17
+sounddevice>=0.5
+
+# --- FireRedVAD --------------------------------------------------------------
+kaldiio>=2.18.0
+kaldi-native-fbank>=1.15
+textgrid
+fireredvad @ git+https://github.com/FireRedTeam/FireRedVAD.git
+
+# --- backend web / WS --------------------------------------------------------
+fastapi>=0.135
+uvicorn>=0.44
+websockets>=12.0
+httpx>=0.28
+psutil>=5.9

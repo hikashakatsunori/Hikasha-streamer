@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+
+# Secrets / local runtime data
+.env
+.env.local
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.sqlite3-journal
+logs/
+*.log
+
+# Personal voice reference (keep locally; bring your own recording)
+hikasha-voice/
+
+# Local Live2D model files (not distributed with the repo)
+hikasha-frontend/character_models/
+
+# Node / frontend build output
+node_modules/
+hikasha-frontend/node_modules/
+hikasha-frontend/dist/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

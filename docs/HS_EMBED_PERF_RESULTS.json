@@ -1,0 +1,210 @@
+{
+  "timestamp": "2026-12-21T10:02:20",
+  "system": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.16",
+    "cpu_logical": 12,
+    "model_id": "hindsight-ai/hs-embed-1",
+    "revision": "241c31fa81801ed1fedc5370a008b89d8ccba025",
+    "model_dir": "C:\\Users\\hikasha\\HikashaAI\\models\\embeddings\\hs-embed-1",
+    "torch_imported_after_all_work": false
+  },
+  "load": {
+    "wall_seconds": 1.177,
+    "embedder_load_seconds": 1.172,
+    "warmup_seconds": 0.004,
+    "rss_before_mb": 46.0,
+    "rss_after_load_mb": 289.8,
+    "rss_delta_mb": 243.8,
+    "gpu_mib_before": 4882.0,
+    "gpu_mib_after_load": 4882.0,
+    "gpu_delta_mib": 0.0,
+    "torch_imported_after_load": false,
+    "execution_provider": "CPUExecutionProvider",
+    "available_providers": [
+      "AzureExecutionProvider",
+      "CPUExecutionProvider"
+    ],
+    "backend": "ONNX Runtime",
+    "threads": {
+      "intra": 2,
+      "inter": 1,
+      "workers": 1
+    },
+    "batch_size": 8,
+    "model_artifacts_bytes": 186609250
+  },
+  "query_latency_ms": {
+    "count": 120,
+    "mean": 3.65,
+    "p50": 3.593,
+    "p95": 4.331,
+    "p99": 4.935,
+    "max": 5.241,
+    "none_or_bad": 0
+  },
+  "index_throughput": {
+    "docs_submitted": 200,
+    "accepted": 200,
+    "completed_callbacks": 200,
+    "drained": true,
+    "wall_seconds": 0.769,
+    "docs_per_sec": 260.05,
+    "avg_ms_per_doc": 3.85,
+    "job_latency_ms": {
+      "count": 200,
+      "mean": 419.573,
+      "p50": 415.577,
+      "p95": 742.787,
+      "p99": 769.026,
+      "max": 769.028
+    },
+    "process_cpu_pct_avg": 167.8,
+    "process_cpu_pct_max": 200.7,
+    "system_cpu_pct_avg": 22.7,
+    "system_cpu_pct_max": 33.3,
+    "process_peak_rss_mb": 299.6,
+    "gpu_mib_during": 4882.0,
+    "gpu_mib_after": 4882.0,
+    "stats": {
+      "queries": 130,
+      "index_jobs": 200,
+      "failures": 0,
+      "timeouts": 0,
+      "queue_full": 0,
+      "pending": 0
+    },
+    "live_backend_cpu_pct_avg": 2.0,
+    "live_backend_cpu_pct_peak": 14.3,
+    "live_backend_rss_peak_mb": 4639.3,
+    "live_backend_rss_avg_mb": 4639.3
+  },
+  "queries_during_indexing": {
+    "count": 280,
+    "mean": 4.368,
+    "p50": 4.048,
+    "p95": 6.83,
+    "p99": 8.659,
+    "max": 9.86,
+    "none_or_timeout": 0,
+    "queue_full_delta": 0,
+    "timeouts_delta": 0,
+    "failures_delta": 0
+  },
+  "memory_concurrency": {
+    "writers_docs": 60,
+    "write_errors": 0,
+    "writer_wall_seconds": 0.66,
+    "read_errors": 0,
+    "read_count": 49,
+    "read_latency_ms": {
+      "count": 49,
+      "mean": 6.49,
+      "p50": 6.207,
+      "p95": 9.623,
+      "p99": 12.198,
+      "max": 13.125
+    },
+    "read_modes": {
+      "hybrid": 49
+    },
+    "flushed": true,
+    "facts_active": 62,
+    "facts_embedded_current": 62,
+    "facts_missing_embedding": 0,
+    "facts_stale_embedding": 0,
+    "memory_embedding_stats": {
+      "submitted": 73,
+      "completed": 73,
+      "failed": 0,
+      "stale": 0,
+      "skipped": 0,
+      "queue_full": 0,
+      "invalid_vectors": 0,
+      "ignored_stored_vectors": 0
+    },
+    "queue_full_total": 0,
+    "timeouts_total": 0,
+    "failures_total": 0
+  },
+  "live_backend_impact": {
+    "available": true,
+    "backend_pid": 412,
+    "idle_health_ms": {
+      "count": 40,
+      "mean": 6.505,
+      "p50": 2.015,
+      "p95": 22.007,
+      "p99": 22.698,
+      "max": 22.949,
+      "errors": 0
+    },
+    "gpu_mib_before": 4882.0,
+    "backend_rss_before_mb": 4639.3,
+    "embedding_stats_before": {
+      "queries": 6,
+      "index_jobs": 1,
+      "successes": 7,
+      "failures": 0,
+      "timeouts": 0,
+      "queue_full": 0,
+      "idle_unloads": 2,
+      "idle_reloads": 1,
+      "last_idle_unload_at": 1797826537.017,
+      "last_reload_at": 1797826513.589,
+      "query_ms_total": 1021.1574999848381,
+      "query_ms_last": 1000.3,
+      "last_latency_ms": 8.8,
+      "last_tokens": 48,
+      "last_error": "",
+      "pending": 0,
+      "avg_query_ms": 170.2,
+      "workers": 1
+    },
+    "during_health_ms": {
+      "count": 11,
+      "mean": 8.229,
+      "p50": 3.046,
+      "p95": 17.597,
+      "p99": 17.604,
+      "max": 17.606,
+      "errors": 0,
+      "samples": 11
+    },
+    "idle_after_health_ms": {
+      "count": 40,
+      "mean": 10.061,
+      "p50": 13.871,
+      "p95": 16.404,
+      "p99": 24.089,
+      "max": 26.208,
+      "errors": 0
+    },
+    "gpu_mib_after": 4882.0,
+    "backend_rss_after_mb": 4639.5,
+    "embedding_stats_after": {
+      "queries": 6,
+      "index_jobs": 1,
+      "successes": 7,
+      "failures": 0,
+      "timeouts": 0,
+      "queue_full": 0,
+      "idle_unloads": 2,
+      "idle_reloads": 1,
+      "last_idle_unload_at": 1797826537.017,
+      "last_reload_at": 1797826513.589,
+      "query_ms_total": 1021.1574999848381,
+      "query_ms_last": 1000.3,
+      "last_latency_ms": 8.8,
+      "last_tokens": 48,
+      "last_error": "",
+      "pending": 0,
+      "avg_query_ms": 170.2,
+      "workers": 1
+    },
+    "embeddings_loaded_after": true
+  },
+  "gpu_mib_end": 4882.0,
+  "process_rss_end_mb": 300.7,
+  "shutdown_seconds": 0.028
+}
