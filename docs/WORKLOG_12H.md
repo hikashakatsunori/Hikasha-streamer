@@ -262,6 +262,26 @@ user questions during this period.
   favorite pistachio/bookshelf/guitar/topic + 5 self; episodes 7 (all meaningful,
   no cookies reminder episode); emb 30/30 current. Both probes' replies stayed
   warm/consistent across 35 turns (~2s/turn with TTS).
-- 21:12 | Commit+push this batch. NEXT: hygiene/cleanup of old probe viewer rows
-  in runtime DB (or wait for final restore), docs update (BACKEND_API still says
-  32/6400 + old guards), local-path acceptance, live audit battery.
+- 21:12 | Commit+push this batch (`4f0510c`). 
+- 21:14 | Local-path acceptance on restored clean DB: startup seeded 12 active
+  facts (3 user prefs + 4 canonical core identity + 5 self core; 4 old
+  second-person core rows deactivated, pruned later). Local probe (`local`
+  viewer): name/location/creator/preferences/self likes/favorite food all
+  correct; "what did you bake?" honest ("i didn't bake anything today...");
+  "you go first" leads with a small thought; "are you Hikasha?" -> "no, i am
+  hika. you are hikasha. you made me..."; 0 new episodes, local DB stayed
+  clean. BUG found: "do you remember what I like?" -> "Remember what? give me
+  a hint" because pref query regex missed "what I like" (only "what do I
+  like"). Fixed `pref_q` in direct_recall (+ test). Re-ran local probe after
+  restart: "do you remember what I like?" -> "You like the open world mixed
+  with the action genre; you like cats more than dogs - of course I remember!"
+  Local facts 12 active / 12 current embeddings / 0 episodes.
+- 21:20 | Docs refreshed for current code: BACKEND_API (80/12000 history,
+  ~80% trim, directives, guards, negation-aware extraction, self reminder,
+  lifecycle scripts), CONVERSATION_CONSISTENCY (persona likes, directives,
+  self facts rain/snacks/cats/favorite_food/tea, episode gating, guards without
+  bigrams, direct recall, fresh probe results), AUDIT_REPORT (memory/persona/
+  lifecycle rows + sections 2.2/2.3/2.5), BENCHMARKS section 5 with evening
+  probes, `.env.example` removed duplicate 9000/64 history lines + persona
+  comment. NEXT: full hermetic+frontend suite, live audit battery, then more
+  edge probes.

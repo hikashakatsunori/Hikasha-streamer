@@ -18,12 +18,13 @@ are superseded; those features and their code/tests/docs were removed.
 | Area | Result | Evidence |
 |---|---|---|
 | Brain | **PASS** | `unsloth/Qwen3.5-4B-GGUF` (`Qwen3.5-4B-Q4_K_M.gguf`, 2.74 GB) served by llama-server on `127.0.0.1:8080`. Selected from 10 local 2B-4B candidates after raw benchmarking plus an integrated conversation comparison; the base 4B was warmer, more coherent, answered questions better and kept Hikasha/Hika roles straight vs the shorter RpRMax 4B, at ~1 s LLM/turn. |
-| Persona / identity / UI | **PASS** | Rewritten Hika persona: young woman, warm, cute, a little silly/ditzy but not stupid, simple everyday English, answers questions first, leads when Hikasha is stuck, never invents shared memories or fake pets/jobs/family. Prompt/memory no longer inject "Your name is Hikasha" notes. Panel/brand/caption/preview labels now say **Hika** (assistant) instead of Hikasha (user). |
-| Memory | **PASS** | Core identity facts excluded from prompt notes (kept for direct recall); user facts rendered as attributed first-person quotes (`Hikasha said: "My favorite snack is ..."`) under an explicit "about HIM, not about you" header; Hika has persistent self facts (`self:core:*`); episodes are selective (meaningful personal facts/events/plans only, small talk and meta chatter skipped); low-value chatter facts extracted previously (e.g. goal "talk") are filtered and cleaned up; embeddings (`hs-embed-1` CPU INT8 ONNX) stay resident by default and coverage is 12/12 current on the clean DB. Direct recall answers both Hikasha and Hika memories. |
+| Persona / identity / UI | **PASS** | Rewritten Hika persona: young woman, warm, cute, a little silly/ditzy but not stupid, simple everyday English, answers questions first, leads when Hikasha is stuck, accepts corrections/names right away, never claims amnesia, never invents shared memories or fake pets/jobs/family. Prompt/memory no longer inject "Your name is Hikasha" notes. Guards reject Hika calling the user "Hika" (vocative) and stray third-person "he". Panel/brand/caption/preview labels now say **Hika** (assistant) instead of Hikasha (user). |
+| Memory | **PASS** | Core identity facts excluded from prompt notes (kept for direct recall); user facts rendered as attributed first-person quotes (`Hikasha said: "My favorite snack is ..."`) under an explicit "about HIM, not about you" header; Hika has persistent self facts (`self:core:rain/snacks/cats/favorite_food/tea`; obsolete `clumsy` deactivated); episodes are selective (meaningful personal facts/events/plans/feelings only; small talk, meta chatter, caring instructions and self reminders skipped); extraction is negation-aware ("I didn't say I like cats" never stored) and favorite updates strip filler; embeddings (`hs-embed-1` CPU INT8 ONNX) stay resident by default and coverage is 12/12 current on the clean DB. Direct recall answers Hikasha (name/job/favorites/preferences/activities/episodes/"what do you know about me?") and Hika's own memories. |
 | TTS 8-bit | **PASS** | VoXtream3 quantized with TorchAO `int8_weight_only` (`TTS_QUANT=int8` default; `fp8` optional; `none` opts out): 221 linear weights at 8-bit, bf16 compute (MoG `proj_mus` kept bf16 because it reads its weight raw). Process GPU allocation dropped from ~1900 MB to ~1500 MB; warmup succeeds; 3.2 s sample: peak 0.307, RMS 0.069, no clipping, ~0.7 s synthesis. |
 | Precision policy | **PASS** | `tests/precision_check.py`: **Precision policy: OK**. Brain Q4_K_M GGUF; TTS int8 weight-only 8-bit (221 layers); ASR int8 weight-only 8-bit (177 layers); FireRedVAD CPU-only; embeddings hs-embed-1 INT8 ONNX loaded/current/resident on CPU. |
 | Removed streaming features | **PASS** | YouTube Go Live/RTMP/FFmpeg, stream key storage, stream-safe scene, chat extraction, Just Chatting audience mode, idle chatter and TTS tag modulation are removed from backend, Electron main/preload/renderers, tests and docs. The floating BotRix chat window remains as a display-only chat reader. |
-| Prompt/latency | **PASS** | One static leading system message + raw history with hysteresis + per-turn memory/situation/retry tail. Base 4B latency audit: typed turn `assistant_final` 1163.8 ms (server llm 880.8 ms), first binary TTS +0.90 ms transport overhead; voice turn estimated 2402 ms to first audio including 400 ms endpoint. Base 60-turn live run: avg turn metric 1263.8 ms, median 1194.8 ms, 3 fallbacks, 8 retries, 0 duplicates, 0 repeated closing questions. |
+| Prompt/latency | **PASS** | One static leading system message + raw history (80 messages / 12000 chars, gentle hysteresis trim to ~80%) + per-turn memory/situation/retry tail. Base 4B latency audit: typed turn `assistant_final` 1163.8 ms (server llm 880.8 ms), first binary TTS +0.90 ms transport overhead; voice turn estimated 2402 ms to first audio including 400 ms endpoint. Base 60-turn live run: avg turn metric 1263.8 ms, median 1194.8 ms, 3 fallbacks, 8 retries, 0 duplicates, 0 repeated closing questions. Fresh evening probes on the latest code: replayed 43-turn log (0 fallbacks, 0 role errors, 1 meaningful episode), 35-turn natural conversation (0 fallbacks, 14/14 direct recalls, 7 meaningful episodes), 12-turn local-path probe (0 new episodes, all recall correct). |
+| Backend lifecycle | **PASS** | `scripts/stop_backend.ps1` now calls `POST /api/shutdown` first (graceful, stops llama-server, works even when the process was started elevated and its `CommandLine` is hidden), waits for ports 8765/8080 to close, then falls back to killing visible managed processes/port owners. `scripts/start_backend.ps1` stops old instances first, refuses to launch while 8765 is busy, aborts if the launcher exits early and prints real elapsed startup time. This fixed a real stale-backend trap where a failed restart silently kept serving old code. |
 | TTS model unload/reload | **PASS** | `TTSService._extract_generator` resets CUDAGraphed wrappers and clears heavy generator attributes on unload. `model_controls_e2e_test.py` 31/31 with base model + quantized TTS; after unload/load all, process allocated ~1530 MB (no TTS leak). |
 | Hermetic backend tests | **PASS** | `conversation_quality_test.py`, `streaming_pipeline_test.py`, `memory_unit_test.py`, `conversation_memory_test.py`, `memory_embedding_test.py`, `embedding_unit_test.py`, `embedding_idle_test.py`, `embedding_recovery_test.py`, `vad_gate_test.py`, `gpu_memory_test.py` all PASS. |
 | Live backend checks | **PASS** | `precision_check.py` OK; `single_load_audit_test.py` 18/18; `privacy_audit_test.py` 12/12; `latency_audit_test.py` 9/9; `ws_control_test.py` passed; `ws_e2e_test.py` 0 errors; `model_controls_e2e_test.py` 31/31; `long_conversation_test.py --mode ws --turns 60 --clear-memory` clean. |
@@ -59,16 +60,36 @@ are superseded; those features and their code/tests/docs were removed.
   nudges: answer Hikasha's question first; when he says "you go first"/"share
   your thoughts", Hika talks first; when he is stuck/low-content, Hika leads
   with a rotated everyday topic; when he complains about repetition, apologize
-  and say something different.
-- Reply gates (`backend/brain/fallbacks.py`): reject role swaps, assistant
-  boilerplate, self-pity/no-friends breaks (including "feel lonely" only for
-  first-person; empathy for the user is allowed), invented shared memories,
-  fake pets/jobs/family, repeated questions (same/near-same question in the
-  last 8 replies), near-duplicate whole replies, recycled substantial
-  sentences, and repeated distinctive content bigrams across the last 10
-  replies unless Hikasha's message is about that topic.
+  and say something different; when he corrects her or gives a name ("no, no,
+  no", "the song name is...", "you mean the ... one?", "do you know that
+  song?") accept his exact words and don't guess another title or ask him to
+  repeat; when he says she lost track ("what are you talking about", "you were
+  cooking...", "before you wake up", "why are you confused") don't claim
+  amnesia, just pick the thread back up; "remember (that) you ..." is a
+  reminder about Hika herself (first-person acknowledgement); user-asserted
+  shared events ("that time we...", "last week we...") are only agreed to if
+  really in memory/history, otherwise Hika says she doesn't remember.
+- Reply gates (`backend/brain/fallbacks.py`): reject role swaps (including
+  "I made you"), assistant boilerplate and memory-meta talk ("I'll update my
+  memory"), Hika calling the user "Hika" (vocative; self-introductions like
+  "I'm Hika" are allowed), self-pity/no-friends breaks (including "feel lonely"
+  only for first-person; empathy for the user is allowed), invented shared
+  memories, fake pets/jobs/family, stray third-person "he/him/his" when no
+  third person is in context, amnesia lines ("my brain got fuzzy", "I forgot
+  what we were doing"), repeated questions (same/near-same question in the
+  last 8 replies), near-duplicate whole replies and recycled substantial
+  sentences. Repeated-topic bigrams were REMOVED from the repetition check
+  because staying on the same subject (ramen, heater, bath) is continuity, not
+  a loop; the old bigram rule caused false rejections and non-sequitur
+  fallbacks mid-conversation.
 - Fallback pools updated with varied conversation-leading lines and apology
-  lines; generic "what's on your mind?" not used as fallback.
+  lines; old confusing fallbacks ("my turn to be confused", "see, this is why
+  i like talking to you", "say that again? i want to answer that properly")
+  removed; generic "what's on your mind?" not used as fallback.
+- Retry hint now states the user's name is Hikasha (never call him Hika) and
+  that Hikasha made Hika (not the other way around); `_is_down_user` is
+  negation- and addressee-aware ("I don't want you to hurt", "your feet are
+  tired" are not sad; "I'm not sad, just tired" is).
 - UI labels switched from Hikasha to **Hika** for the assistant in
   `companion.html`, `index.html`, `src/companion.js`, `src/hikasha-overlay.js`
   and tray/window labels in `electron/main.js`; preview text uses "Hey, I'm
@@ -91,15 +112,31 @@ are superseded; those features and their code/tests/docs were removed.
   low-value facts from existing DBs.
 - Selective episodic memory: `_is_memoryworthy_episode` stores only personal
   facts, events/plans, feelings, stories or fact-bearing turns; skips
-  greetings/filler/questions/meta chatter/empty conversation and duplicate
-  texts. The 9-turn memory probe stored 1 episode for 9 turns; the user's log
-  scenario no longer fills memory with every exchange.
+  greetings/filler/questions/meta chatter/caring instructions aimed at Hika
+  ("be careful while cooking", "let me know when you're done", "what are you
+  talking about? we were...") and pure "remember that you ..." self reminders.
+  Live probes: 43-turn replayed log -> 1 episode (tired/sleepy); 35-turn natural
+  conversation -> 7 meaningful episodes; 12-turn local probe -> 0 episodes.
+- Negation-aware extraction (`_denied_before` in `extract_rules.py`): "I
+  didn't say I like cats" no longer creates `pref:pos:cats` or a bogus "cats"
+  topic summary, while "I don't like coffee, but I love tea" keeps both.
+  Favorite updates strip filler ("is now pistachio ice cream" -> value
+  "pistachio ice cream").
 - Seeded persistent Hika self facts (rainy days, sweet snacks, cats, favorite
-  food ramen, clumsy in the kitchen) and added direct recall for Hika's own
-  memories: "what did you bake?", "what do you like?", "what is your favorite
-  food?".
-- Direct recall now also handles "do you remember what I do for work?" and
-  activity questions properly (removed "play" from query stopwords).
+  food ramen, warm tea; the earlier "clumsy in the kitchen" trait was removed
+  because the model overused it and `cleanup_core_self_facts()` deactivates
+  obsolete `self:core:*` rows on startup) and added direct recall for Hika's
+  own memories: "what did you bake?", "what do you like?", "what is your
+  favorite food?". Self recall is gated to explicit self-experience question
+  shapes only; "do you know that song?" / "little do you know" never trigger
+  a self fact (previously replied "I am a little clumsy in the kitchen" / "I
+  like cats" out of nowhere).
+- Direct recall additions: "do you remember what I like?" / "what do I like?"
+  / "what kind of games do I like?" answer stored preferences; "what do you
+  know about me?" summary includes profile/favorites/activities/goals (up to
+  5); episodes with future plans get plan-appropriate follow-ups; Hika's
+  identity/creator/audience/location and "are you Hikasha?" are handled
+  deterministically or by grounding.
 - Self-memory scope in hybrid recall now triggers only for genuine
   self-reference questions, not every message containing "you" (previously
   "you good" injected Hika's baked-cookies fact).
@@ -120,6 +157,23 @@ are superseded; those features and their code/tests/docs were removed.
   scripts/frontend/docs/precision check. Moved selected weights to
   `C:\Users\hikasha\HikashaAI\models\qwen-3.5-4b-base\Qwen3.5-4B-Q4_K_M.gguf`;
   removed old RpRMax model dir and bench downloads.
+
+### 2.5 Backend lifecycle fix (stale-backend trap)
+- While validating the evening fixes, a "restart" silently kept serving the
+  old process: `stop_backend.ps1` matched processes through
+  `Win32_Process.CommandLine`, which is empty for a backend started elevated
+  (and `Stop-Process` gets access denied); the new launcher then failed to bind
+  8765 while `start_backend.ps1`'s health poll reported the stale backend as
+  ready (it also printed the old instance's `startup_seconds`).
+- `scripts/stop_backend.ps1` now (1) POSTs `/api/shutdown` for a graceful stop
+  (stops llama-server, flushes embeddings, closes SQLite, elevation-proof),
+  (2) waits for ports 8765/8080 to close, (3) only then falls back to killing
+  visible managed processes/port owners; exits 1 if the port stays busy.
+- `scripts/start_backend.ps1` calls the new stop first, refuses to launch if
+  port 8765 is still listening, aborts if the launcher exits early, and prints
+  real elapsed startup time (`stopwatch`). Verified: stale elevated backend
+  shut down via API in ~3 s; fresh backend ready in 23-39 s across runs; no
+  false "ready" possible.
 
 ---
 

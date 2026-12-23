@@ -93,7 +93,8 @@ streaming TTS, 8-bit TTS):
 | GPU after warm-up | process allocated ~1500 MB (8-bit TTS + 8-bit ASR); ~0.9 GB free at startup in recent runs |
 
 Key latency fix: the prompt keeps one static leading `system` message and raw
-`user`/`assistant` history (trimmed with hysteresis), while memory notes,
+`user`/`assistant` history (up to 80 messages / 12000 chars, gently trimmed to
+~80% when full), while memory notes,
 situation hints and retry hints are appended to the current user turn. Before
 this change the dynamic memory note lived in the system message (and the
 history window slid every turn), and later a verbose older-turn recap was also
@@ -147,3 +148,22 @@ that audit).
 
 VAD CPU benchmark: `tools/benchmarks/vad_cpu_benchmark.py` (no CUDA init;
 real-time factor well below 1 on CPU).
+
+---
+
+## 5. Latest validation probes (2026-12-23 evening, Qwen3.5-4B base + 8-bit TTS)
+
+Run against the rebuilt backend on the latest code (fresh `probe_*` viewers,
+text over the real WebSocket pipeline, TTS streaming active):
+
+| Probe | Turns | Result |
+|---|---:|---|
+| Replayed user log (`logfix3`) | 43 | 0 fallbacks; 0 role swaps / stray "he" / "Hika" vocatives / random self-fact injections; accepts "Little Do You Know" after correction; ramen/bath/heater/honey-tea continuity holds; 1 meaningful episode stored, no bogus cat preference/topic |
+| Natural conversation (`probe_nat2`) | 35 | 0 fallbacks; 14/14 direct recalls (name, job, snack, favorite update, guitar, bookshelf, summary, creator, location, self likes, finished project); self reminder acknowledged as Hika's own; false beach memory answered honestly ("I don't remember us going to the beach last week"); 7 meaningful episodes, clean facts |
+| Local-path acceptance (`local`, restored clean DB) | 12 | name/location/creator/preferences ("what do I like?", "what kind of games do I like?", "do you remember what I like?"), self likes/favorite food all correct; "what did you bake?" honest; "you go first" leads; 0 new episodes, 12/12 embeddings current |
+| Timing on probes | 43 / 35 / 12 | ~2.8 s / ~2.1 s / ~1.5 s wall sample per turn including TTS pacing (LLM ~0.6-1.3 s; direct recall ~0.1 ms + TTS) |
+
+Known residual 4B variance: occasional small self-contradiction ("I do not know
+the song ... but I like the piano version"), invented tiny details about Hika
+alone, or slightly awkward phrasing. Role/memory/continuity errors seen in the
+user's original log are guarded and no longer reproduced in these probes.

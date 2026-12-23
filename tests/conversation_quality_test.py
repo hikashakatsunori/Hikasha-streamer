@@ -580,6 +580,25 @@ def main() -> int:
             got_self_like is not None and "snacks" in self_like_text.lower() and self_like_text.lower().startswith("i "),
             self_like_text,
         )
+        pref_mem = ConversationMemory(Path(td) / "pref.sqlite3")
+        pref_mem.initialize()
+        for i, (key, text, val) in enumerate((
+            ("pref:pos:cats", "They like cats.", "cats"),
+            ("pref:pos:the open world mixed with action", "They like the open world mixed with action.", "the open world mixed with action"),
+        )):
+            pref_mem.record_structured_memory(
+                viewer_id="local", category="preference", key=key, text=text, value=val,
+                polarity="pos", singleton=False,
+            )
+        got_rem_like = pref_mem.direct_recall("do you remember what I like?", current_history=[])
+        rem_like_text = (got_rem_like or {}).get("text") or ""
+        check(
+            "'do you remember what I like?' recalls stored preferences (not a vague hint)",
+            got_rem_like is not None and "cats" in rem_like_text.lower() and "open world" in rem_like_text.lower()
+            and "hint" not in rem_like_text.lower(),
+            rem_like_text,
+        )
+        pref_mem.close() if hasattr(pref_mem, "close") else None
         for chat_line in (
             "Yeah, what what kind of song was it?",
             "You mean the little do you know one?",

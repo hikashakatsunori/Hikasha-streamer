@@ -261,6 +261,7 @@ class DirectRecallMixin:
         pref_q = bool(
             re.search(
                 r"\bwhat\b[^?]{0,50}\b(?:do i|did i|have i)\s+(?:like|love|enjoy|prefer|hate|dislike|play|watch|read|listen)\b"
+                r"|\bwhat\s+i\s+(?:like|love|enjoy|prefer|hate|dislike|play|watch|read|listen\s+to)\b"
                 r"|\bwhat\s+(?:games?|movies?|films?|books?|shows?|music|songs?|hobbies|interests|foods?|drinks?)\b"
                 r"|\bwhat\s+(?:are|were)\s+my\s+(?:hobbies|interests)\b",
                 low,

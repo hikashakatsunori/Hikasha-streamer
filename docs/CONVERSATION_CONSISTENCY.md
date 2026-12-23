@@ -22,14 +22,16 @@ and responsive. Older Luna-1.5B/1B/RpRMax notes were superseded and removed.
   answers questions first; leads when Hikasha has nothing to say; does not
   repeat questions; never invents shared memories or fake pets/jobs/family;
   has a few simple consistent likes (rainy days, sweet snacks, cats, ramen,
-  clumsy in the kitchen; stays home, no pets). No example dialogue is embedded
+  warm tea; stays home, no pets). No example dialogue is embedded
   in the prompt (the model copied it verbatim).
 - **Prompt layout (prefix-cache friendly):**
   - One static leading `system` message: persona + `Who is who` grounding +
     plain-ASCII/no-tags rules. Nothing dynamic is placed in the system message
     (Qwen3.5 also rejects late system messages).
-  - Raw conversation history (`user`/`assistant`) up to 32 messages / 6400
-    chars with **hysteresis trimming** to about half when full.
+  - Raw conversation history (`user`/`assistant`) up to 80 messages / 12000
+    chars (`LLM_MAX_HISTORY_MESSAGES=80`, `LLM_MAX_HISTORY_CHARS=12000`) with
+    gentle **hysteresis trimming to ~80%** when full (a long chat keeps its
+    earlier details instead of suddenly dropping half the window).
   - Per-turn dynamic tail after the raw user text: retrieved memory notes,
     retry hint, and a small **situation directive**:
     - asks Hikasha's question to be answered first;
@@ -37,10 +39,23 @@ and responsive. Older Luna-1.5B/1B/RpRMax notes were superseded and removed.
       first with a small thought (never asks "what's on your mind?");
     - if Hikasha has nothing to say ("I don't know", "nothing", "empty brain",
       low-content), tells Hika to lead with one simple thought from a rotated
-      everyday topic (drink/snack, song/movie, weather, clumsy moment, small
+      everyday topic (drink/snack, song/movie, weather, something funny, small
       plan);
     - if Hikasha complains about repetition, tells Hika to apologize simply,
-      not ask a question, and share something different.
+      not ask a question, and share something different;
+    - if Hikasha corrects her or gives a name ("no, no, no", "the song name
+      is", "it's called", "you mean the ... one?", "do you know that song?"),
+      tells Hika to accept his exact words and not guess a different title or
+      ask him to repeat;
+    - if Hikasha points out she lost the thread ("what are you talking about",
+      "you were cooking...", "before you wake up", "why are you confused",
+      "you forgot"), tells Hika not to claim amnesia or blame her brain, just
+      pick the thread back up;
+    - if Hikasha says "remember (that) you ...", tells Hika that is a reminder
+      about HERSELF and to acknowledge it in first person;
+    - if Hikasha asserts a past shared event ("that time we...", "last week
+      we..."), tells Hika to agree only if it is really in her notes/history,
+      otherwise say she doesn't remember and not invent details.
 - **Memory notes and identity:**
   - Core identity facts (`profile:name`, `location`, `developer`,
     `companion`, seeded with `source_session=core-identity`) are kept in
@@ -53,38 +68,58 @@ and responsive. Older Luna-1.5B/1B/RpRMax notes were superseded and removed.
     rice."` This prevents Hika from saying "my favorite snack is..." using
     user facts.
   - Hika's own few self facts are seeded in `scope=self`
-    (`self:core:rain/snacks/cats/favorite_food/clumsy`) and rendered under a
+    (`self:core:rain/snacks/cats/favorite_food/tea`) and rendered under a
     separate `Your own recorded memories (you are Hika, not Hikasha)` section.
-    User reminders like "remember that you baked..." are stored as Hika's
-    memories, not Hikasha's.
+    Obsolete core self facts from older builds (e.g. the removed "clumsy in
+    the kitchen" trait) are deactivated at startup by
+    `cleanup_core_self_facts()`. User reminders like "remember that you
+    baked..." are stored as Hika's memories (and not duplicated as a user
+    episode).
   - Episodes are **selective**: only personal facts, plans, events, feelings
     with context, or stories are stored in RAM. Small talk, filler, questions,
-    meta-chatter ("you go first", "I want to talk", "nothing much") and
-    duplicate turns are skipped. A 9-turn probe created 1 episode (the single
-    meaningful personal statement), not 9.
+    meta-chatter ("you go first", "I want to talk", "nothing much"), caring
+    instructions to Hika ("be careful while cooking", "let me know when you're
+    done"), roleplay/meta confusion ("what are you talking about? we were
+    cooking...") and duplicate turns are skipped. Reality checks with the live
+    probes: the 43-turn replayed user log stored 1 episode, the 35-turn natural
+    conversation stored 7 meaningful episodes (facts/plans/rough day/good news/
+    favorite update) and the 12-turn local probe stored 0 episodes.
+  - Extraction is negation-aware (`_denied_before`): "I didn't say I like cats"
+    never creates `pref:pos:cats`/topic noise; "I don't like coffee, but I love
+    tea" still keeps both. Favorite updates strip filler ("is now pistachio ice
+    cream" -> `favorite:snack = pistachio ice cream`).
   - Embeddings (`hs-embed-1` CPU ONNX) are kept resident by default
     (`EMBEDDING_IDLE_UNLOAD_SECONDS=0`), and facts/episodes are embedded
     asynchronously with coverage reported in `/api/memory` and `/health`.
 - **Generation, gates and fallbacks:**
   - Default one candidate draw, `LLM_N_PREDICT=220`, temp 0.72.
   - `_reply_is_conversational` rejects empty/letterless output, assistant
-    boilerplate, role swaps, self-pity/no-friends persona breaks, invented
-    shared memories ("that time we...", "we went... last week"), and fake
-    persona details (my cat/job/family).
+    boilerplate and memory-meta talk ("I'll update my memory"), role swaps
+    (including "I made you"), Hika calling the user "Hika", self-pity/no-friends
+    persona breaks, invented shared memories ("that time we...", "we went...
+    last week"), fake persona details (my cat/job/family), stray third-person
+    "he/him/his" when no third person is in context, and amnesia lines ("my
+    brain got fuzzy", "I forgot what we were doing").
   - `_reply_is_repetitive` rejects repeated questions (same/near-same
     normalized question in the last 8 replies), near-duplicate whole replies,
-    recycled substantial sentences, and repeated distinctive content bigrams
-    across the last 10 replies unless Hikasha's current message is about that
-    topic.
+    and recycled substantial sentences. Repeated topic words/bigrams
+    ("ramen", "heater", "turn on the heater") are intentionally NOT rejected:
+    staying on the same subject across turns is continuity, not a loop (the old
+    bigram rule caused false rejections and weird fallbacks mid-conversation).
   - One retry with a short natural hint, then natural fallbacks (including
     conversation-leading lines when Hikasha is stuck and an apology line when
     he complains about repetition).
   - Cleanup strips stray bracket tags, markdown, stage directions/narration,
     meta leaks and non-ASCII, caps at five sentences; no keyword scoring gates.
 - **Direct recall:** deterministic answers for Hikasha's name/job/study/
-  favorites/pets/people/activities/identity/episodes and Hika's own facts
-  ("what did you bake?", "what do you like?", "what is your favorite food?").
-  Direct recall bypasses the LLM (~0.1 ms) and takes the normal TTS path.
+  favorites/pets/people/activities/identity/episodes/preferences ("what do I
+  like?", "do you remember what I like?", "what kind of games do I like?"),
+  "what do you know about me?" summary (profile/favorites/activities/goals) and
+  Hika's own facts ("what did you bake?", "what do you like?", "what is your
+  favorite food?"). Self recall is gated to explicit self-experience questions
+  only, so "do you know that song?" / "little do you know" never inject a Hika
+  fact. Episode follow-ups adapt to feelings or future plans. Direct recall
+  bypasses the LLM (~0.1 ms) and takes the normal TTS path.
 - **Sentence streaming to TTS:** chosen reply sentences go to deltas + TTS
   worker in order; `assistant_final` is authoritative. TTS is 8-bit
   weight-only (int8, TorchAO) and frees VRAM headroom for streaming.
@@ -149,15 +184,30 @@ TTS first frame 373.7 ms = 2402 ms estimated voice-to-first-audio including
 
 ## 4. Qualitative checks and remaining variance
 
-- The user-log scenario (long stretches of "I don't know", "empty brain",
-  "you go first", "you're repeating") now gets varied leading thoughts and
-  simple apologies instead of the same "what's on your mind?" question; role
-  swaps and fake shared memories are rejected by guards.
-- Memory probe (9 turns): one episode stored (only the meaningful personal
-  statement), facts `favorite:snack` and `activity` extracted, embeddings
-  current 19/19, and direct recall answered favorite snack / learning piano /
-  Hika's likes / Hika's baked cookies correctly.
+- Replayed user-log probe (43 turns, fresh viewer, 2026-12-23 evening): 0
+  fallbacks, 0 role swaps, 0 stray "he", 0 "Hika" vocatives, 0 random
+  self-fact injections; Hika accepts the song name "Little Do You Know" after
+  corrections instead of guessing another title; ramen/bath/heater/honey-tea
+  continuity held across the whole log; memory stored only the 5 seeded self
+  facts + 1 meaningful episode (tired/sleepy), no false `pref:pos:cats`/topic
+  from "I didn't say I like cats".
+- Natural 35-turn probe (fresh viewer): fallbacks 0, direct recall 14/14
+  correct (name, job, favorite snack + update, guitar, bookshelf, "what do you
+  know about me?", identity/location/creator/self likes, "do you remember what
+  I finished today?"); "remember that you baked cinnamon cookies" is
+  acknowledged as Hika's own memory; a false shared-memory claim ("that time we
+  went to the beach last week") gets "I don't remember us going to the beach
+  last week. Maybe we were just talking about it?"; no "I'll update my memory"
+  meta talk; 7 meaningful episodes stored, 0 junk.
+- Local-path probe (default viewer `local`, clean restored DB: 3 user prefs +
+  4 core identity + 5 self facts): name, location, creator, "what do I like?"
+  (open-world action + cats more than dogs), "what kind of games do I like?",
+  "do you remember what I like?", Hika's likes and favorite food all answered
+  deterministically; "what did you bake?" gets an honest no-bake answer; "you
+  go first" leads with a small thought; 0 new episodes, 12/12 embeddings
+  current, DB stays clean.
 - Remaining variance is normal 4B behavior: occasional generic or quirky
-  wording, occasional repetition that gets retried/fallback, and invented
-  small details (a movie, a song) that are about Hika alone. These are bounded
-  by the prompt and guards rather than eliminated.
+  wording, an occasional small self-contradiction ("I do not know the song ...
+  but I like the piano version"), and invented small details (a movie, a song)
+  that are about Hika alone. These are bounded by the prompt and guards rather
+  than eliminated.
