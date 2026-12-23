@@ -134,7 +134,9 @@ and responsive. Older Luna-1.5B/1B/RpRMax notes were superseded and removed.
 - **Direct recall:** deterministic answers for Hikasha's name/job/study/
   favorites/pets/people/activities/identity/episodes/preferences ("what do I
   like?", "do you remember what I like?", "what kind of games do I like?"),
-  "what do you know about me?" summary (profile/favorites/activities/goals) and
+  "what do you know about me?" summary (profile/favorites/activities/goals,
+  combined with up to 2 explicit reminders when present; specific "what did I
+  ask you to remember?" returns reminders only) and
   Hika's own facts ("what did you bake?", "what do you like?", "what is your
   favorite food?"). Durable personal facts: "what am I allergic to?", "when is
   my birthday?", "am I vegetarian?". Role/identity traps: "who is Hikasha?"

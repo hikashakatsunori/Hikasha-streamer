@@ -672,3 +672,29 @@ user questions during this period.
   (raw candidates featured forbidden "my cat"/"my mom" persona details) and
   retried cleanly with attempts=2, no fallback. Good state on latest guards.
   Committing worklog; restoring clean DB again.
+- 04:08 | Persistence probe `ws_persist_probe.py probe_persist1`:
+  write (remember passport April + allergic peanuts; favorite snack mango
+  sticky rice + vegetarian; sister Mia visiting next week + learning bass
+  guitar) -> facts explicit/passport, allergy:peanuts, favorite:snack,
+  profile:diet, person:sister, activity bass guitar, 3 episodes, emb 19/19.
+  Restart backend -> verify: allergy, honest "birthday not told", "what did I
+  ask you to remember?" (passport April), favorite snack, vegetarian, sister
+  Mia, learning bass guitar all DIRECT correct; "what do you remember about
+  me?" returned ONLY the explicit reminder (passport/allergy) instead of a
+  general summary because explicit branch ran first. Also explicit reminder
+  capture took the whole rest of text (two sentences) producing run-on
+  "your passport expires in April. you're allergic to peanuts." with lower-case
+  second sentence.
+- 04:14 | Fixes: explicit "remember ..." regex now captures one sentence
+  ([^.!?]{3,140}) so "remember that X. I'm allergic..." stores X as reminder
+  and allergy separately; branch 5 "what do you remember/know about me?"
+  combines profile/favorite/activity/etc. summary facts with up to 2 explicit
+  reminders (deduped when an explicit duplicates a goal fact), while specific
+  "what did I ask you to remember?" still returns reminders only. Tests added
+  (conversation_quality + memory/streaming PASS). Restarted backend; verify on
+  probe_persist1 data: "what do you remember about me?" -> "I remember that you
+  are allergic to peanuts, your favorite snack is mango sticky rice, you are
+  vegetarian, your sister is Mia, and your passport expires in April..."
+  (old dirty fact's duplicate allergy text only because it was written before
+  the one-sentence capture fix). Docs updated; committing+pushing; restoring
+  clean runtime DB again.

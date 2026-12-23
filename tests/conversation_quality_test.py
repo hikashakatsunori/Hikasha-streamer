@@ -730,6 +730,24 @@ def main() -> int:
             and "keyboard" in after_fix.lower(),
             f"before={before_fix!r} after={after_fix!r}",
         )
+        generic_rem = rem_mem.direct_recall("what do you remember about me?", current_history=[])
+        generic_text = (generic_rem or {}).get("text", "")
+        check(
+            "generic 'what do you remember about me?' includes explicit reminders with profile facts",
+            "april" in generic_text.lower() and "keyboard" in generic_text.lower()
+            and "you asked me to remember" not in generic_text.lower()
+            and not generic_text.lower().count(".") > 1,
+            generic_text,
+        )
+        multi_rem = extract_fact_candidates(
+            "remember that my passport expires in April. I'm allergic to peanuts."
+        )
+        check(
+            "explicit reminder captures only its own sentence (allergy stays a separate fact)",
+            any(c.category == "explicit" and "april" in c.value.lower() and "peanut" not in c.value.lower() for c in multi_rem)
+            and any(c.key.startswith("allergy:") for c in multi_rem),
+            str([(c.key, c.value) for c in multi_rem]),
+        )
         bad_noise = extract_fact_candidates("no, I said pistachio ice cream, not mango sticky rice.")
         check(
             "non-'actually' corrections do not create junk explicit reminders",

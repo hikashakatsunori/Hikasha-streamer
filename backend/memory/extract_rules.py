@@ -435,7 +435,10 @@ def extract_profile_rules(t: str, add, add_explicit_reminder) -> None:
         )
 
     # ---- explicit "remember ..." -------------------------------------------
-    for m in re.finditer(r"\b(?:please\s+)?(?:remember|don'?t forget)\s+(?:that\s+)?(.{3,140})", t, re.IGNORECASE):
+    # One sentence per reminder ([^.!?]): "remember that my passport expires in
+    # April. I'm allergic to peanuts." stores only the passport sentence, while
+    # the allergy sentence is handled by its own rule.
+    for m in re.finditer(r"\b(?:please\s+)?(?:remember|don'?t forget)\s+(?:that\s+)?([^.!?]{3,140})", t, re.IGNORECASE):
         add_explicit_reminder(m.group(1), confidence=0.95)
     # Explicit correction of a previously remembered fact:
     # "actually my passport expires in April, not March." -> new explicit fact

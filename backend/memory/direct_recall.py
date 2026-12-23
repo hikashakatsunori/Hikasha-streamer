@@ -466,7 +466,14 @@ class DirectRecallMixin:
             low,
         ):
             explicit = [f for f in facts if f.get("category") == "explicit"]
-            if explicit:
+            # "what do you remember/know about me?" is a general summary request:
+            # combine profile/favorite/activity/etc. facts with explicit
+            # reminders instead of returning only the reminders. Specific
+            # "what did I ask you to remember?" returns the reminders alone.
+            generic_about_me = bool(
+                re.search(r"\bwhat\s+do\s+you\s+(?:remember|know)\s+about\s+me\b|\bremember\s+about\s+me\b", low)
+            )
+            if explicit and not generic_about_me:
                 vals = []
                 for f in explicit[-3:]:
                     val = _to_second_person(f.get("value") or "")
@@ -485,14 +492,40 @@ class DirectRecallMixin:
                         ["I've got it - anything else you want me to keep in mind?", "Did I get that right?"],
                         fact=explicit[-1],
                     )
+            explicit_vals: List[str] = []
             summary = [
                 f for f in facts
                 if f.get("category") in ("profile", "person", "pet", "favorite", "activity", "event", "goal")
-            ][:5]
-            if summary:
-                pieces = [_lower_first(_strip_end_punct(_fact_text_for_recall(f["text"]))) for f in summary]
+            ]
+            if explicit and generic_about_me:
+                # Skip explicit reminders already covered by another summary fact
+                # (e.g. "I want to buy a new keyboard this weekend" is also a goal).
+                sum_tokens: set[str] = set()
+                for f in summary:
+                    sum_tokens.update(re.findall(r"[a-z']+", str(f.get("text") or "").lower()))
+                for f in explicit[-2:]:
+                    val = _to_second_person(f.get("value") or "")
+                    if not val:
+                        continue
+                    vt = {
+                        w for w in re.findall(r"[a-z']+", val.lower())
+                        if len(w) >= 3 and w not in {"you", "your", "want", "likes", "like", "the", "and", "for", "with", "that", "this"}
+                    }
+                    if vt and len(vt & sum_tokens) / len(vt) >= 0.6:
+                        continue
+                    v = _lower_first(_strip_end_punct(val))
+                    if v:
+                        explicit_vals.append(v)
+            summary = summary[: max(1, 5 - len(explicit_vals))]
+            if summary or explicit_vals:
+                pieces = [_lower_first(_strip_end_punct(_fact_text_for_recall(f["text"]))) for f in summary] + explicit_vals
                 core = "I remember that " + ", ".join(pieces[:-1]) + (", and " if len(pieces) > 1 else "") + pieces[-1] + "."
-                return result("summary", core, ["What else is on your mind?", "What do you want to talk about?"], fact=summary[0])
+                return result(
+                    "summary",
+                    core,
+                    ["What else is on your mind?", "What do you want to talk about?"],
+                    fact=summary[0] if summary else explicit[-1],
+                )
             return result("explicit", "You haven't told me much to remember yet - tell me something about yourself?", [])
 
         # 4c) Current activities / learning questions ---------------------------
