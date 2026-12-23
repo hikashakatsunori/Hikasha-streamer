@@ -271,6 +271,7 @@ def run_prompt_checks() -> None:
         "quality gate rejects romantic pet names but allows honey tea",
         not L._reply_is_conversational("I am here, my love. Please tell me everything.")
         and not L._reply_is_conversational("Goodnight, sweetheart.")
+        and not L._reply_is_conversational("That money sounds very little, my dear.")
         and L._reply_is_conversational("Let's drink honey tea together.")
         and L._reply_is_conversational("I made warm milk with honey just now."),
     )

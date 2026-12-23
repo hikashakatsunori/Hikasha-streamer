@@ -46,7 +46,7 @@ _CALLS_USER_HIKA_RE = re.compile(
 # Hika is his closest friend, not his girlfriend: reject romantic pet names.
 # ("honey tea" / "milk and honey" are food and stay allowed.)
 _PET_NAME_RE = re.compile(
-    r"\b(?:my love|my darling|my sweetheart|sweetheart|darling|babe|sweetie|sweetums|honeybun|honey pie)\b",
+    r"\b(?:my love|my darling|my sweetheart|my dear|sweetheart|darling|dearie|babe|sweetie|sweetums|honeybun|honey pie)\b",
     re.IGNORECASE,
 )
 # Hika talking about herself in the third person ("Hika just felt happy too!").
