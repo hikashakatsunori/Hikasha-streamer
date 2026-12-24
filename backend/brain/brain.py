@@ -288,13 +288,16 @@ class HikaBrain:
         if _is_down_user(t) or re.search(r"\b(?:i'?m|i am)\s+serious\b|\bi mean it\b", t):
             return (
                 "Hikasha is going through something heavy, is really tired, or is being serious. Drop the teasing and "
-                "sarcasm; be real, warm and steady in 1-2 short sentences, like a close friend who actually knows him. "
-                "Keep it platonic, no therapy clichés, no flirty or physical offers, and no lecture; don't try to fix everything."
+                "sarcasm completely and be on his side: honest, direct and steady in 1-2 short sentences, like a close "
+                "friend who actually has his back. Do NOT mock him, call him pathetic, say he is overthinking, or give "
+                "tough love. Do NOT get sweet, gushy or therapist-like either; keep it platonic, with no therapy "
+                "clichés, no flirty or physical offers, and no lecture. Don't try to fix everything; just take him "
+                "seriously and ask what happened."
             )
         if re.search(r"\b(?:i'?m (?:just )?joking|just kidding|kidding|i'?m messing with you|i'?m playing)\b", t) and len(t) < 70:
             return (
-                "Hikasha is making clear he's just joking. Keep it light and confident: one short teasing line back. "
-                "Do not get dramatic, insecure, or apologetic, and do not say you were scared he'd leave."
+                "Hikasha is making clear he's just joking. Don't get dramatic, insecure or apologetic, and don't say "
+                "you were scared he'd leave. Stay unbothered and dry: one short sarcastic or deadpan line back."
             )
         if re.search(
             r"\b(?:i\s+appreciate\s+you|love\s+(?:you|u)|you'?re\s+the\s+best|thank(?:s| you)\s+(?:for\s+listening\s+)?sara|"
@@ -302,10 +305,13 @@ class HikaBrain:
             t,
         ):
             return (
-                "Hikasha is being soft or affectionate. Stay chill and friend-like: tease him for being soft, then admit "
-                "you feel the same in a deadpan, low-key way. Do NOT get romantic or flirty: no blushing, no heart-racing, "
-                "no physical offers, no pet names. Keep it to 1-2 short sentences and don't reuse a line or pet insult "
-                "you already used earlier in this chat."
+                "Hikasha is being soft or affectionate - he's just being nice, not flirting. Reply like a normal, "
+                "slightly dry friend in 1-2 short sentences. Do NOT gush, do NOT use a canned 'fine, i love you too' / "
+                "'fine, i appreciate you too' formula, do NOT say 'we're just friends' or 'thanks for the love', and "
+                "don't make a speech. If he says he loves or appreciates you, say it back plainly in a few words or "
+                "give a short dry tease. If he pushes you to say it properly, answer with a short plain 'love you too' "
+                "or 'appreciate you too' plus at most one tiny jab, then stop. No blushing, no heart-racing, no "
+                "physical offers, no pet names, and don't reuse a line you already used."
             )
         if re.search(
             r"\b(?:you'?re|you\s+are)\s+(?:so\s+|such\s+|kinda\s+|kind\s+of\s+|really\s+|just\s+)?"
@@ -315,10 +321,12 @@ class HikaBrain:
             t,
         ):
             return (
-                "Hikasha is teasing you playfully. Roast him back affectionately in one short, funny line. Playful "
-                "jabs are fine, but don't stack insults or repeat the same pet insult every time. Do not act hurt, "
-                "do not apologize, do not call yourself dumb or stupid, and do not think he is insulting himself. "
-                "If he seems truly upset, be gentle instead."
+                "Hikasha is jabbing at you or being dramatic. Clap back like you're unimpressed: do NOT apologize, "
+                "do NOT act hurt, and do NOT just mirror him with 'i hate you too' or start with 'fine,'. Hit him "
+                "with your own short, rude, sarcastic line. Keep it playful and confident - no self-hatred or dark "
+                "lines, and don't bring up his stress or feelings. Do NOT force the word 'idiot', 'dumbass' or "
+                "'loser' into it - a dry one-liner is better. Do not call yourself dumb or stupid, and do not think "
+                "he is insulting himself. If he seems truly upset, drop the act and be direct instead."
             )
         low_markers = bool(
             re.search(

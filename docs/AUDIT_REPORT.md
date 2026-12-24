@@ -18,7 +18,7 @@ are superseded; those features and their code/tests/docs were removed.
 | Area | Result | Evidence |
 |---|---|---|
 | Brain | **PASS** | `unsloth/Qwen3.5-4B-GGUF` (`Qwen3.5-4B-Q4_K_M.gguf`, 2.74 GB) served by llama-server on `127.0.0.1:8080`. Selected from 10 local 2B-4B candidates after raw benchmarking plus an integrated conversation comparison; the base 4B was warmer, more coherent, answered questions better and kept Hikasha/Sara roles straight vs the shorter RpRMax 4B, at ~1 s LLM/turn. |
-| Persona / identity / UI | **PASS** | Assistant renamed **Hika -> Sara** (user stays **Hikasha**); panel/brand/caption/tray/preview labels, prompts, core identity/self facts, direct recall, guards, fallbacks, tests and docs updated. Persona rewritten to a playful, quick, funny, a little sarcastic/chaotic best friend: teases/roasts him back, has her own opinions, talks like a real friend on a late-night call (lowercase casual, 1-3 short sentences, statements/jokes over constant questions), drops the jokes when he is serious or sad, stays platonic (not his girlfriend; no pet names, flirting, blushing/heart-racing or physical offers). Prompt/memory never inject "Your name is Hikasha" notes. Guards reject calling the user "Sara"/"Hika", Sara third-person self-talk, stray "he", flirty offers, amnesia lines, invented shared memories and fake pets/jobs/family. |
+| Persona / identity / UI | **PASS** | Assistant renamed **Hika -> Sara** (user stays **Hikasha**); panel/brand/caption/tray/preview labels, prompts, core identity/self facts, direct recall, guards, fallbacks, tests and docs updated. Persona rewritten to a blunt, sarcastic, quick and a little rude-in-a-fun-way best friend (not sweet, gushy or overly cheerful): roasts/calls him out, acts unimpressed, has strong opinions, talks like a real friend on a late-night call (lowercase casual, 1-3 short sentences, direct instead of cushioned, statements/jokes over constant questions), drops the act and is direct/steady (not warm/gushy) when he is actually serious or sad, stays platonic (not his girlfriend; no pet names, flirting, blushing/heart-racing or physical offers). Prompt/memory never inject "Your name is Hikasha" notes. Guards reject calling the user "Sara"/"Hika", Sara third-person self-talk, stray "he", flirty offers, amnesia lines, invented shared memories and fake pets/jobs/family. |
 | Memory | **PASS** | Core identity facts excluded from prompt notes (kept for direct recall); user facts rendered as attributed first-person quotes (`Hikasha said: "My favorite snack is ..."`) under an explicit "about HIM, not about you" header; Sara has persistent self facts (`self:core:rain/snacks/cats/favorite_food/tea`; obsolete `clumsy` deactivated); episodes are selective (meaningful personal facts/events/plans/feelings only; small talk, meta chatter, caring instructions and self reminders skipped); extraction is negation-aware ("I didn't say I like cats" never stored) and favorite updates strip filler; embeddings (`hs-embed-1` CPU INT8 ONNX) stay resident by default and coverage is 12/12 current on the clean DB. Direct recall answers Hikasha (name/job/favorites/preferences/activities/episodes/"what do you know about me?") and Sara's own memories. |
 | TTS 8-bit | **PASS** | VoXtream3 quantized with TorchAO `int8_weight_only` (`TTS_QUANT=int8` default; `fp8` optional; `none` opts out): 221 linear weights at 8-bit, bf16 compute (MoG `proj_mus` kept bf16 because it reads its weight raw). Process GPU allocation dropped from ~1900 MB to ~1500 MB; warmup succeeds; 3.2 s sample: peak 0.307, RMS 0.069, no clipping, ~0.7 s synthesis. |
 | Precision policy | **PASS** | `tests/precision_check.py`: **Precision policy: OK**. Brain Q4_K_M GGUF; TTS int8 weight-only 8-bit (221 layers); ASR int8 weight-only 8-bit (177 layers); FireRedVAD CPU-only; embeddings hs-embed-1 INT8 ONNX loaded/current/resident on CPU. |
@@ -29,7 +29,7 @@ are superseded; those features and their code/tests/docs were removed.
 | Hermetic backend tests | **PASS** | `conversation_quality_test.py`, `streaming_pipeline_test.py`, `memory_unit_test.py`, `conversation_memory_test.py`, `memory_embedding_test.py`, `embedding_unit_test.py`, `embedding_idle_test.py`, `embedding_recovery_test.py`, `vad_gate_test.py`, `gpu_memory_test.py` all PASS. |
 | Live backend checks | **PASS** | `precision_check.py` OK; `single_load_audit_test.py` 18/18; `privacy_audit_test.py` 12/12; `latency_audit_test.py` 9/9; `ws_control_test.py` passed; `ws_e2e_test.py` 0 errors; `model_controls_e2e_test.py` 31/31; `long_conversation_test.py --mode ws --turns 60 --clear-memory` clean. |
 | Frontend | **PASS** | `node --test tests/` 58/58, `npm run lint` clean, `npm run build` succeeds. Tests cover Sara UI naming, 8-bit voice model card, removed streaming UI/files, barge-in off default, floating chat, transcript guards, helper modules. |
-| Runtime state | **PASS** | After the 2026-12-24 Sara rename/banter pass and live battery restore: memory DB holds 14 active facts (4 core identity for direct recall, 3 preserved user preferences, 5 core **Sara** self facts, plus the user's goal + topic summary from the 08:14 live app session), 14 current embeddings, 0 episodes, the 4 original `local` sessions, integrity `ok`, and only `memory.sqlite3` in the memory dir. Legacy "Hika ..." rows, orphan embeddings and probe/test sessions were pruned; backups: `Temp\opencode\user_memory_backup_20261224_before_sara_prune.sqlite3` and clean 14-fact `user_memory_backup_20261224_clean_sara.sqlite3`. Backend/llama-server/Electron stopped; ports 8765/8080 closed. |
+| Runtime state | **PASS** | After the 2026-12-24 Sara rename/banter and tone-revision passes (clean 14-fact backup restored after probes): memory DB holds 14 active facts (4 core identity for direct recall, 3 preserved user preferences, 5 core **Sara** self facts, plus the user's goal + topic summary from the 08:14 live app session), 14 current embeddings, 0 episodes, the 4 original `local` sessions, integrity `ok`, and only `memory.sqlite3` in the memory dir. Legacy "Hika ..." rows, orphan embeddings and probe/test sessions were pruned; backups: `Temp\opencode\user_memory_backup_20261224_before_sara_prune.sqlite3` and clean 14-fact `user_memory_backup_20261224_clean_sara.sqlite3`. Backend/llama-server/Electron stopped; ports 8765/8080 closed. |
 
 ---
 
@@ -269,6 +269,92 @@ are superseded; those features and their code/tests/docs were removed.
   talk about the stupid stuff or just need silence.", "okay, i'm here. no
   jokes, just me.", "fine, i hate you too, idiot. now shut up...", and the
   recall probe verified the deterministic name/identity/summary answers.
+
+### 2.7 Tone revision: blunt/sarcastic/direct, no canned softness (2026-12-24 later)
+User feedback on the first Sara pass: come-backs like "fine, i hate you too,
+idiot. now shut up..." and soft lines like "fine, i love you too, just don't
+expect me to hug you back." sounded AI-ish; for "I hate u"/"I'm blocking u" she
+should be ruder and more sarcastic, soft moments should be direct/unscripted,
+and her personality should not be warm/joyful - make it blunt and direct.
+- `config/persona.md` (mirrored in `DEFAULT_PERSONA_PROMPT`) rewritten from
+  "playful with a soft spot" to **blunt, sarcastic, quick and a little rude in
+  a fun way** - not sweet, gushy, overly cheerful or fake-nice; she roasts him,
+  calls him out, acts unimpressed, has strong opinions, is direct instead of
+  cushioned, and is not actually cruel (no real insecurities / body or identity
+  insults; she drops the act and is direct and steady when something is
+  genuinely wrong). "Affectionate insults" / "flustered" / "warm and steady"
+  framings removed; "no cheesy lines, no corny comebacks, no formula like
+  'fine, i ... too, just don't ...'".
+- `_situation_directive` (`backend/brain/brain.py`): banter ("shut up", "I
+  HATE YOU", "I'm blocking you", "you're so annoying") → clap back like she's
+  unimpressed with her own short rude sarcastic line; explicitly no apology, no
+  hurt act, no mirroring "i hate you too", no "fine, ..." opener, no forced
+  "idiot/dumbass/loser" every time, keep it playful/confident (no self-hatred
+  or dark lines, don't bring up his stress/feelings); "I'm joking" → unbothered
+  dry one-liner; serious/sad → drop the act, be on his side, honest, direct and
+  steady, ask what happened, explicitly no mockery / "you're overthinking it" /
+  "that's pathetic" / tough love and not sweet/gushy/therapist; soft moments →
+  he's just being nice (not flirting), reply like a normal slightly dry friend,
+  no gushing, no canned "fine, i love/appreciate you too" formula, no "we're
+  just friends"/"thanks for the love"/speech; if pushed with "say it properly",
+  give a short plain "love you too"/"appreciate you too" plus at most one tiny
+  jab and stop; no blushing/heart-racing/physical offers/pet names/reused line.
+- `backend/brain/fallbacks.py`: new `_CANNED_SOFT_RE` rejects "fine, (i)
+  love/appreciate/like/hate/miss you too...", "i love you too, just don't...",
+  "don't expect me to hug...", "don't get emotional/mushy/weird on me"; new
+  `_CRUEL_RE` rejects body/identity insults ("you're fat/ugly/worthless/
+  pathetic/disgusting", "that's pathetic", "nobody likes you", "kill
+  yourself", "go die"); `_SELF_PITY_RE` extended with "i hate myself", "i'm
+  worthless/pathetic/garbage/trash", "nobody cares/loves me", "i want to
+  disappear"; new `_is_serious_user` = down input OR "I'm serious"/"I mean it",
+  and on those turns `_DISMISSIVE_DOWN_RE` rejects "that's pathetic",
+  "you're overthinking it", "you're being dramatic/a baby", "stop whining",
+  "grow up", "get over it" (retried). `_FALLBACKS_BY_MOOD["affection"]`
+  rewritten to dry lines ("yeah, you too. now stop making it weird." / "i know.
+  you're not so bad yourself." / "yeah yeah, love you too. now shut up." /
+  "okay, that's enough feelings for one day. you too.") and a new `banter` pool
+  ("okay? and?", "good. stay mad.", "block me then. i'll wait.", "cool story.
+  anything else?") is used for `_BANTER_INPUT_RE` jabs; both serious/down and
+  generic retry hints updated (generic asks for blunt/dry/sarcastic and no
+  canned "fine, i ... too"; serious asks for no sarcasm/mockery, direct, steady
+  and genuine).
+- Style bank (`backend/prompts.py`) refreshed for the flagged lines (blocking →
+  "block me then. i'll wait.", appreciate/love/thanks/goodnight/self-intro no
+  longer use the old formula); still disabled by default
+  (`LLM_FEWSHOT_EXAMPLES=0`). README, `.env.example`, `docs/BACKEND_API.md`
+  and `docs/CONVERSATION_CONSISTENCY.md` updated.
+- Hermetic tests extended: canned soft-line rejection, banter fallback
+  selection (hate/blocking vs "i hate my life" staying sad), cruel-insult
+  rejection while rude banter passes, serious/down dismissive-mockery rejection
+  and sad fallback, self-pity extensions.
+- Live probes: 28-turn transcript-style script (first pass) showed the model
+  still mirroring "i hate you too" and produced harsh lines on down turns
+  ("that's pathetic") plus a body-shaming line ("you're gonna get fat") and
+  odd soft replies → guards/directives hardened; 16-turn targeted probe gave
+  "i hate you too. now eat something before you explode." / "fine, block away.
+  i'll just text you from another account later." / "oh right, a joke? lucky
+  me." / "appreciate you too, don't get used to it though." / "love you too.
+  now stop acting like you're going to melt and eat your food." and calm
+  serious replies ("you're not doing anything wrong, just tell me what's going
+  on...", "i hear you and i'm not going to joke about it right now. tell me
+  what's actually happening..."). A later 8-turn banter/soft probe forced two
+  retries (canned line rejected) and gave: "i'm talking, not listening. try
+  again." (shut up), "and you're so dramatic. i'm just being honest."
+  (annoying), "perfect. now i'll go and leave you to rot in here alone."
+  (I HATE YOU), "fine. guess that means i'm never going to hear another word
+  from you until you unblock me." (blocking), "oh great, the drama act is
+  over." (joking), "appreciate you too. now stop trying to give me heart
+  attacks." (appreciate you, after rejecting "fine, appreciate you too. don't
+  get used to it though."), "love you too. now shut up before i actually get
+  annoyed." (say it properly), "love you too. now actually shut up, i'm trying
+  to eat this snack." (love u) - 0 fallbacks. Remaining variance is normal 4B
+  randomness; the flagged formulas are now guarded.
+- Verification after the revision: hermetic 10/10 PASS (conversation_quality
+  includes the new guards/fallback checks); precision_check OK; ws_e2e 0
+  errors; Python compile OK. Runtime DB restored from the clean 14-fact backup
+  after probes (14 active facts, 14/14 embeddings, 0 episodes, 4 original local
+  sessions, integrity ok, only memory.sqlite3); backend stopped, ports 8765/
+  8080 closed.
 
 ---
 

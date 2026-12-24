@@ -803,3 +803,40 @@ user questions during this period.
   AUDIT_REPORT/CONVERSATION_CONSISTENCY/BACKEND_API/README/.env.example/
   WORKLOG updated; committing + pushing. No automation recreated; app left
   stopped with the user's memories preserved.
+- 09:55-10:32 | **Tone revision after user feedback**: the first Sara pass
+  still had canned lines the user called AI-ish ("fine, i hate you too, idiot.
+  now shut up...", "fine, i love you too, just don't expect me to hug you
+  back."), and her personality was still too warm/playful. User wants ruder,
+  more sarcastic, direct, not warm/joyful. Rewrote persona to blunt, sarcastic,
+  quick, a little rude in a fun way (not sweet/gushy/overly cheerful, direct
+  instead of cushioned; not actually cruel, drops the act and is direct/steady
+  when it matters); soft moments are dry and plain (no "fine, i ... too"
+  formula, no "we're just friends"/"thanks for the love" awkwardness; "say it
+  properly" gets a short plain line + at most one tiny jab); banter ("shut
+  up"/"I HATE YOU"/"I'm blocking you") gets her own short rude sarcastic line,
+  no mirror "i hate you too", no "fine," opener, no forced insult, keep it
+  playful/confident (no self-hatred/dark lines); serious/down stays honest,
+  direct, steady, on his side, no mockery/overthinking/tough love and not
+  gushy. New guards: `_CANNED_SOFT_RE`, `_CRUEL_RE` (no fat/ugly/worthless/
+  pathetic/disgusting insults), `_DISMISSIVE_DOWN_RE` on serious/down turns,
+  `_is_serious_user`, `_SELF_PITY_RE` adds "i hate myself"/worthless/nobody
+  cares; `affection` fallback pool rewritten (dry lines, no "fine, i ...") and
+  new `banter` pool ("okay? and?", "good. stay mad.", "block me then. i'll
+  wait.", "cool story. anything else?"); `_BANTER_INPUT_RE`; retry hints
+  updated; style bank refreshed (still disabled by default). Live probes:
+  28-turn script exposed harshness on down turns ("that's pathetic") and a
+  body-shaming line -> fixed with guards/directives; 16-turn and 8-turn probes
+  after tuning gave 0 fallbacks with "i'm talking, not listening. try again.",
+  "and you're so dramatic. i'm just being honest.", "perfect. now i'll go and
+  leave you to rot in here alone.", "oh great, the drama act is over.",
+  "appreciate you too. now stop trying to give me heart attacks." (after
+  rejecting the canned "fine, appreciate you too..." attempt), "love you too.
+  now shut up before i actually get annoyed." / "love you too. now actually
+  shut up, i'm trying to eat this snack." and calm serious replies ("i hear you
+  and i'm not going to joke about it right now..."). Hermetic 10/10 PASS
+  (new guard/fallback/directive checks), precision OK, ws_e2e 0 errors.
+  Restored clean 14-fact DB after probes (14 active facts, 14/14 embeddings,
+  0 episodes, 4 local sessions, integrity ok, only memory.sqlite3); backend
+  stopped, ports closed. Docs (CONVERSATION_CONSISTENCY/AUDIT_REPORT §2.7/
+  BACKEND_API/README/.env.example/WORKLOG) updated; committing + pushing;
+  no automation; app left stopped with user memories preserved.

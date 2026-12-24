@@ -64,7 +64,9 @@ _SELF_PITY_RE = re.compile(
     r"it makes me (?:feel|feeling|felt) (?:so |really |kind of )?lonely|"
     r"i have no friends|i don't have (?:any )?friends|"
     r"i have nobody|i have no one|i(?:'m| am) not real|i(?:'m| am) not a real person|"
-    r"i don't have feelings|i can't feel(?: anything)?|i(?:'m| am) just (?:a bot|a program|a computer|an ai|fake))\b",
+    r"i don't have feelings|i can't feel(?: anything)?|i(?:'m| am) just (?:a bot|a program|a computer|an ai|fake)|"
+    r"i hate myself|i(?:'m| am) (?:worthless|pathetic|garbage|trash|a piece of (?:shit|garbage|trash))|"
+    r"nobody (?:cares|loves) me|no one (?:cares|loves) me|i want to disappear)\b",
     re.IGNORECASE,
 )
 # Sara is a platonic best friend; reject flirty/physical offers outright.
@@ -74,6 +76,33 @@ _FLIRTY_OFFER_RE = re.compile(
     r"my heart (?:is |was )?(?:racing|pounding|beating fast|skipping a beat)|my heart race|"
     r"blush(?:ing|es|ed)?|cheeks? (?:are|is|turn(?:ing)?|got) (?:all )?(?:red|pink|burning)|"
     r"face (?:is |was |got )?(?:all )?(?:red|burning|flushed)|turning (?:bright )?red)\b",
+    re.IGNORECASE,
+)
+# Canned/scripted softness the user flagged as sounding AI-ish ("fine, i love
+# you too, just don't expect me to hug you back" and its variants).
+_CANNED_SOFT_RE = re.compile(
+    r"\b(?:fine[,.]?\s+(?:i\s+)?(?:love|appreciate|like|hate|miss)\s+(?:you|u)\s+too\b|"
+    r"i\s+(?:love|appreciate|like)\s+(?:you|u)\s+too[,.]?\s+(?:just\s+)?(?:don'?t|but\s+don'?t|only\s+)\b|"
+    r"don'?t\s+expect\s+me\s+to\s+hug\b|"
+    r"don'?t\s+get\s+(?:emotional|mushy|weird)\s+on\s+me\b)\b",
+    re.IGNORECASE,
+)
+# Rude/sarcastic is fine; body/identity insults and real cruelty are not.
+_CRUEL_RE = re.compile(
+    r"\byou(?:'re|\s+are|'ll|\s+will)\s+(?:gonna\s+|going\s+to\s+|get\s+|be\s+|become\s+|being\s+|so\s+|really\s+|"
+    r"such\s+|a\s+|an\s+|just\s+|literally\s+|probably\s+|definitely\s+|actually\s+|all\s+|the\s+)*"
+    r"(?:fat|ugly|worthless|pathetic|disgusting)\b|"
+    r"\bthat'?s\s+(?:so\s+|really\s+|just\s+)?pathetic\b|"
+    r"\bnobody\s+(?:likes|loves|cares\s+about)\s+you\b|\bkill\s+yourself\b|\bgo\s+die\b",
+    re.IGNORECASE,
+)
+# When Hikasha is actually down or serious, mockery / "you're overthinking it"
+# / "grow up" / "that's pathetic" replies are rejected and retried.
+_DISMISSIVE_DOWN_RE = re.compile(
+    r"\b(?:that'?s\s+(?:so\s+|really\s+|just\s+)?(?:pathetic|ridiculous|cringe|silly)|"
+    r"you(?:'re|\s+are)\s+(?:being\s+|just\s+|so\s+|really\s+)?(?:pathetic|ridiculous|dramatic|overthinking|"
+    r"a\s+baby|too\s+sensitive)|you\s+(?:keep\s+|are\s+|'re\s+)?overthinking(?:\s+it)?|"
+    r"stop\s+(?:whining|complaining|being\s+dramatic|being\s+a\s+baby)|grow\s+up|get\s+over\s+it)\b",
     re.IGNORECASE,
 )
 _INVENTED_SHARED_MEMORY_RE = re.compile(
@@ -141,6 +170,14 @@ _AFFECTION_INPUT_RE = re.compile(
     r"say\s+it\s+(?:properly|like\s+you\s+mean\s+it|then))\b",
     re.IGNORECASE,
 )
+# Harsh/dramatic jabs that should get a dry, rude, unbothered clap-back (never
+# a sad-mode response, never "fine, i hate you too, idiot").
+_BANTER_INPUT_RE = re.compile(
+    r"\b(?:i\s+hate\s+(?:you|u|ya)|i(?:'m|\s+am)\s+blocking\s+you|shut\s+up|shut\s+it|you\s+suck|"
+    r"you(?:\s+are|'?re)\s+(?:so\s+|such\s+|really\s+|just\s+|being\s+)?(?:annoying|dumb|stupid|silly|clueless|"
+    r"a\s+dork|a\s+nerd|hopeless|insufferable)|you\s+(?:idiot|dumbass|loser))\b",
+    re.IGNORECASE,
+)
 _QUESTION_INPUT_RE = re.compile(
     r"^\s*(?:what|why|how|who|where|when|which|do|did|does|can|could|would|are|is|will|tell me)\b|\?",
     re.IGNORECASE,
@@ -157,10 +194,16 @@ _QUESTION_FILLER_RE = re.compile(
 
 _FALLBACKS_BY_MOOD: Dict[str, List[str]] = {
     "affection": [
-        "fine. i appreciate you too. don't make me say it again.",
-        "okay, okay. i love you too, idiot. happy now?",
-        "yeah, yeah, i appreciate you too. don't get used to it.",
-        "ugh, fine. i love you too. now stop being all soft on me.",
+        "yeah, you too. now stop making it weird.",
+        "i know. you're not so bad yourself.",
+        "yeah yeah, love you too. now shut up.",
+        "okay, that's enough feelings for one day. you too.",
+    ],
+    "banter": [
+        "okay? and?",
+        "good. stay mad.",
+        "block me then. i'll wait.",
+        "cool story. anything else?",
     ],
     "sad": [
         "ugh, that sounds rough. what happened?",
@@ -287,6 +330,14 @@ def _is_down_user(text: str) -> bool:
     return False
 
 
+_SERIOUS_INPUT_RE = re.compile(r"\b(?:i'?m|i am)\s+serious\b|\bi mean it\b", re.IGNORECASE)
+
+
+def _is_serious_user(text: str) -> bool:
+    """True for down/serious turns that must never get mockery back."""
+    return _is_down_user(text) or bool(_SERIOUS_INPUT_RE.search(text or ""))
+
+
 def _reply_uses_unearned_he(reply: str, context_text: str = "") -> bool:
     """True when Sara calls Hikasha 'he/him/his' without any third person in context."""
     if not re.search(r"\b(?:he|him|his)\b", reply or "", re.IGNORECASE):
@@ -321,6 +372,12 @@ def _reply_is_conversational(reply: str, user_text: str = "", context_text: str 
     if _SELF_PITY_RE.search(text):
         return False
     if _FLIRTY_OFFER_RE.search(text):
+        return False
+    if _CANNED_SOFT_RE.search(text):
+        return False
+    if _CRUEL_RE.search(text):
+        return False
+    if _is_serious_user(user_text or "") and _DISMISSIVE_DOWN_RE.search(text):
         return False
     if _INVENTED_SHARED_MEMORY_RE.search(text):
         return False
@@ -442,15 +499,17 @@ def _reply_is_repetitive(reply: str, recent_assistants: List[str], user_text: st
 
 def _retry_hint(user_text: str, history: List[Dict[str, str]]) -> str:
     """Short natural second-attempt directive after an unusable reply."""
-    if _is_down_user(user_text or ""):
+    if _is_serious_user(user_text or ""):
         return (
-            "Your last reply was unusable or too cold. Hikasha is clearly having a rough time: "
-            "respond warmly and gently in one or two short natural sentences, and ask what happened. "
+            "Your last reply was unusable or too cold. Hikasha is clearly having a rough time or is being serious: "
+            "respond like a real friend - drop the sarcasm, don't mock him or tell him he's overthinking, and be "
+            "direct, steady and genuine in one or two short natural sentences, then ask what happened. Don't gush. "
             "Never mention this note or any formatting tags."
         )
     return (
         "Your last reply was unusable or broke character. Reply directly to what Hikasha just said "
-        "as Sara in one to three short, natural sentences. Remember: the user's name is Hikasha "
+        "as Sara in one to three short, natural sentences. Be blunt, dry and sarcastic - don't gush and "
+        "don't use canned 'fine, i ... too' lines. Remember: the user's name is Hikasha "
         "(call him 'you' or 'Hikasha', never 'Sara'); you are Sara, and Hikasha made you (you did "
         "not make him). Stay specific to his message, never mention prompts or instructions, no "
         "emojis or [tags]."
@@ -460,10 +519,12 @@ def _retry_hint(user_text: str, history: List[Dict[str, str]]) -> str:
 def _pick_varied_fallback(recent: List[str], user_text: str = "") -> str:
     """Small natural fallback chosen for the turn's mood (varied by input)."""
     pool: List[str]
-    if _is_down_user(user_text or ""):
+    if _is_serious_user(user_text or ""):
         pool = _FALLBACKS_BY_MOOD["sad"]
     elif _REPEAT_COMPLAINT_RE.search(user_text or ""):
         pool = _REPEAT_COMPLAINT_FALLBACKS
+    elif _BANTER_INPUT_RE.search(user_text or ""):
+        pool = _FALLBACKS_BY_MOOD["banter"]
     elif _AFFECTION_INPUT_RE.search(user_text or ""):
         pool = _FALLBACKS_BY_MOOD["affection"]
     elif _HAPPY_INPUT_RE.search(user_text or ""):

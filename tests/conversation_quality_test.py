@@ -232,9 +232,11 @@ def run_prompt_checks() -> None:
     tease_dir = brain._situation_directive("you're kinda dumb sometimes, you know that?", [])
     shut_dir = brain._situation_directive("bro shut up", [])
     check(
-        "situation directives cover playful teasing/banter",
-        "teasing you playfully" in tease_dir and "teasing you playfully" in shut_dir
-        and "teasing you playfully" not in brain._situation_directive("I had a rough day at work.", []),
+        "situation directives cover rude/sarcastic banter (no canned 'fine, i hate you too')",
+        "Clap back like you're unimpressed" in tease_dir and "Clap back like you're unimpressed" in shut_dir
+        and "do NOT just mirror him with 'i hate you too'" in shut_dir
+        and "Clap back like you're unimpressed" not in brain._situation_directive("I had a rough day at work.", [])
+        and "Drop the teasing" in brain._situation_directive("I had a rough day at work.", []),
         f"tease={tease_dir[:60]!r} shut={shut_dir[:60]!r}",
     )
     corr_dir = brain._situation_directive(
@@ -828,22 +830,58 @@ def main() -> int:
         and F._is_down_user("i feel like a failure"),
     )
     check(
-        "affection fallback fits 'say it properly' / soft moments",
+        "affection fallback fits 'say it properly' / soft moments (no 'fine, i ... too' formula)",
         F._pick_varied_fallback([], "say it properly") in F._FALLBACKS_BY_MOOD["affection"]
-        and F._pick_varied_fallback([], "i appreciate you") in F._FALLBACKS_BY_MOOD["affection"],
+        and F._pick_varied_fallback([], "i appreciate you") in F._FALLBACKS_BY_MOOD["affection"]
+        and not any("fine" in line.lower() for line in F._FALLBACKS_BY_MOOD["affection"])
+        and not any("fine" in line.lower() for line in F._FALLBACKS_BY_MOOD["banter"]),
     )
     check(
-        "quality gate rejects romantic-fluster and flirty physical offers",
+        "banter fallback stays rude/sarcastic for hate/blocking jabs (not sad-mode)",
+        F._pick_varied_fallback([], "I HATE YOU") in F._FALLBACKS_BY_MOOD["banter"]
+        and F._pick_varied_fallback([], "i'm blocking you") in F._FALLBACKS_BY_MOOD["banter"]
+        and F._pick_varied_fallback([], "i hate my life") in F._FALLBACKS_BY_MOOD["sad"],
+    )
+    check(
+        "quality gate rejects romantic-fluster, flirty physical offers and canned soft lines",
         not F._reply_is_conversational("you're making me blush like a tomato and my heart is racing")
         and not F._reply_is_conversational("come sit on my lap for a while")
         and not F._reply_is_conversational("i want to kiss you so bad")
-        and F._reply_is_conversational("fine, i appreciate you too. don't make me say it again."),
+        and not F._reply_is_conversational("fine, i appreciate you too. don't make me say it again.")
+        and not F._reply_is_conversational("fine, appreciate you too. now shut up.")
+        and not F._reply_is_conversational("fine, i love you too, just don't expect me to hug you back.")
+        and not F._reply_is_conversational("i love you too, just don't make it weird.")
+        and F._reply_is_conversational("yeah, you too. now stop making it weird."),
     )
     check(
-        "quality gate rejects amnesia 'my brain just glitched' and allows playful hate-banter",
+        "quality gate rejects amnesia 'my brain just glitched' and canned 'fine, i hate you too'",
         not F._reply_is_conversational("not sure, my brain just glitched again")
-        and F._reply_is_conversational("fine, i hate you too, idiot. now shut up.")
+        and not F._reply_is_conversational("fine, i hate you too, idiot. now shut up.")
+        and F._reply_is_conversational("block me then. i'll wait.")
+        and F._reply_is_conversational("good. stay mad.")
         and F._reply_is_conversational("my brother in christ, that is not how pizza works."),
+    )
+    check(
+        "quality gate rejects cruel body/identity insults but allows rude banter",
+        not F._reply_is_conversational("you're gonna get fat before the ramen gets hot.")
+        and not F._reply_is_conversational("that's pathetic.")
+        and not F._reply_is_conversational("you're such a worthless loser.")
+        and F._reply_is_conversational("suits me just fine.")
+        and F._reply_is_conversational("sure, go ahead and block me.")
+        and F._reply_is_conversational("perfect, now go eat your food before you choke on it.")
+        and not F._reply_is_conversational("i hate myself more than that. so your feelings are pretty low priority.")
+        and not F._reply_is_conversational("i'm worthless and nobody cares about me."),
+    )
+    check(
+        "serious/down input rejects dismissive mockery and uses sad fallback",
+        not F._reply_is_conversational("you're overthinking it again.", "i'm serious.")
+        and not F._reply_is_conversational(
+            "seriously? you just made your bed and now you're wondering what you're doing? that's pathetic.",
+            "sometimes i wonder what i'm even doing with my life",
+        )
+        and F._is_serious_user("i'm serious.")
+        and F._pick_varied_fallback([], "i'm serious.") in F._FALLBACKS_BY_MOOD["sad"]
+        and F._pick_varied_fallback([], "sometimes i wonder what i'm even doing with my life") in F._FALLBACKS_BY_MOOD["sad"],
     )
     check(
         "quality gate rejects calling the user Sara or the old Hika",
