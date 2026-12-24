@@ -7,18 +7,31 @@ cd /d "%~dp0"
 if "%HIKASHA_HOME%"=="" set "HIKASHA_HOME=%USERPROFILE%\HikashaAI"
 if "%HIKASHA_PORT%"=="" set "HIKASHA_PORT=8765"
 
+if not exist "%HIKASHA_HOME%\venv\Scripts\python.exe" goto :need_install
+if not exist "%~dp0hikasha-frontend\node_modules\electron\dist\electron.exe" goto :need_install
+goto :deps_ready
+
+:need_install
+echo Dependencies are missing or incomplete - running the installer first...
+echo.
+call "%~dp0install.bat"
+if errorlevel 1 (
+  echo ERROR: installation did not complete. Fix the messages above and run start.bat again.
+  if /i not "%NOPAUSE%"=="1" pause
+  exit /b 1
+)
 if not exist "%HIKASHA_HOME%\venv\Scripts\python.exe" (
-  echo ERROR: backend is not installed at %HIKASHA_HOME%.
-  echo        Run install.bat first.
+  echo ERROR: backend is still not installed at %HIKASHA_HOME%.
   if /i not "%NOPAUSE%"=="1" pause
   exit /b 1
 )
 if not exist "%~dp0hikasha-frontend\node_modules\electron\dist\electron.exe" (
-  echo ERROR: frontend dependencies are missing.
-  echo        Run install.bat first.
+  echo ERROR: frontend dependencies are still missing.
   if /i not "%NOPAUSE%"=="1" pause
   exit /b 1
 )
+
+:deps_ready
 
 rem --- Backend: reuse a healthy instance so models are never loaded twice ---
 powershell -NoProfile -ExecutionPolicy Bypass -Command "try { $r = Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:%HIKASHA_PORT%/health' -TimeoutSec 2; $h = $r.Content | ConvertFrom-Json; if ($h.ready) { exit 0 } else { exit 2 } } catch { $code = 0; try { $code = [int]$_.Exception.Response.StatusCode } catch {}; if ($code -eq 503) { exit 2 } else { exit 1 } }"

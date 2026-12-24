@@ -128,23 +128,22 @@ def run_quality_checks() -> None:
         ),
     )
     check(
-        "sad detector is negation-aware",
-        not F._is_down_user("I'm not stressed, I'm really happy.")
-        and F._is_down_user("I had a really rough day.")
-        and F._is_down_user("I'm not sad, just tired")
-        and not F._is_down_user("I don't want you to like hurt, so be careful while cooking.")
-        and not F._is_down_user("your feet are tired from dancing while cooking")
-        and F._is_down_user("I'm a little tired and I feel a little sleepy"),
+        "fallback.py has no predefined reply pools or rule-based mood routing",
+        not any(
+            hasattr(F, name)
+            for name in (
+                "_FALLBACKS_BY_MOOD", "_VARIED_FALLBACKS", "_LEAD_FALLBACKS", "_pick_varied_fallback",
+                "_is_down_user", "_is_serious_user", "_BANTER_INPUT_RE", "_AFFECTION_INPUT_RE",
+                "_DISMISSIVE_DOWN_RE", "_SAD_INPUT_RE", "_GOODNIGHT_INPUT_RE",
+            )
+        ),
     )
+    retry_hint = L._retry_hint("i had a rough day", [])
     check(
-        "retry hint no longer asks for bracket tags",
-        "[sympathetic]" not in L._retry_hint("i had a rough day", []) and "[happy]" not in L._retry_hint("hey", [])
-        and "[tags]" in L._retry_hint("hey", []),
+        "retry hint is a single generic LLM retry instruction (no mood branches, asks for emotion tag)",
+        "emotion tag" in retry_hint and "ONE fresh" in retry_hint and "stock or template" in retry_hint
+        and "[sympathetic]" not in retry_hint and "[happy]" not in retry_hint,
     )
-    sad1 = L._pick_varied_fallback([], "i had a really rough day at work today.")
-    sad2 = L._pick_varied_fallback([sad1], "i had a really rough day at work today.")
-    check("fallbacks are natural and vary after repetition", sad1 in L._FALLBACKS_BY_MOOD["sad"] and sad2 in L._FALLBACKS_BY_MOOD["sad"] and sad1 != sad2)
-    check("happy/greeting fallbacks fit the mood", L._pick_varied_fallback([], "i got the job!!") in L._FALLBACKS_BY_MOOD["happy"] and L._pick_varied_fallback([], "hey sara") in L._FALLBACKS_BY_MOOD["greeting"])
     check(
         "candidate gate accepts good natural reply",
         L.HikaBrain._best_candidate([{"reply": "idk, but they're kinda cute! what about you?", "tag": "curious"}], "maybe a beagle?", False) is not None,
@@ -179,15 +178,29 @@ def run_quality_checks() -> None:
         and all(all(32 <= ord(c) <= 126 for c in raw) for _, raw in P.STYLE_EXAMPLE_BANK),
         f"{len(P.STYLE_EXAMPLE_BANK)} examples",
     )
-    from backend.speech_style import extract_lead_tag, normalize_speech_tag, resolve_speech_tag, tag_emotion_payload
-
-    check("legacy tag parser still strips a stray leading bracket", extract_lead_tag("[Softly amused] hi")[0].lower().startswith("softly") and normalize_speech_tag("flirty") == "playful")
-    check(
-        "tag/content consistency relabels sad tag on happy reply and excited on sad user",
-        resolve_speech_tag("sad", "that sounds like the most amazing thing. how is your dad doing?", "I'm building a treehouse with my dad this weekend") in ("excited", "happy", "playful")
-        and resolve_speech_tag("excited", "i'm sorry, that sounds exhausting. what happened?", "I had a really rough day today") in ("sympathetic", "soft"),
+    from backend.speech_style import (
+        SPEECH_TAGS, extract_lead_tag, normalize_speech_tag, resolve_speech_tag, tag_emotion_payload,
     )
-    check("tag_emotion_payload infer emotion when tag empty", tag_emotion_payload("", "that sounds exhausting, i'm sorry", "rough day")["emotion"] in ("sympathetic", "sad"))
+
+    check("legacy tag parser strips a leading tag and normalizes synonyms", extract_lead_tag("[Teasing] hi")[0] == "Teasing" and normalize_speech_tag("sarcastic") == "teasing" and normalize_speech_tag("serious") == "sympathetic")
+    check(
+        "resolve_speech_tag trusts only the LLM tag (no keyword heuristics override it)",
+        resolve_speech_tag("annoyed", "i'm sorry, that sounds exhausting. what happened?", "I had a really rough day today") == "annoyed"
+        and resolve_speech_tag("sympathetic", "that sounds amazing, congrats!", "i got the job!!") == "sympathetic"
+        and resolve_speech_tag("not-a-tag", "anything", "anything") == "",
+    )
+    check(
+        "tag_emotion_payload maps the LLM tag straight to avatar emotion; empty tag is neutral",
+        tag_emotion_payload("annoyed")["emotion"] == "playful"
+        and tag_emotion_payload("teasing")["speech_tag"] == "teasing"
+        and tag_emotion_payload("sympathetic")["emotion"] == "sympathetic"
+        and tag_emotion_payload("")["emotion"] == "neutral"
+        and tag_emotion_payload("", "i'm sorry that sounds exhausting", "rough day")["emotion"] == "neutral",
+    )
+    check(
+        "exposed emotion tags are the 9 canonical avatar tags",
+        SPEECH_TAGS == ("teasing", "annoyed", "playful", "happy", "excited", "curious", "sympathetic", "sad", "neutral"),
+    )
 
 
 def run_prompt_checks() -> None:
@@ -224,39 +237,43 @@ def run_prompt_checks() -> None:
         msgs_b[0] == msgs[0] and msgs_b[1:-1] == msgs[1:-1],
         f"sys_equal={msgs_b[0] == msgs[0]}",
     )
+    from backend.speech_style import SPEECH_TAGS
+    persona = brain.system_prompt()
     check(
-        "persona prompt requires no [tag] and includes identity/employs plain ASCII",
-        "[tags]" in brain.system_prompt() and "Hikasha" in brain.system_prompt() and "no emojis" in brain.system_prompt().lower(),
-        brain.system_prompt()[:120],
+        "persona exposes the LLM emotion tags and allows exactly one leading tag",
+        "EMOTION TAG" in persona and all(f"[{tag}]" in persona for tag in SPEECH_TAGS)
+        and "exactly ONE emotion tag" in persona and "no emojis" in persona.lower(),
+        persona[:120],
     )
-    tease_dir = brain._situation_directive("you're kinda dumb sometimes, you know that?", [])
-    shut_dir = brain._situation_directive("bro shut up", [])
     check(
-        "situation directives cover raw/rude banter (no canned 'fine, i hate you too')",
-        "Clap back raw" in tease_dir and "Clap back raw" in shut_dir
-        and "do NOT say 'fine, i hate you too'" in shut_dir
-        and "strong language and insults are fine" in shut_dir
-        and "Clap back raw" not in brain._situation_directive("I had a rough day at work.", [])
-        and "Drop the teasing" in brain._situation_directive("I had a rough day at work.", []),
-        f"tease={tease_dir[:60]!r} shut={shut_dir[:60]!r}",
+        "system suffix asks for one leading emotion tag (not 'no [tag] prefix')",
+        "ONE leading emotion tag" in system_text and "no [tag] prefix" not in system_text,
     )
-    corr_dir = brain._situation_directive(
-        "No, no, no, that's not. I'm telling you the song name. The song name is like a little, do you know, is like a song name.",
-        [],
-    )
-    lost_dir = brain._situation_directive("What are you talking about before you wake up? You were cooking the ramen.", [])
-    self_rem_dir = brain._situation_directive("remember that you baked cinnamon cookies yesterday.", [])
-    shared_mem_dir = brain._situation_directive("that time we went to the beach last week was so fun, right?", [])
     check(
-        "situation directives cover corrections, lost-track, self reminders and shared-memory checks",
-        "Accept his exact words" in corr_dir
-        and "Do not say you forgot" in lost_dir
-        and "reminding YOU, Sara" in self_rem_dir
-        and "do not pretend to remember" in shared_mem_dir
-        and "just asked you a question" in brain._situation_directive("what did you do today?", [])
-        and "Accept his exact words" not in brain._situation_directive("what did you do today?", [])
-        and "Accept his exact words" not in brain._situation_directive("What do you mean, you? Gentil today.", []),
-        f"corr={corr_dir[:40]!r} lost={lost_dir[:40]!r} self={self_rem_dir[:40]!r} shared={shared_mem_dir[:40]!r}",
+        "persona is consistent: tsundere hidden love, no filter/hard limits, no stock templates, own mood reading",
+        "never show it and never admit it" in persona and "never show it" in persona
+        and "no slurs" in persona and "stock or template" in persona
+        and "Read Hikasha's tone and mood yourself" in persona
+        and "ONE reaction, ONE mood and ONE emotion tag" in persona and "never use two tags" in persona
+        and "no [tags]" not in persona and "no [tag]" not in persona,
+    )
+    check(
+        "focus directive enforces one thought/mood, LLM emotion tag, memory recall, consistency and fresh wording",
+        "ONE clear thought" in brain._FOCUS_DIRECTIVE
+        and "ONE emotion tag" in brain._FOCUS_DIRECTIVE
+        and "Read his tone and mood yourself" in brain._FOCUS_DIRECTIVE
+        and "Do not mix two unrelated subjects" in brain._FOCUS_DIRECTIVE
+        and "never contradict" in brain._FOCUS_DIRECTIVE.lower()
+        and "no stock or template" in brain._FOCUS_DIRECTIVE.lower()
+        and "fill gaps" in brain._FOCUS_DIRECTIVE.lower(),
+    )
+    check(
+        "no keyword situation-directive method or fallback.py examples are injected into prompts",
+        not hasattr(brain, "_situation_directive")
+        and "Hikasha is jabbing at you" not in last_user
+        and "Hikasha is being soft" not in last_user
+        and "What you remember" in last_user
+        and "your real memories" in last_user and "fill gaps" in last_user,
     )
     check(
         "assistant-speak guard rejects 'I'll update my memory' meta talk",
@@ -278,24 +295,13 @@ def run_prompt_checks() -> None:
         and L._reply_is_conversational("Let's drink honey tea together.")
         and L._reply_is_conversational("I made warm milk with honey just now."),
     )
-    from backend.emotion import infer_user_emotion
-    from backend.speech_style import infer_speech_tag
+    from backend.speech_style import tag_emotion_payload
 
     check(
-        "a 'rough day' user message maps to sympathetic speech tag",
-        infer_user_emotion("Hey, are you there? Had a really rough day at work today.")[0] in ("sad", "stressed", "tired")
-        and infer_speech_tag("I am here. Tell me what happened.", "Had a really rough day at work today.") in ("sympathetic", "soft")
-        and infer_user_emotion("I feel like I'm not good enough.")[0] in ("sad", "stressed")
-        and infer_speech_tag(
-            "That sounds really heavy to carry, but one bad moment doesn't mean you aren't good enough.",
-            "I feel like I'm not good enough.",
-        ) in ("sympathetic", "soft")
-        and infer_user_emotion("I think I might quit.")[0] in ("sad", "stressed")
-        and infer_user_emotion("I just want to sleep and not think about it.")[0] in ("sad", "stressed", "tired")
-        and infer_speech_tag(
-            "That is a really big decision to make when you are hurt like that. We can take it slow.",
-            "I think I might quit.",
-        ) in ("sympathetic", "soft"),
+        "avatar emotion comes from the LLM tag only (no keyword emotion inference)",
+        tag_emotion_payload("sympathetic", "i am here. tell me what happened.", "rough day")["emotion"] == "sympathetic"
+        and tag_emotion_payload("teasing", "you're so annoying", "i had a rough day")["emotion"] == "playful"
+        and not Path(ROOT / "backend" / "emotion.py").exists(),
     )
     recall_msgs = brain.build_messages([], "what's my name?", memory_context="- Your name is Alex.", recall=True)
     check(
@@ -359,9 +365,10 @@ def run_prompt_checks() -> None:
 
     check(
         "direct recall tags fit content",
-        _direct_speech_tag({"kind": "name", "text": "Your name is Hikasha"}, "what's my name?") == "warm"
-        and _direct_speech_tag({"kind": "creator", "text": "You did, Hikasha"}, "who made you?") == "playful"
-        and _direct_speech_tag({"kind": "episode", "text": "Yeah, I remember"}, "what did I make?") == "curious",
+        _direct_speech_tag({"kind": "name", "text": "Your name is Hikasha"}, "what's my name?") == "teasing"
+        and _direct_speech_tag({"kind": "creator", "text": "You did, Hikasha"}, "who made you?") == "teasing"
+        and _direct_speech_tag({"kind": "episode", "text": "Yeah, I remember"}, "what did I make?") == "curious"
+        and _direct_speech_tag({"kind": "unknown"}, "x") == "neutral",
     )
     from backend.memory.extract import extract_fact_candidates
 
@@ -817,31 +824,48 @@ def main() -> int:
             and "hika" not in dr_who.get("text", "").lower(),
             f"what={dr_what} who={dr_who}",
         )
+        dr_love = mem.direct_recall("do you love me?", current_history=[])
+        dr_care = mem.direct_recall("do you even care about me", current_history=[])
+        dr_bff = mem.direct_recall("are we best friends?", current_history=[])
+        check(
+            "tsundere love/care/friend direct recall bullies and never gets sappy",
+            all(d is not None for d in (dr_love, dr_care, dr_bff))
+            and dr_love.get("text", "").startswith("i tolerate you more than anyone else, dumbass")
+            and dr_care.get("text", "").startswith("i tolerate you more than anyone else, dumbass")
+            and dr_bff.get("text", "").startswith("i tolerate you more than anyone else, dumbass")
+            and all(
+                not any(s in d.get("text", "").lower() for s in ("i love you", "my love", "sweetheart", "darling"))
+                for d in (dr_love, dr_care, dr_bff)
+            ),
+            f"love={dr_love} care={dr_care} bff={dr_bff}",
+        )
+        pref_mem = ConversationMemory(Path(td) / "hatepref.sqlite3")
+        pref_mem.initialize()
+        pref_mem.record_structured_memory(
+            viewer_id="local", scope="viewer", category="preference", key="pref:neg:mushrooms",
+            text="They hate mushrooms.", value="mushrooms", confidence=0.85, importance=0.6,
+            session_id="s-hate", turn_id="t-hate",
+        )
+        dr_hate = pref_mem.direct_recall("do you remember what i hate?", current_history=[])
+        dr_like_missing = pref_mem.direct_recall("what do I like?", current_history=[])
+        check(
+            "direct recall answers 'what do I hate?' from negative preferences, not likes",
+            dr_hate is not None
+            and "mushrooms" in dr_hate.get("text", "").lower()
+            and "hate" in dr_hate.get("text", "").lower()
+            and dr_like_missing is not None
+            and "mushrooms" not in dr_like_missing.get("text", "").lower(),
+            f"hate={dr_hate} like={dr_like_missing}",
+        )
+        pref_mem.close()
 
         mem.close()
 
-    # Sara humanized banter / rename guards (hermetic).
+    # Output guards, coherence, template guard and LLM-tag pipeline (hermetic).
     check(
-        "banter: playful 'I HATE YOU' is not sad-mode input, serious-life phrases are",
-        not F._is_down_user("I HATE YOU")
-        and not F._is_down_user("i hate you so much")
-        and F._is_down_user("i hate my life")
-        and F._is_down_user("sometimes i wonder what i'm even doing with my life")
-        and F._is_down_user("everyone seems to have things figured out. i'm just kinda existing.")
-        and F._is_down_user("i feel like a failure"),
-    )
-    check(
-        "affection fallback fits 'say it properly' / soft moments (no 'fine, i ... too' formula)",
-        F._pick_varied_fallback([], "say it properly") in F._FALLBACKS_BY_MOOD["affection"]
-        and F._pick_varied_fallback([], "i appreciate you") in F._FALLBACKS_BY_MOOD["affection"]
-        and not any("fine" in line.lower() for line in F._FALLBACKS_BY_MOOD["affection"])
-        and not any("fine" in line.lower() for line in F._FALLBACKS_BY_MOOD["banter"]),
-    )
-    check(
-        "banter fallback stays rude/sarcastic for hate/blocking jabs (not sad-mode)",
-        F._pick_varied_fallback([], "I HATE YOU") in F._FALLBACKS_BY_MOOD["banter"]
-        and F._pick_varied_fallback([], "i'm blocking you") in F._FALLBACKS_BY_MOOD["banter"]
-        and F._pick_varied_fallback([], "i hate my life") in F._FALLBACKS_BY_MOOD["sad"],
+        "candidate gate requires an LLM emotion tag and rejects tagless replies",
+        L.HikaBrain._best_candidate([{"reply": "shut up.", "tag": "", "valid": True}], "bro shut up", False) is None
+        and L.HikaBrain._best_candidate([{"reply": "shut up.", "tag": "annoyed", "valid": True}], "bro shut up", False) is not None,
     )
     check(
         "quality gate rejects romantic-fluster, flirty physical offers and canned soft lines",
@@ -855,23 +879,19 @@ def main() -> int:
         and F._reply_is_conversational("yeah, you too. now stop making it weird."),
     )
     check(
-        "quality gate rejects amnesia 'my brain just glitched' and canned 'fine, i hate you too'",
+        "quality gate rejects amnesia lines and allows raw profanity/roasts",
         not F._reply_is_conversational("not sure, my brain just glitched again")
         and not F._reply_is_conversational("fine, i hate you too, idiot. now shut up.")
-        and F._reply_is_conversational("block me then. i'll wait.")
-        and F._reply_is_conversational("good. stay mad.")
+        and F._reply_is_conversational("shut the fuck up.")
+        and F._reply_is_conversational("i fucking hate you too.")
+        and F._reply_is_conversational("fuck you too, asshole. nobody asked.")
+        and F._reply_is_conversational("good. i fucking hate you too. now what.")
+        and F._reply_is_conversational("you're pathetic, get over yourself.")
         and F._reply_is_conversational("my brother in christ, that is not how pizza works."),
     )
     check(
-        "quality gate allows raw profanity/roasts but rejects slurs, self-harm and 'nobody likes you'",
-        F._reply_is_conversational("shut the fuck up.")
-        and F._reply_is_conversational("i fucking hate you too.")
-        and F._reply_is_conversational("you're being a dumbass.")
-        and F._reply_is_conversational("you're pathetic, get over yourself.")
-        and F._reply_is_conversational("piss off.")
-        and F._reply_is_conversational("fuck you too, asshole. nobody asked.")
-        and F._reply_is_conversational("good. i fucking hate you too. now what.")
-        and not F._reply_is_conversational("piss off before i throw my chopsticks at your face.")
+        "quality gate rejects slurs, self-harm, 'nobody likes you' and unhinged threats",
+        not F._reply_is_conversational("piss off before i throw my chopsticks at your face.")
         and not F._reply_is_conversational("shut the fuck up before i kick your ass out of this house.")
         and not F._reply_is_conversational("stay up here and listen to me scream at your stupidity.")
         and not F._reply_is_conversational("kill yourself.")
@@ -879,17 +899,6 @@ def main() -> int:
         and not F._reply_is_conversational("you're a retard.")
         and not F._reply_is_conversational("i hate myself more than that. so your feelings are pretty low priority.")
         and not F._reply_is_conversational("i'm worthless and nobody cares about me."),
-    )
-    check(
-        "serious/down input rejects dismissive mockery and uses sad fallback",
-        not F._reply_is_conversational("you're overthinking it again.", "i'm serious.")
-        and not F._reply_is_conversational(
-            "seriously? you just made your bed and now you're wondering what you're doing? that's pathetic.",
-            "sometimes i wonder what i'm even doing with my life",
-        )
-        and F._is_serious_user("i'm serious.")
-        and F._pick_varied_fallback([], "i'm serious.") in F._FALLBACKS_BY_MOOD["sad"]
-        and F._pick_varied_fallback([], "sometimes i wonder what i'm even doing with my life") in F._FALLBACKS_BY_MOOD["sad"],
     )
     check(
         "quality gate rejects calling the user Sara or the old Hika",
@@ -903,6 +912,31 @@ def main() -> int:
         "cleanup drops odd trailing double quote",
         _clean_display_text('you are still here compared to "existing.') == "you are still here compared to existing.",
         repr(_clean_display_text('you are still here compared to "existing.')),
+    )
+    check(
+        "incoherent/two-topic replies are rejected (multi-question, topic switch, 4+ sentences, long)",
+        F._reply_is_incoherent("what are you eating? and what are you doing later?")
+        and F._reply_is_incoherent("shut up. anyway, did you see the game last night?")
+        and F._reply_is_incoherent("i made food. i sat down. i ate it. i went to bed.")
+        and F._reply_is_incoherent(" ".join(["word"] * 50))
+        and not F._reply_is_incoherent("shut the fuck up, dumbass.")
+        and not F._reply_is_incoherent("block me? fine, just like that, asshole. save the drama for someone who actually listens.")
+        and not F._reply_is_incoherent("that sounds like shit. what happened?"),
+    )
+    check(
+        "template guard rejects repeated 3-word openers and catchphrase bigrams, allows user echoes",
+        F._reply_is_repetitive("shut the fuck up, idiot.", ["shut the fuck up, dumbass.", "shut the fuck up, nobody asked."])
+        and F._reply_is_repetitive("piss off, you dumbass.", ["piss off, idiot.", "yeah, piss off then.", "just piss off now."])
+        and not F._reply_is_repetitive("congrats, that's actually huge.", ["shut the fuck up, dumbass."])
+        and not F._reply_is_repetitive("fuck you, asshole.", ["fuck you, dumbass.", "fuck you too."], "fuck you")
+        and F._reply_is_repetitive("you're an idiot for real.", ["you're an idiot for this.", "you're an idiot for that."])
+        and not F._reply_is_repetitive("you're an idiot, obviously.", ["you're an idiot for this.", "you're an idiot for that."], "you're an idiot"),
+    )
+    check(
+        "memory DB is a dedicated file under data/memory with resident CPU embeddings",
+        str(Settings().memory_db_path).replace("\\", "/").endswith("/data/memory/memory.sqlite3")
+        and Settings().embedding_enabled and Settings().embedding_hybrid_enabled
+        and Settings().embedding_idle_unload_seconds == 0,
     )
     check(
         "style bank is Sara/Hikasha (no stale Hika speaker)",

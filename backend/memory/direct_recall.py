@@ -100,7 +100,24 @@ class DirectRecallMixin:
             return result(
                 "name",
                 "You are Hikasha - you made me, and we live together in Nantan, Kyoto, Japan",
-                ["Did you forget your own name?", "You're my closest friend, of course."],
+                ["Did you forget your own name?", "You're my best friend or whatever. Don't read into it."],
+            )
+        # Tsundere identity checks: she bullies him and never admits she cares,
+        # but the truth leaks out sideways.
+        if re.search(
+            r"\bdo\s+you\s+(?:even\s+)?(?:love|like|care\s+about)\s+me\b|\bdo\s+i\s+matter\s+to\s+you\b|"
+            r"\bam\s+i\s+your\s+(?:best\s+)?friend\b|\bare\s+we\s+(?:best\s+)?friends\b|"
+            r"\bwhat\s+do\s+you\s+think\s+of\s+me\b",
+            low,
+        ):
+            return result(
+                "identity",
+                "i tolerate you more than anyone else, dumbass - don't make me say it again",
+                [
+                    "you're my best friend or whatever. don't read into it.",
+                    "obviously i care. now shut up about it.",
+                    "now quit asking stupid questions.",
+                ],
             )
         if (
             re.search(r"\bwho(?:'s| is)\s+sara\b|\bwhat\s+is\s+sara\b|\bwho\s+are\s+you\b", low)
@@ -370,10 +387,26 @@ class DirectRecallMixin:
                 return result("favorite", f"{fact_core(chosen)} - of course I remember!", follows, fact=chosen)
             if thing:
                 return result("favorite", f"You haven't told me your favorite {thing} yet - what is it?", [])
-            prefs = [
-                f for f in facts
-                if f.get("category") == "preference" and str(f.get("key", "")).startswith("pref:pos:")
-            ]
+            wants_negative = bool(
+                re.search(r"\b(?:hate|hates|dislike|dislikes|don'?t\s+like|do\s+not\s+like|can'?t\s+stand)\b", low)
+            )
+            if wants_negative:
+                prefs = [
+                    f for f in facts
+                    if f.get("category") == "preference" and str(f.get("key", "")).startswith("pref:neg:")
+                ]
+                if not prefs:
+                    # Fall back to explicit reminders like "remember that I hate mushrooms".
+                    prefs = [
+                        f for f in facts
+                        if f.get("category") == "explicit"
+                        and re.search(r"\b(?:hate|hates|dislike|dislikes|don'?t\s+like|can'?t\s+stand)\b", str(f.get("value") or ""), re.IGNORECASE)
+                    ]
+            else:
+                prefs = [
+                    f for f in facts
+                    if f.get("category") == "preference" and str(f.get("key", "")).startswith("pref:pos:")
+                ]
             if prefs:
                 keywords: set[str] = set()
                 if re.search(r"\b(?:games?|gaming|play|playing)\b", low):
@@ -404,13 +437,23 @@ class DirectRecallMixin:
                     )
                 ] or chosen_prefs[-1:]
                 pieces = [_strip_end_punct(_fact_text_for_recall(f["text"])) for f in chosen_prefs]
+                if wants_negative:
+                    pieces = [
+                        re.sub(r"^(?:They|You)\s+(?:hate|dislike)\s+", "You hate ", p, flags=re.IGNORECASE)
+                        if not p.lower().startswith("you ") else p
+                        for p in pieces
+                    ]
                 core = pieces[0] + "".join("; " + _lower_first(p) for p in pieces[1:]) + " - of course I remember!"
+                follows_neg = ["What else do you hate?", "How did that start?"]
+                follows_pos = ["What else do you love?", "How did you get into it?"]
                 return result(
                     "preference",
                     core,
-                    ["What else do you love?", "How did you get into it?"],
+                    follows_neg if wants_negative else follows_pos,
                     fact=chosen_prefs[-1],
                 )
+            if wants_negative:
+                return result("preference", "You haven't told me what you hate yet - what is it?", [])
             return result("favorite", "You haven't told me what you like yet - what are you into?", [])
 
         # 3b) Pets (plural or general "what do you know about my pets") ----------

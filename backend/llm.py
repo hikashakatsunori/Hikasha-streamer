@@ -12,10 +12,9 @@ from .brain import (
     parse_raw_response,
 )
 from .brain.fallbacks import (
-    _FALLBACKS_BY_MOOD,
-    _is_down_user,
-    _pick_varied_fallback,
+    _normalize_for_repeat,
     _reply_is_conversational,
+    _reply_is_incoherent,
     _reply_is_repetitive,
     _retry_hint,
 )

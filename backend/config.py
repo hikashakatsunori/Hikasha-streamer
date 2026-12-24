@@ -152,8 +152,8 @@ class Settings:
     llm_ngl: int = field(default_factory=lambda: _env_int("LLM_NGL", 99))
     llm_threads: int = field(default_factory=lambda: _env_int("LLM_THREADS", 8))
     # Lively conversational sampling tuned for Qwen3.5-4B base.
-    llm_temperature: float = field(default_factory=lambda: _env_float("LLM_TEMPERATURE", 0.72))
-    llm_temperature_memory: float = field(default_factory=lambda: _env_float("LLM_TEMPERATURE_MEMORY", 0.65))
+    llm_temperature: float = field(default_factory=lambda: _env_float("LLM_TEMPERATURE", 0.64))
+    llm_temperature_memory: float = field(default_factory=lambda: _env_float("LLM_TEMPERATURE_MEMORY", 0.58))
     llm_top_p: float = field(default_factory=lambda: _env_float("LLM_TOP_P", 0.90))
     llm_top_k: int = field(default_factory=lambda: _env_int("LLM_TOP_K", 40))
     llm_min_p: float = field(default_factory=lambda: _env_float("LLM_MIN_P", 0.05))

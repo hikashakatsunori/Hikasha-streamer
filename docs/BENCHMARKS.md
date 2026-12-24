@@ -1,6 +1,6 @@
 ﻿# Benchmarks & Measurements - RTX 4050 Laptop (6 GB) / Core 5 210H / 16 GB RAM
 
-**Last updated:** 2026-12-23
+**Last updated:** 2026-12-24
 
 > **Current stack:** brain **Qwen3.5-4B base, Q4_K_M
 > GGUF** (2.74 GB), TTS **VoXtream3 8-bit weight-only** (TorchAO
@@ -88,7 +88,7 @@ streaming TTS, 8-bit TTS):
 | Direct recall turns (name/job/pasta/sister/coding project/self likes) | ~0.1 ms LLM, 0.5-1.1 s wall incl. TTS |
 | TTS first frame / synthesis | ~186 ms first frame; ~1.9 s wall to synthesize 7.6 s audio (8-bit weights) |
 | Memory query embedding (CPU) | ~12-55 ms warm |
-| 60-turn live long conversation | 1330.9 ms avg turn metric, 1096.2 ms median, 191.9 s wall, 0 fallbacks, 2 retries, 0 dup/closing-Q repeats (final battery) |
+| 60-turn live long conversation (latest LLM-tag/no-template pass) | 1590.0 ms avg turn metric, 1420.0 ms median, 191.3 s wall, 0 fallbacks, 18 retries (3-attempt tag/coherence/template gate), 0 dup sentences, 99/99 unique sentences, 1 multi-question, phrase4 repeats 113 (prior pass with templates/fallback pools: 1330.9 ms avg, 0 fallbacks, 2 retries, 167/167 unique) |
 | 100-turn live long conversation | 1455.2 ms avg, 1657.4 ms median, 346.9 s wall, 0 fallbacks, 3 retries, 0 dup/closing-Q repeats, 305/308 unique sentences |
 | Backend startup to `/health` ready | ~20-50 s recent runs |
 | GPU after warm-up | process allocated ~1500 MB (8-bit TTS + 8-bit ASR); ~0.9 GB free at startup in recent runs |
@@ -143,8 +143,7 @@ hs-embed-1 integration were calibrated with
 `tools/benchmarks/build_memory_benchmark_dataset.py` and
 `tools/benchmarks/embedding_retrieval_benchmark.py`. Historical raw result
 files and the detailed memory integration audit remain in
-`docs/HS_EMBED_BENCHMARK_RESULTS.json`, `docs/HS_EMBED_PERF_RESULTS.json` and
-`docs/HS_EMBED_AUDIT.md` (note the prompt/model updates recorded at the top of
+`docs/AUDIT_REPORT.md` (note the prompt/model updates recorded at the top of
 that audit).
 
 VAD CPU benchmark: `tools/benchmarks/vad_cpu_benchmark.py` (no CUDA init;

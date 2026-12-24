@@ -11,14 +11,42 @@ echo.
 
 where powershell >nul 2>nul
 if errorlevel 1 goto :no_powershell
+
+rem --- Node.js (auto-install LTS via winget when available) -----------------
+where node >nul 2>nul
+if not errorlevel 1 goto :node_ok
+where winget >nul 2>nul
+if errorlevel 1 goto :no_node
+echo [node] not found - installing Node.js LTS via winget...
+winget install --id OpenJS.NodeJS.LTS -e --silent --accept-source-agreements --accept-package-agreements
+if exist "%ProgramFiles%\nodejs\node.exe" set "PATH=%ProgramFiles%\nodejs;%PATH%"
 where node >nul 2>nul
 if errorlevel 1 goto :no_node
+:node_ok
 where npm >nul 2>nul
 if errorlevel 1 goto :no_node
 
 if "%HIKASHA_HOME%"=="" set "HIKASHA_HOME=%USERPROFILE%\HikashaAI"
 echo Runtime home: %HIKASHA_HOME%
 if not exist "%HIKASHA_HOME%" mkdir "%HIKASHA_HOME%" >nul 2>nul
+
+rem --- GPU / disk preflight (warnings only) ----------------------------------
+where nvidia-smi >nul 2>nul
+if errorlevel 1 (
+  echo WARNING: nvidia-smi was not found. An NVIDIA GPU with ~6 GB VRAM and a recent driver is required for local inference.
+) else (
+  nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+)
+
+rem --- Custom voice directory (optional reference recording) ----------------
+if not exist "%~dp0hikasha-voice" mkdir "%~dp0hikasha-voice" >nul 2>nul
+if not exist "%~dp0hikasha-voice\hikasha-voice.wav" (
+  echo NOTE: hikasha-voice\hikasha-voice.wav is optional. Without it Sara uses the built-in female voice.
+  echo       Put a clean 3-15 second wav of the voice you want there and restart the app to clone it.
+  if not exist "%~dp0hikasha-voice\README.txt" (
+    echo Place a clean 3-15 second mono/stereo speech recording named hikasha-voice.wav in this folder to clone that voice.^r^nWithout it, the built-in female voice is used automatically.> "%~dp0hikasha-voice\README.txt"
+  )
+)
 
 rem --- Make sure uv is available (setup.ps1 uses it for the Python venv) ---
 where uv >nul 2>nul
@@ -36,15 +64,19 @@ if errorlevel 1 (
 )
 
 echo.
-echo [1/3] Backend: Python environment, llama.cpp server, exact models...
+echo [1/4] Backend: Python environment, llama.cpp server, exact models...
 echo       (idempotent: existing venv/models are reused; first run downloads ~7 GB)
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\setup.ps1" -RuntimeHome "%HIKASHA_HOME%" %*
 if errorlevel 1 goto :fail
 
 echo.
-echo [2/3] Frontend: installing Electron/Live2D dependencies...
+echo [2/4] Frontend: installing Electron/Live2D dependencies...
 pushd "%~dp0hikasha-frontend"
-call npm.cmd ci --no-audit --no-fund
+if exist package-lock.json (
+  call npm.cmd ci --no-audit --no-fund
+) else (
+  call npm.cmd install --no-audit --no-fund
+)
 if errorlevel 1 (
   popd
   goto :fail
@@ -66,13 +98,20 @@ if not exist "node_modules\electron\dist\electron.exe" (
 )
 
 echo.
-echo [3/3] Frontend: building renderer...
+echo [3/4] Frontend: building renderer...
 call npm.cmd run build
 if errorlevel 1 (
   popd
   goto :fail
 )
 popd
+
+echo.
+echo [4/4] Verifying the installation...
+set "PYTHONUTF8=1"
+set "PYTHONPATH=%~dp0"
+"%HIKASHA_HOME%\venv\Scripts\python.exe" "%~dp0scripts\verify_install.py" --home "%HIKASHA_HOME%" --project-root "%~dp0"
+if errorlevel 1 goto :fail
 
 echo.
 echo ============================================================

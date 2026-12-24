@@ -8,43 +8,44 @@ import time
 from typing import Optional
 
 from .. import gpu_memory
-from ..emotion import emotion_payload
 from ..llm import LLMCancelled, LLMResult
-from ..speech_style import infer_speech_tag, tag_emotion_payload
+from ..speech_style import tag_emotion_payload
 from ..memory import is_recall_question
 from ..tts import split_tts_text
 from .models import ActiveTurn
 
 log = logging.getLogger("hikasha.session")
 
+# Deterministic direct-recall answers bypass the LLM, so they carry a fixed
+# avatar tag matching their content (the LLM supplies its own tag for normal
+# replies).
 _DIRECT_TAG_BY_KIND = {
-    "creator": "playful",
-    "audience": "playful",
-    "self": "warm",
-    "location": "playful",
-    "name": "warm",
-    "pet": "warm",
-    "person": "warm",
+    "creator": "teasing",
+    "audience": "teasing",
+    "self": "happy",
+    "location": "teasing",
+    "name": "teasing",
+    "identity": "teasing",
+    "pet": "teasing",
+    "person": "teasing",
     "favorite": "happy",
+    "preference": "teasing",
     "episode": "curious",
     "activity": "curious",
-    "fact": "curious",
+    "fact": "teasing",
     "job": "curious",
     "study": "curious",
     "topic": "curious",
     "summary": "curious",
-    "explicit": "curious",
+    "explicit": "sympathetic",
     "clarify": "curious",
 }
 
 
-def _direct_speech_tag(direct: dict, user_text: str) -> str:
-    """Speech tag for deterministic direct-recall answers (fits the content)."""
+def _direct_speech_tag(direct: dict, user_text: str = "") -> str:
+    """Avatar tag for deterministic direct-recall answers (no heuristics)."""
     kind = str(direct.get("kind") or "")
-    mapped = _DIRECT_TAG_BY_KIND.get(kind)
-    if mapped:
-        return mapped
-    return infer_speech_tag(str(direct.get("text") or ""), user_text)
+    return _DIRECT_TAG_BY_KIND.get(kind, "neutral")
 
 
 class ReplyPipelineMixin:

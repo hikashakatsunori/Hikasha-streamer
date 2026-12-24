@@ -896,3 +896,61 @@ user questions during this period.
   closed. Docs (README/.env.example/BACKEND_API/CONVERSATION_CONSISTENCY/
   AUDIT_REPORT §2.8/WORKLOG) updated; committing + pushing; no automation; app
   left stopped with user memories preserved.
+
+- 11:30-12:25 | **LLM-owned replies + LLM emotion tags + memory/recall + installer + docs cleanup.**
+  1) Removed all template/mood routing from `backend/brain/fallbacks.py` (deleted
+  `_FALLBACKS_BY_MOOD`, fallback pools, `_pick_varied_fallback`, `_is_down_user`,
+  `_is_serious_user`, `_DISMISSIVE_DOWN_RE`, `_BANTER_INPUT_RE`, `_AFFECTION_INPUT_RE`,
+  `_GOODNIGHT_INPUT_RE`, etc.) and deleted `brain._situation_directive`; only guards,
+  coherence, repetition/template checks and one generic LLM retry hint remain.
+  LLM gets up to 3 attempts (temp +0/+0.06/+0.12); soft style-only LLM reply kept
+  after retries or LLMError -> pipeline_error, never a canned line; fallback_used
+  always false.
+  2) LLM-driven emotion tags: 9 exposed tags (teasing/annoyed/playful/happy/excited/
+  curious/sympathetic/sad/neutral); persona+focus require exactly one leading [tag]
+  chosen by LLM for its own reply; cleanup parses/strips it; `_draw_candidates`
+  rejects missing_tag and uses tag directly; `speech_style.py` rewritten tag-only
+  (NO keyword heuristics/override); `backend/emotion.py` deleted; pipeline/core no
+  longer emit keyword user_emotion; direct recall uses fixed kind->tag mapping.
+  3) Persona rewritten/audited for contradictions: one tag only (removed stale
+  "no [tags]"), tsundere hidden love, no filter scoped to swearing/roasts + hard
+  limits, serious/sad NOT banter with explicit no-whining/lazy/mocking, one thought/
+  mood, answer ONLY last raw message, read tone yourself, memory as real memories
+  filling gaps, fresh wording/vary openings.
+  4) Memory: dedicated DB path confirmed (`HIKASHA_HOME/data/memory/memory.sqlite3`),
+  embeddings CPU/int8/hybrid/resident confirmed; prompt memory block now says real
+  memories -> connect/fill gaps, never recite/invent/contradict; fixed negative
+  preference direct recall ("do you remember what I hate?" -> pref:neg + explicit
+  fallback -> "You hate mushrooms..."); added tsundere love/care direct recall
+  ("i tolerate you more than anyone else, dumbass..."); tests for DB path/tags/
+  negative prefs/tsundere.
+  5) Long live testing: first 60-turn run after removing templates hit pipeline_error
+  at turn 12 (length gate 230/38 too strict + bigram guard too strict on repeated
+  "fuck off, you idiot"). Relaxed length 300/48 + opener/bigram thresholds and added
+  raw-trigram guard ("you're an idiot" repeats), user-echo exemption, soft LLM reply
+  retention. Second run passed: avg 1419.8ms, 10 retries, multiQ 0, unique 90/91,
+  dupSent 2, phrase4 174/phrase5 112, "you're an idiot" x8 -> added trigram guard +
+  prompt tune -> final run PASSED: avg 1590.0ms, median 1420.0ms, elapsed 95.4s, wall
+  191.3s, fallbacks 0, retries 18, dup 0, unique 99/99, multiQ 1, phrase4 113/phrase5
+  46 (prior tree: 1383.3ms avg, 2 retries, multiQ 6, 167/167 unique, phrase4 174).
+  Probe drift bugs fixed via stronger persona/focus (goodnight answered previous
+  internet msg; serious turns mocked) -> re-probe: "i'm serious." -> "okay, fine.
+  what's actually wrong? you sound like you're stuck somewhere in there. tell me."
+  [neutral]; life-wonder -> "you're actually sounding like you're stuck somewhere
+  deep inside... tell me what's actually happening." [neutral]; goodnight handled
+  directly; tags varied (neutral/annoyed/sympathetic); 0 fallbacks/0 errors/3 retries.
+  6) Installer: install.bat auto-installs Node LTS via winget if missing, GPU warn,
+  voice folder note/README (optional custom wav, builtin female fallback), uv
+  bootstrap, setup.ps1, npm ci/install + Electron check + build, new
+  scripts/verify_install.py checks all models/llama/venv/DB path/embeddings/Electron/
+  dist/Node (run: Install verification PASSED). start.bat now auto-runs install.bat
+  if venv/Electron missing; setup.ps1 final message says start.bat.
+  7) Docs cleaned/updated: README rewritten (install/start/troubleshooting/
+  architecture/memory), CONVERSATION_CONSISTENCY rewritten, AUDIT_REPORT rewritten
+  full current report, BACKEND_API patched, BENCHMARKS notes updated, stale
+  HS_EMBED_* docs deleted, this worklog appended.
+  Final validation: hermetic 10/10 PASS; precision OK; ws_control all pass; ws_e2e
+  0 errors; live tag probe 12 turns 0 fallbacks/0 errors; memory probe 7 turns all
+  recalls correct (embeddings 15/15); long60 PASS. Clean 14-fact runtime DB restored
+  after tests (14/14 embeddings, 4 local sessions, integrity ok, only memory.sqlite3);
+  backend stopped, ports 8765/8080 closed. No automation created.

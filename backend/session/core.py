@@ -10,7 +10,6 @@ from typing import Optional
 
 import numpy as np
 
-from ..emotion import user_emotion_payload
 from ..vad import SAMPLE_RATE, StreamingVAD
 from .models import (
     INPUT_SAMPLE_RATE,
@@ -445,7 +444,6 @@ class CallSession(ReplyPipelineMixin, ControlMixin):
                     "source": "voice",
                     "asr_ms": round(result.elapsed_ms, 1),
                     "audio_ms": round(audio.size * 1000.0 / SAMPLE_RATE, 1),
-                    **user_emotion_payload(result.text),
                 }
             )
             await self._run_reply(turn, result.text)

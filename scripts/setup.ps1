@@ -68,4 +68,5 @@ if (-not $SkipModels) {
 }
 
 Write-Host "`nSetup complete."
-Write-Host "Start the backend with:  powershell -ExecutionPolicy Bypass -File `"$ProjectRoot\run.ps1`" -RuntimeHome `"$RuntimeHome`""
+Write-Host "Start everything with:  $ProjectRoot\start.bat"
+Write-Host "(install.bat runs the frontend install/build and final verification afterwards.)"

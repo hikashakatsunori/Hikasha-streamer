@@ -30,13 +30,11 @@ from ..prompts import (
     FEWSHOT_EXAMPLES,
     select_fewshot_examples,
 )
-from ..speech_style import infer_speech_tag, resolve_speech_tag
 from .cleanup import _finalize_reply, parse_raw_response
 from .fallbacks import (
     _HIKASHA_THIRD_PERSON_RE,
-    _is_down_user,
-    _pick_varied_fallback,
     _reply_is_conversational,
+    _reply_is_incoherent,
     _reply_is_repetitive,
     _retry_hint,
 )
@@ -72,6 +70,24 @@ class LLMResult:
 
 class HikaBrain:
     """Async chat client for Sara via llama-server's OpenAI-compatible API."""
+
+    # Appended to every per-turn situation directive: one thought only, tied to
+    # the latest message, consistent with memory/history, fresh wording.
+    _FOCUS_DIRECTIVE = (
+        "Focus: answer ONLY the last raw message Hikasha sent (just before this context block), never an earlier "
+        "message in the history. Reply with ONE clear thought in 1-2 short sentences. Read his tone and mood "
+        "yourself and pick ONE reaction: if he is genuinely serious or down, drop the sarcasm and insults, be blunt, "
+        "honest and on his side (not sweet) - if he says he's serious, wonders what he's doing with his life, or "
+        "sounds stuck/empty/hurt, that is NOT banter: no insults, no sarcasm, no 'stop whining', take him seriously "
+        "and ask what's going on; if he is jabbing or cursing, clap back raw; if he is greeting, asking "
+        "or saying goodnight, answer that directly. Start with exactly ONE emotion tag in square brackets from "
+        "[teasing], [annoyed], [playful], [happy], [excited], [curious], [sympathetic], [sad], [neutral] that "
+        "matches your own reply and triggers your avatar - vary it, don't default to [annoyed]. Do not mix two "
+        "unrelated subjects or two moods in one reply. Recall and connect your memory notes naturally to fill gaps "
+        "and keep your story straight: never contradict what you or Hikasha said earlier or your memory notes. "
+        "Write fresh wording - no stock or template line, vary your opening word, don't start every reply with "
+        "the same word, and don't repeat a phrase, shape or insult from recent replies."
+    )
 
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
@@ -161,8 +177,11 @@ class HikaBrain:
                 )
             else:
                 blocks.append(
-                    "What you remember (use only if it naturally fits, like a friend would; never recite or mention "
-                    "this block; never invent more):\n" + mem
+                    "What you remember about Hikasha - your real memories (true and consistent facts, preferences, "
+                    "shared moments and earlier topics). Use them like an actual memory: recall and connect related "
+                    "things naturally, fill gaps when he refers to something from before, and bring up relevant "
+                    "memories when they fit. Never recite or mention this block; never invent memories beyond it; "
+                    "never contradict it:\n" + mem
                 )
         if extra_directive:
             blocks.append(extra_directive)
@@ -197,7 +216,7 @@ class HikaBrain:
             "in your reply (never 'he/him/his' or 'Hikasha is/has...'); you are 'I/me/my'. Hikasha built you; you did "
             "not build or create him or his projects. Never swap who said what: if Hikasha says 'you go first', he "
             "means YOU, Sara. Answer his latest message as yourself, follow his newest detail, never say you forgot or "
-            "ask to start over. Write plain ASCII text only: no emojis, no markdown, no asterisks, no [tag] prefix."
+            "ask to start over. Write plain ASCII text only: no emojis, no markdown, no asterisks. Start every reply with exactly ONE leading emotion tag in square brackets from the allowed list in your persona, then the spoken words."
         )
         messages: List[Dict[str, str]] = [{"role": "system", "content": sys_text}]
         fewshot_k = max(0, min(8, int(getattr(self.settings, "llm_fewshot_examples", 0) or 0)))
@@ -220,188 +239,6 @@ class HikaBrain:
         )
         return messages
 
-    @staticmethod
-    def _situation_directive(user_text: str, history: List[Dict[str, str]]) -> str:
-        """Small dynamic nudge for stuck/role-reversed turns (cache-friendly tail)."""
-        t = re.sub(r"\s+", " ", (user_text or "").strip().lower())
-        if not t:
-            return ""
-        if re.search(
-            r"\b(?:you\s+go\s+first|you\s+first|your\s+turn|you\s+start|you\s+pick|you\s+choose|"
-            r"share\s+your\s+thoughts|you\s+say\s+something(?:\s+first)?|you\s+can\s+say\s+something|"
-            r"you\s+talk\s+first)\b",
-            t,
-        ):
-            return (
-                "Hikasha is asking YOU, Sara, to talk first. Share one small simple thought or tiny thing from your "
-                "day in 1-2 short sentences. Do not ask him what's on his mind or what he wants to talk about."
-            )
-        if re.search(
-            r"\b(?:you'?re\s+(?:just\s+)?(?:saying|repeating)|same\s+thing\s+again|repeating\s+the\s+same|"
-            r"you\s+keep\s+asking|why\s+are\s+you\s+asking)\b",
-            t,
-        ):
-            return (
-                "Hikasha is annoyed that you repeated yourself or kept asking the same thing. Apologize simply, "
-                "do NOT ask a question, and share a different small thought or topic of your own."
-            )
-        if re.search(
-            r"\b(?:no,?\s*no,?\s*no|no,?\s*that'?s not|that'?s not (?:it|what i)|not what i (?:said|meant)|"
-            r"i'?m telling you|the (?:song|game|movie|show|book|band|artist)\s+name\s+is|"
-            r"the name (?:of the (?:song|game|movie|show|book)\s+)?is|it'?s called|you mean the\b|"
-            r"do you know (?:that|this|the) song|i (?:just )?told you)\b",
-            t,
-        ):
-            return (
-                "Hikasha is correcting you or giving you a name or detail. Accept his exact words right away and "
-                "use that name or detail in one short sentence. If you do not know the song or thing he named, "
-                "say so simply instead of guessing another title. Do not argue and do not ask him to repeat it."
-            )
-        if re.search(
-            r"\b(?:what are you talking about|why are you confused|before you (?:wake|sleep)|"
-            r"you were (?:cooking|making|doing|saying|just)|we were (?:in the middle of|just)|"
-            r"you (?:forgot|keep forgetting)|stop forgetting)\b",
-            t,
-        ):
-            return (
-                "Hikasha is pointing out that you lost the thread. Do not say you forgot, do not blame your "
-                "brain, and do not ask him to start over; just continue naturally from what you two were already "
-                "doing, using his latest detail."
-            )
-        if re.search(r"\bremember\s+(?:that\s+)?you\b", t):
-            return (
-                "Hikasha is reminding YOU, Sara, of something YOU did or something about you. Acknowledge it as "
-                "your own memory in first person ('I' / 'my') and react naturally in one or two short sentences. "
-                "Do not attribute it to Hikasha and do not ask him if he did it."
-            )
-        if re.search(
-            r"\b(?:that time we|remember when we|the time we|last (?:week|month|weekend|night|year) we|"
-            r"we (?:went|did|had|got|saw|watched|ate|met)\b[^.!?]{0,50}\b"
-            r"(?:last (?:week|month|weekend|night|year)|yesterday|ago))\b",
-            t,
-        ):
-            return (
-                "Hikasha is mentioning a past shared event. Only agree if it is really in your memory notes or "
-                "in this conversation; if it is not, do not pretend to remember and do not invent any details. "
-                "Say simply that you don't remember that and let him tell you about it."
-            )
-        if _is_down_user(t) or re.search(r"\b(?:i'?m|i am)\s+serious\b|\bi mean it\b", t):
-            return (
-                "Hikasha is going through something heavy, is really tired, or is being serious. Drop the teasing and "
-                "sarcasm completely and be on his side: blunt, honest and steady in 1-2 short sentences, like a close "
-                "friend who actually has his back. Do NOT mock him, call him pathetic, say he is overthinking, or give "
-                "tough love. Do NOT get sweet, gushy, gentle or therapist-like either; keep it platonic, with no therapy "
-                "cliches, no flirty or physical offers, and no lecture. Don't try to fix everything; just take him "
-                "seriously and ask what happened."
-            )
-        if re.search(r"\b(?:i'?m (?:just )?joking|just kidding|kidding|i'?m messing with you|i'?m playing)\b", t) and len(t) < 70:
-            return (
-                "Hikasha is making clear he's just joking. Don't get dramatic, insecure or apologetic, and don't say "
-                "you were scared he'd leave. Stay unbothered and dry: one short sarcastic, rude or deadpan line back."
-            )
-        if re.search(
-            r"\b(?:i\s+appreciate\s+you|love\s+(?:you|u)|you'?re\s+the\s+best|thank(?:s| you)\s+(?:for\s+listening\s+)?sara|"
-            r"you'?re\s+my\s+best\s+friend|say\s+it\s+(?:properly|like\s+you\s+mean\s+it|then))\b",
-            t,
-        ):
-            return (
-                "Hikasha is being soft - he's just being nice, not flirting. Reply like a normal, dry friend in 1-2 "
-                "short sentences. Do NOT gush, do NOT use a canned 'fine, i love you too' / 'fine, i appreciate you "
-                "too' formula, do NOT say 'we're just friends' or 'thanks for the love', and don't make a speech. If "
-                "he says he loves or appreciates you, say it back in a few flat words with a short blunt jab, or "
-                "deflect with dry sarcasm. If he pushes you to say it properly, answer with a short plain 'love you "
-                "too' or 'appreciate you too' plus at most one jab, then stop. No blushing, no heart-racing, no "
-                "physical offers, no pet names, and don't reuse a line you already used."
-            )
-        if re.search(
-            r"\b(?:you'?re|you\s+are)\s+(?:so\s+|such\s+|kinda\s+|kind\s+of\s+|really\s+|just\s+|being\s+)?"
-            r"(?:dumb|stupid|silly|clueless|weird|annoying|an?\s+idiot|an?\s+asshole|a\s+dumbass|a\s+bitch|a\s+jerk|"
-            r"a\s+bastard|a\s+dork|a\s+nerd|a\s+clown|hopeless|insufferable)\b|"
-            r"\b(?:dumbass|idiot|asshole|bastard|bitch|shut\s+(?:the\s+fuck\s+)?up|shut\s+it|stfu|you\s+suck|"
-            r"fuck\s+(?:you|u|off)|piss\s+off|screw\s+(?:you|u)|i\s+(?:fucking\s+)?hate\s+(?:you|u|ya)|"
-            r"i'?m\s+blocking\s+you|you'?re\s+blocked)\b",
-            t,
-        ):
-            return (
-                "Hikasha is jabbing at you or cursing at you. Clap back raw: do NOT apologize, do NOT act hurt, don't "
-                "be cute or playful, and do NOT say 'fine, i hate you too' or start with 'fine,'. Hit him with your "
-                "own short, rude, harsh, sarcastic line - strong language and insults are fine (fuck, shit, hell, "
-                "dumbass, asshole, shut the fuck up, i fucking hate you too). Keep it unbothered, not dark or "
-                "self-hating, and don't bring up his stress or feelings. No threats of violence, no throwing things "
-                "and no screaming rants - just cold, cutting lines. Don't force 'idiot' or 'loser' into it and "
-                "don't just parrot his own insult back - a raw one-liner is better. If he seems truly upset, drop it "
-                "and be blunt on his side instead."
-            )
-        low_markers = bool(
-            re.search(
-                r"\b(?:i\s+don'?t\s+know|idk|nothing\s+much|not\s+much|nothing\s+to\s+(?:talk|say)|"
-                r"don'?t\s+have\s+anything|don'?t\s+think\s+i\s+have\s+anything|i\s+have\s+nothing|"
-                r"empty\s+(?:brain|mind)|mind\s+(?:is|feels)\s+(?:blank|empty)|nothing\s+comes\s+to\s+mind|"
-                r"i\s+want\s+to\s+talk|here\s+to\s+chat|just\s+chilling|enjoying\s+life)\b",
-                t,
-            )
-        )
-        content_words = [
-            w for w in re.findall(r"[a-z0-9']+", t)
-            if len(w) >= 3 and w not in {
-                "the", "and", "but", "you", "your", "for", "with", "that", "this", "have", "like",
-                "just", "really", "its", "it's", "are", "was", "not", "now", "well", "okay",
-                "hi", "hey", "hello", "good", "there", "here", "can", "could", "would", "should",
-                "about", "what's", "whats", "don't", "dont", "think", "know", "anything", "something",
-                "hmm", "hm", "uh", "um", "huh", "lol", "lmao", "lmfao", "bro", "dude", "wow", "yeah",
-                "yes", "yep", "no", "nah", "ok", "cool", "nice", "sure", "right", "true", "same",
-                "fair", "alright", "oh", "ah", "haha", "hehe", "yooo", "yo", "whattt",
-            }
-        ]
-        is_greeting = bool(
-            re.match(
-                r"^(?:hey|hi|hello|yo+|good\s+(?:morning|evening|night)|"
-                r"you\s+(?:good|ok|okay|alright|there)|how\s+are\s+you|how'?s\s+it\s+going|what'?s\s+up)\b",
-                t,
-            )
-        )
-        is_question = t.endswith("?") or bool(
-            re.match(r"^(?:what|why|how|who|where|when|which|do|did|does|can|could|would|are|is|will)\b", t)
-        )
-        if low_markers or (
-            not is_greeting
-            and not is_question
-            and not _is_down_user(t)
-            and not re.search(r"\d", t)
-            and len(content_words) == 0
-        ):
-            topics = [
-                "a drink or snack you like",
-                "a song or movie",
-                "the weather outside",
-                "something weird or funny that happened to you",
-                "a small plan for later",
-            ]
-            pick = topics[sum(ord(c) for c in t) % len(topics)]
-            return (
-                "Hikasha has little or nothing to talk about right now. Do not ask a question like 'what's on your "
-                "mind?' or 'what do you want to talk about?'. Take the lead: share one simple thought about "
-                f"{pick} in 1-2 short sentences. Do not reuse a topic or phrase you already used in your recent replies."
-            )
-        # If the last two assistant turns asked the same generic question,
-        # nudge away from interrogating him again.
-        recent = [str(m.get("content") or "") for m in history[-6:] if m.get("role") == "assistant"]
-        if len(recent) >= 2 and all(
-            re.search(r"\b(?:what'?s\s+on\s+your\s+mind|what\s+do\s+you\s+want\s+to\s+talk\s+about)\b", r.lower())
-            for r in recent[-2:]
-        ):
-            return (
-                "You already asked him what he wants to talk about. Do not ask that again: say something small "
-                "about yourself or pick a simple topic instead."
-            )
-        if is_question:
-            return (
-                "Hikasha just asked you a question. Answer it first in your own simple words in one short sentence, "
-                "then add a small thought if you want. Do not dodge the question or just say 'okay'."
-            )
-        return ""
-
-    # ------------------------------------------------------------- inference
     async def _generate_plan(self, user_text: str, cancel_event: Optional[threading.Event]) -> str:
         """Generate the private 3-line plan shown only when Thinking is ON."""
         if cancel_event is not None and cancel_event.is_set():
@@ -546,7 +383,6 @@ class HikaBrain:
         """Draw ``len(offsets)`` replies; clean + validate each."""
         cands: List[dict] = []
         last_raw = ""
-        recent_tags = list(self._recent_tags)
         for off in offsets:
             raw_i, first_i, tokens_i, finish_i = await self._generate_once(
                 messages, base_temp + off, cancel_event, None, grammar
@@ -557,13 +393,16 @@ class HikaBrain:
             clean_i, _thought, info_i = parse_raw_response(raw_i, context_text=context)
             if not clean_i:
                 continue
-            raw_tag = str(info_i.get("tag") or "")
-            tag = resolve_speech_tag(raw_tag, clean_i, user_text, avoid=recent_tags)
+            tag = str(info_i.get("tag") or "")
             reject_reason = ""
             if not _reply_is_conversational(clean_i, user_text, context):
                 reject_reason = "unusable"
+            elif not tag:
+                reject_reason = "missing_tag"
             elif _HIKASHA_THIRD_PERSON_RE.search(clean_i):
                 reject_reason = "third_person"
+            elif _reply_is_incoherent(clean_i, user_text, context):
+                reject_reason = "incoherent"
             elif _reply_is_repetitive(clean_i, recent_assistants, user_text):
                 reject_reason = "repetitive"
             valid = not reject_reason
@@ -593,7 +432,11 @@ class HikaBrain:
                 continue
             if not _reply_is_conversational(reply, user_text, context_text):
                 continue
+            if not c.get("tag"):
+                continue
             if not recall_mode and _HIKASHA_THIRD_PERSON_RE.search(reply):
+                continue
+            if _reply_is_incoherent(reply, user_text, context_text):
                 continue
             return c
         return None
@@ -659,11 +502,12 @@ class HikaBrain:
         recent_assistants: List[str],
         situation_directive: str = "",
     ) -> Tuple[Optional[dict], str, int]:
-        """Run up to two candidate draws; returns (best candidate, last raw, attempts)."""
+        """Run up to three LLM attempts; returns (best candidate, last raw, attempts)."""
         best: Optional[dict] = None
         last_raw = ""
         attempt = 0
-        for attempt in range(1, 3):
+        soft_best: Optional[dict] = None
+        for attempt in range(1, 4):
             if cancel_event is not None and cancel_event.is_set():
                 raise LLMCancelled()
             if attempt == 1:
@@ -680,7 +524,7 @@ class HikaBrain:
                     thinking=thinking,
                     extra_directive=retry_extra,
                 )
-                retry_add = 0.06
+                retry_add = 0.06 * (attempt - 1)
             cands, last_raw = await self._draw_candidates(
                 messages=attempt_messages,
                 base_temp=base_temp + retry_add,
@@ -695,6 +539,21 @@ class HikaBrain:
             best = self._best_candidate(cands, user_text, recall_mode, context_text=context)
             if best is not None:
                 break
+            # Keep the LLM's own reply as a soft last resort when it only failed
+            # a style check (slightly long / repeated wording) - never replace
+            # it with a predefined template, and never accept role/tag/safety
+            # failures.
+            for c in cands:
+                if (
+                    c.get("valid") is False
+                    and c.get("reject_reason") in ("incoherent", "repetitive")
+                    and c.get("tag")
+                    and _reply_is_conversational(c.get("reply") or "", user_text, context)
+                    and (recall_mode or not _HIKASHA_THIRD_PERSON_RE.search(c.get("reply") or ""))
+                ):
+                    if soft_best is None or c.get("reject_reason") == "incoherent":
+                        soft_best = c
+                    break
             reasons = [c.get("reject_reason") or "other" for c in cands] or ["empty"]
             log.warning(
                 "Sara attempt %d produced no usable candidate (reasons=%s, raw_chars=%d, raw=%r); retrying",
@@ -703,6 +562,9 @@ class HikaBrain:
                 len(last_raw),
                 last_raw[:160],
             )
+        if best is None and soft_best is not None:
+            log.warning("Using the LLM's soft-rejected reply after retries (reason=%s)", soft_best.get("reject_reason"))
+            best = soft_best
         return best, last_raw, attempt
 
     async def _generate_streaming(
@@ -743,23 +605,16 @@ class HikaBrain:
             recent_assistants=recent_assistants,
             situation_directive=situation_directive,
         )
+        if best is None:
+            raise LLMError("Sara could not produce a usable tagged reply after retries")
+        reply = best["reply"]
+        raw = best["raw"]
+        info = best["info"]
+        speech_tag = best["tag"]
+        first_reply_ms = best["first_reply_ms"]
+        tokens_predicted = best["tokens_predicted"]
+        finish_reason = best["finish_reason"]
         fallback_used = False
-        if best is not None:
-            reply = best["reply"]
-            raw = best["raw"]
-            info = best["info"]
-            speech_tag = best["tag"]
-            first_reply_ms = best["first_reply_ms"]
-            tokens_predicted = best["tokens_predicted"]
-            finish_reason = best["finish_reason"]
-        else:
-            fallback_used = True
-            reply = _pick_varied_fallback(recent_assistants, user_text)
-            speech_tag = infer_speech_tag(reply, user_text, avoid=list(self._recent_tags))
-            info = {"dropped_sentences": 0}
-            first_reply_ms = None
-            tokens_predicted = None
-            finish_reason = None
 
         first_sentence_ms: Optional[float] = None
         emitted: List[str] = []
@@ -807,7 +662,7 @@ class HikaBrain:
         on_style: Optional[Callable[[str], None]] = None,
     ) -> LLMResult:
         """Generate a cleaned Sara reply (plain text; emotion label is inferred)."""
-        situation_directive = self._situation_directive(user_text, history)
+        situation_directive = self._FOCUS_DIRECTIVE if (user_text or "").strip() else ""
         base_messages = self.build_messages(
             history,
             user_text,
@@ -874,23 +729,16 @@ class HikaBrain:
             recent_assistants=recent_assistants,
             situation_directive=situation_directive,
         )
+        if best is None:
+            raise LLMError("Sara could not produce a usable tagged reply after retries")
+        reply = best["reply"]
+        raw = best["raw"]
+        info = best["info"]
+        speech_tag = best["tag"]
+        first_reply_ms = best["first_reply_ms"]
+        tokens_predicted = best["tokens_predicted"]
+        finish_reason = best["finish_reason"]
         fallback_used = False
-        if best is not None:
-            reply = best["reply"]
-            raw = best["raw"]
-            info = best["info"]
-            speech_tag = best["tag"]
-            first_reply_ms = best["first_reply_ms"]
-            tokens_predicted = best["tokens_predicted"]
-            finish_reason = best["finish_reason"]
-        else:
-            reply = _pick_varied_fallback(recent_assistants, user_text)
-            fallback_used = True
-            speech_tag = infer_speech_tag(reply, user_text, avoid=list(self._recent_tags))
-            info = {"dropped_sentences": 0}
-            first_reply_ms = None
-            tokens_predicted = None
-            finish_reason = None
         if on_token is not None:
             try:
                 on_token(reply)
