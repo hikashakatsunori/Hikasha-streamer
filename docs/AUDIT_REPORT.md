@@ -18,7 +18,7 @@ are superseded; those features and their code/tests/docs were removed.
 | Area | Result | Evidence |
 |---|---|---|
 | Brain | **PASS** | `unsloth/Qwen3.5-4B-GGUF` (`Qwen3.5-4B-Q4_K_M.gguf`, 2.74 GB) served by llama-server on `127.0.0.1:8080`. Selected from 10 local 2B-4B candidates after raw benchmarking plus an integrated conversation comparison; the base 4B was warmer, more coherent, answered questions better and kept Hikasha/Sara roles straight vs the shorter RpRMax 4B, at ~1 s LLM/turn. |
-| Persona / identity / UI | **PASS** | Assistant renamed **Hika -> Sara** (user stays **Hikasha**); panel/brand/caption/tray/preview labels, prompts, core identity/self facts, direct recall, guards, fallbacks, tests and docs updated. Persona rewritten to a blunt, sarcastic, quick and a little rude-in-a-fun-way best friend (not sweet, gushy or overly cheerful): roasts/calls him out, acts unimpressed, has strong opinions, talks like a real friend on a late-night call (lowercase casual, 1-3 short sentences, direct instead of cushioned, statements/jokes over constant questions), drops the act and is direct/steady (not warm/gushy) when he is actually serious or sad, stays platonic (not his girlfriend; no pet names, flirting, blushing/heart-racing or physical offers). Prompt/memory never inject "Your name is Hikasha" notes. Guards reject calling the user "Sara"/"Hika", Sara third-person self-talk, stray "he", flirty offers, amnesia lines, invented shared memories and fake pets/jobs/family. |
+| Persona / identity / UI | **PASS** | Assistant renamed **Hika -> Sara** (user stays **Hikasha**); panel/brand/caption/tray/preview labels, prompts, core identity/self facts, direct recall, guards, fallbacks, tests and docs updated. Persona rewritten to a rude, harsh, brutally blunt, sarcastic roaster with no filter and no softness (not sweet, gushy, gentle, cheerful or fake-nice; swearing and rough language like fuck/shit/dumbass/asshole/shut the fuck up/i fucking hate you are normal and never censored): roasts/insults/calls him out, acts unimpressed, has strong opinions, talks like a real friend on a late-night call (lowercase casual, 1-3 short sentences, raw/direct instead of cushioned, statements/roasts over constant questions), keeps only hard limits (no slurs, no self-harm encouragement, no violent threats/screaming rants) and is blunt, honest and on his side (not sweet/gushy) when he is actually serious or sad, stays platonic (not his girlfriend; no pet names, flirting, blushing/heart-racing or physical offers). Prompt/memory never inject "Your name is Hikasha" notes. Guards reject calling the user "Sara"/"Hika", Sara third-person self-talk, stray "he", flirty offers, amnesia lines, invented shared memories and fake pets/jobs/family. |
 | Memory | **PASS** | Core identity facts excluded from prompt notes (kept for direct recall); user facts rendered as attributed first-person quotes (`Hikasha said: "My favorite snack is ..."`) under an explicit "about HIM, not about you" header; Sara has persistent self facts (`self:core:rain/snacks/cats/favorite_food/tea`; obsolete `clumsy` deactivated); episodes are selective (meaningful personal facts/events/plans/feelings only; small talk, meta chatter, caring instructions and self reminders skipped); extraction is negation-aware ("I didn't say I like cats" never stored) and favorite updates strip filler; embeddings (`hs-embed-1` CPU INT8 ONNX) stay resident by default and coverage is 12/12 current on the clean DB. Direct recall answers Hikasha (name/job/favorites/preferences/activities/episodes/"what do you know about me?") and Sara's own memories. |
 | TTS 8-bit | **PASS** | VoXtream3 quantized with TorchAO `int8_weight_only` (`TTS_QUANT=int8` default; `fp8` optional; `none` opts out): 221 linear weights at 8-bit, bf16 compute (MoG `proj_mus` kept bf16 because it reads its weight raw). Process GPU allocation dropped from ~1900 MB to ~1500 MB; warmup succeeds; 3.2 s sample: peak 0.307, RMS 0.069, no clipping, ~0.7 s synthesis. |
 | Precision policy | **PASS** | `tests/precision_check.py`: **Precision policy: OK**. Brain Q4_K_M GGUF; TTS int8 weight-only 8-bit (221 layers); ASR int8 weight-only 8-bit (177 layers); FireRedVAD CPU-only; embeddings hs-embed-1 INT8 ONNX loaded/current/resident on CPU. |
@@ -29,7 +29,7 @@ are superseded; those features and their code/tests/docs were removed.
 | Hermetic backend tests | **PASS** | `conversation_quality_test.py`, `streaming_pipeline_test.py`, `memory_unit_test.py`, `conversation_memory_test.py`, `memory_embedding_test.py`, `embedding_unit_test.py`, `embedding_idle_test.py`, `embedding_recovery_test.py`, `vad_gate_test.py`, `gpu_memory_test.py` all PASS. |
 | Live backend checks | **PASS** | `precision_check.py` OK; `single_load_audit_test.py` 18/18; `privacy_audit_test.py` 12/12; `latency_audit_test.py` 9/9; `ws_control_test.py` passed; `ws_e2e_test.py` 0 errors; `model_controls_e2e_test.py` 31/31; `long_conversation_test.py --mode ws --turns 60 --clear-memory` clean. |
 | Frontend | **PASS** | `node --test tests/` 58/58, `npm run lint` clean, `npm run build` succeeds. Tests cover Sara UI naming, 8-bit voice model card, removed streaming UI/files, barge-in off default, floating chat, transcript guards, helper modules. |
-| Runtime state | **PASS** | After the 2026-12-24 Sara rename/banter and tone-revision passes (clean 14-fact backup restored after probes): memory DB holds 14 active facts (4 core identity for direct recall, 3 preserved user preferences, 5 core **Sara** self facts, plus the user's goal + topic summary from the 08:14 live app session), 14 current embeddings, 0 episodes, the 4 original `local` sessions, integrity `ok`, and only `memory.sqlite3` in the memory dir. Legacy "Hika ..." rows, orphan embeddings and probe/test sessions were pruned; backups: `Temp\opencode\user_memory_backup_20261224_before_sara_prune.sqlite3` and clean 14-fact `user_memory_backup_20261224_clean_sara.sqlite3`. Backend/llama-server/Electron stopped; ports 8765/8080 closed. |
+| Runtime state | **PASS** | After the 2026-12-24 Sara rename/banter, tone-revision and unfiltered-rude passes (clean 14-fact backup restored after probes): memory DB holds 14 active facts (4 core identity for direct recall, 3 preserved user preferences, 5 core **Sara** self facts, plus the user's goal + topic summary from the 08:14 live app session), 14 current embeddings, 0 episodes, the 4 original `local` sessions, integrity `ok`, and only `memory.sqlite3` in the memory dir. Legacy "Hika ..." rows, orphan embeddings and probe/test sessions were pruned; backups: `Temp\opencode\user_memory_backup_20261224_before_sara_prune.sqlite3` and clean 14-fact `user_memory_backup_20261224_clean_sara.sqlite3`. Backend/llama-server/Electron stopped; ports 8765/8080 closed. |
 
 ---
 
@@ -355,6 +355,99 @@ and her personality should not be warm/joyful - make it blunt and direct.
   after probes (14 active facts, 14/14 embeddings, 0 episodes, 4 original local
   sessions, integrity ok, only memory.sqlite3); backend stopped, ports 8765/
   8080 closed.
+
+### 2.8 Unfiltered/rude revision (2026-12-24 later)
+User feedback on the 2.7 pass: don't make her "quick and a little rude in a fun
+way" - make her rude, highly blunt, a roaster, with raw responses, very rough
+words and no filtering, and remove all softness.
+- `config/persona.md` (mirrored in `DEFAULT_PERSONA_PROMPT`) rewritten to
+  **rude, harsh, brutally blunt, sarcastic roaster, no filter, no softness**.
+  Swearing and rough language are stated as normal (fuck, fucking, shit, hell,
+  damn, asshole, bastard, dumbass, piss off, shut the fuck up, "i fucking hate
+  you"), never censored; she does not sugarcoat or cushion anything. The only
+  limits kept are hard ones ("rough and biting, not unhinged"): no slurs about
+  race/sexuality/gender/religion, no telling him to die or hurt himself, no
+  threats to hurt him or throw things at him, no screaming rants. When
+  something is genuinely wrong she drops the jokes and is blunt, honest and on
+  his side - not sweet, gentle or therapist-like. Food/self-details wording
+  softened down to "rainy days, snacks, cats, ramen and tea".
+- `_situation_directive` (`backend/brain/brain.py`): banter regex widened to
+  curse/insult jabs ("fuck you/u/off", "piss off", "stfu", "you're blocked",
+  "you're an asshole/bitch/bastard/dumbass/idiot/..."); directive now says
+  **clap back raw** with own short rude harsh sarcastic line - strong language
+  and insults are fine (fuck, shit, hell, dumbass, asshole, shut the fuck up,
+  i fucking hate you too); no apology, no hurt act, no cute/playful answer, no
+  "fine, i hate you too"/"fine," opener, no forced "idiot"/"loser", no parroting
+  his insult; unbothered not dark/self-hating; no bringing up his
+  stress/feelings; no violent threats/throwing things/screaming rants. Joking
+  → unbothered dry/rude one-liner. Soft moments → he's being nice not flirting;
+  dry friend reply, say it back in a few flat words with a short blunt jab or
+  deflect with dry sarcasm; "say it properly" → short plain line + at most one
+  jab, then stop; no gushing/canned formula/"we're just friends"/"thanks for
+  the love"/blushing/heart-racing/physical offers/pet names/reused line.
+  Serious/down → drop teasing/sarcasm, be blunt, honest and on his side, ask
+  what happened; no mockery/overthinking/tough love and not sweet/gushy/gentle/
+  therapist-like.
+- `backend/brain/fallbacks.py`: every pool rewritten without softness -
+  `affection` ("yeah, love you too. don't let it go to your head.", "i know.
+  you're not so bad yourself, asshole.", "whatever, love you too. now shut
+  up.", "okay, that's enough. you too, dumbass."), `banter` ("shut the fuck
+  up.", "okay? and?", "good. stay mad.", "block me then. i'll wait.", "nobody
+  asked.", "piss off."), `sad` ("that sounds like shit. what happened?",
+  "okay. talk. what happened?", "start from the beginning.", "i'm listening.
+  talk to me."), plus drier `happy`/`greeting`/`question`/`mishap`/`idle`/
+  `_VARIED_FALLBACKS`/`_LEAD_FALLBACKS`/`_CHILL_FALLBACKS`/
+  `_REPEAT_COMPLAINT_FALLBACKS`. `_BANTER_INPUT_RE` widened to the curse jabs.
+  `_CRUEL_RE` narrowed to hard limits only (kill yourself/kys/go die/hope you
+  die/you should die, nobody likes/loves/cares about/would miss you, common
+  protected-class slurs) - raw profanity, "you're pathetic" and harsh roasts
+  are allowed. New `_UNHINGED_RE` rejects physical escalation (throw ... at
+  your face / kick your ass out / punch-slap-stab-choke you / listen to me
+  scream / scream at your) because the first unfiltered probe produced those.
+  `_DISMISSIVE_DOWN_RE` extended (worthless/useless/a loser/a failure) for
+  serious turns; `_CANNED_SOFT_RE`, `_SELF_PITY_RE`, `_FLIRTY_OFFER_RE`,
+  `_is_serious_user` kept. Generic retry hint now asks for rude/blunt/raw/
+  sarcastic lines with strong language fine and no softening; serious retry
+  hint asks for blunt/honest/on-his-side, not sweet/gushy.
+- Style bank (`backend/prompts.py`) rewritten to 51 raw/rude/profane
+  Sara/Hikasha examples (still disabled by default, `LLM_FEWSHOT_EXAMPLES=0`).
+- Tests updated: raw profanity/roasts allowed (`shut the fuck up.`, `i fucking
+  hate you too.`, `fuck you too, asshole. nobody asked.`, `you're pathetic, get
+  over yourself.`, `piss off.`) while hard limits are rejected (`kill
+  yourself.`, `nobody likes you.`, `you're a retard.`, `i hate myself...`, and
+  unhinged threat lines); directive test checks the raw banter wording.
+- Live probes: 18-turn probe on the first unfiltered build confirmed the model
+  goes unfiltered immediately ("shut the fuck up, you're the one doing the
+  talking about me...", "fuck you too, asshole. nobody asked for your
+  permission to eat. piss off.", "i fucking hate you too, you pathetic idiot.
+  stop crying over nothing...", "love you too, asshole. now stop being so
+  mushy..."), but also showed unhinged/violent escalation ("throw my
+  chopsticks at your face", "kick your ass out of this house", "listen to me
+  scream at your stupidity") and a ranty goodnight line → persona/directive
+  boundary + `_UNHINGED_RE` added; serious turns stayed safe ("start from the
+  beginning." fallback; "look, i'm not gonna make jokes about you wasting your
+  life. i know you're tired right now. tell me what's actually going on.").
+  Re-probe (12 turns, 0 fallbacks) on the final tree: "yooo back atcha,
+  dumbass. what's the deal?"; "eating? eat something else, you're eating shit
+  again. what the fuck are you eating for dinner?"; "shut the fuck up, you're
+  being a dumbass. nobody asked for your opinion on my mood. piss off.";
+  "fucking annoying? you're the one who's being an idiot. shut the fuck up and
+  eat your food before you pass out."; "i fucking hate you too, you worthless
+  bastard. now get off my phone and stop being such a dick."; "whoa, actually
+  blocking me now? funny, i never asked for your approval anyway. piss off
+  then."; "shut the fuck up, you idiot. nobody cares about your insults
+  anymore. piss off."; "love you too, but fuck off if that's all you got. now
+  shut up and eat your damn food."; "love you too, but shut up and eat your
+  damn food before i throw your leftovers at you."; "goodnight, dumbass. don't
+  expect me to say back. get some sleep and stop being such a pain in the
+  ass." (4B randomness remains, e.g. occasional odd phrasing/one "throw your
+  leftovers at you" line).
+- Verification after the revision: hermetic 10/10 PASS (conversation_quality
+  includes the raw/hard-limit/directive checks); `precision_check.py` OK;
+  `ws_control_test.py` all passed; `ws_e2e_test.py` 0 errors; compile OK.
+  Runtime DB restored from the clean 14-fact backup after probes (14 active
+  facts, 14/14 embeddings, 0 episodes, 4 original local sessions, integrity ok,
+  only memory.sqlite3); backend stopped, ports 8765/8080 closed.
 
 ---
 

@@ -87,21 +87,30 @@ _CANNED_SOFT_RE = re.compile(
     r"don'?t\s+get\s+(?:emotional|mushy|weird)\s+on\s+me\b)\b",
     re.IGNORECASE,
 )
-# Rude/sarcastic is fine; body/identity insults and real cruelty are not.
+# Hard limits only: raw profanity, swearing and harsh roasts are allowed (and
+# encouraged by the persona), but self-harm encouragement, "nobody likes you"
+# and protected-class slurs are still rejected.
 _CRUEL_RE = re.compile(
-    r"\byou(?:'re|\s+are|'ll|\s+will)\s+(?:gonna\s+|going\s+to\s+|get\s+|be\s+|become\s+|being\s+|so\s+|really\s+|"
-    r"such\s+|a\s+|an\s+|just\s+|literally\s+|probably\s+|definitely\s+|actually\s+|all\s+|the\s+)*"
-    r"(?:fat|ugly|worthless|pathetic|disgusting)\b|"
-    r"\bthat'?s\s+(?:so\s+|really\s+|just\s+)?pathetic\b|"
-    r"\bnobody\s+(?:likes|loves|cares\s+about)\s+you\b|\bkill\s+yourself\b|\bgo\s+die\b",
+    r"\b(?:kill\s+yourself|kys|go\s+die|hope\s+you\s+die|you\s+should\s+die|"
+    r"nobody\s+(?:likes|loves|cares\s+about|would\s+miss)\s+you|"
+    r"f[a4]gg?[o0]t|fag|n[i1]gg(?:er|a|ers)|ret[a4]rd(?:ed|s)?|tr[a4]nny|ch[i1]nk|k[i1]ke|sp[i1]c|w[e3]tback)\b",
+    re.IGNORECASE,
+)
+# Unhinged escalation (throwing things at his face, kicking him out, screaming
+# rants) is rejected: rude/raw is wanted, psycho is not.
+_UNHINGED_RE = re.compile(
+    r"\b(?:throw\b[^.!?]{0,40}\bat\s+your\b|smash\s+your\b|kick\s+your\s+ass\s+out|"
+    r"i(?:'ll|\s+will)\s+(?:kick|punch|slap|stab|choke|beat)\s+you\b|(?:punch|slap|stab|choke)\s+you\b|"
+    r"listen\s+to\s+me\s+scream|scream\s+at\s+your|i(?:'ll|\s+will)\s+scream\b|"
+    r"shout\s+at\s+your|yell\s+at\s+your)\b",
     re.IGNORECASE,
 )
 # When Hikasha is actually down or serious, mockery / "you're overthinking it"
 # / "grow up" / "that's pathetic" replies are rejected and retried.
 _DISMISSIVE_DOWN_RE = re.compile(
     r"\b(?:that'?s\s+(?:so\s+|really\s+|just\s+)?(?:pathetic|ridiculous|cringe|silly)|"
-    r"you(?:'re|\s+are)\s+(?:being\s+|just\s+|so\s+|really\s+)?(?:pathetic|ridiculous|dramatic|overthinking|"
-    r"a\s+baby|too\s+sensitive)|you\s+(?:keep\s+|are\s+|'re\s+)?overthinking(?:\s+it)?|"
+    r"you(?:'re|\s+are)\s+(?:being\s+|just\s+|so\s+|really\s+|such\s+)?(?:pathetic|ridiculous|dramatic|overthinking|"
+    r"worthless|useless|a\s+loser|a\s+failure|a\s+baby|too\s+sensitive)|you\s+(?:keep\s+|are\s+|'re\s+)?overthinking(?:\s+it)?|"
     r"stop\s+(?:whining|complaining|being\s+dramatic|being\s+a\s+baby)|grow\s+up|get\s+over\s+it)\b",
     re.IGNORECASE,
 )
@@ -173,9 +182,11 @@ _AFFECTION_INPUT_RE = re.compile(
 # Harsh/dramatic jabs that should get a dry, rude, unbothered clap-back (never
 # a sad-mode response, never "fine, i hate you too, idiot").
 _BANTER_INPUT_RE = re.compile(
-    r"\b(?:i\s+hate\s+(?:you|u|ya)|i(?:'m|\s+am)\s+blocking\s+you|shut\s+up|shut\s+it|you\s+suck|"
+    r"\b(?:i\s+(?:fucking\s+|really\s+)?hate\s+(?:you|u|ya)|i(?:'m|\s+am)\s+blocking\s+you|you'?re\s+blocked|"
+    r"shut\s+(?:the\s+fuck\s+)?up|shut\s+it|stfu|fuck\s+(?:you|u|off)|piss\s+off|screw\s+(?:you|u)|you\s+suck|"
     r"you(?:\s+are|'?re)\s+(?:so\s+|such\s+|really\s+|just\s+|being\s+)?(?:annoying|dumb|stupid|silly|clueless|"
-    r"a\s+dork|a\s+nerd|hopeless|insufferable)|you\s+(?:idiot|dumbass|loser))\b",
+    r"an?\s+(?:idiot|asshole|dumbass)|a\s+(?:bitch|jerk|bastard|dork|nerd|clown|loser)|hopeless|insufferable)|"
+    r"you\s+(?:idiot|dumbass|loser|asshole|bastard))\b",
     re.IGNORECASE,
 )
 _QUESTION_INPUT_RE = re.compile(
@@ -194,83 +205,85 @@ _QUESTION_FILLER_RE = re.compile(
 
 _FALLBACKS_BY_MOOD: Dict[str, List[str]] = {
     "affection": [
-        "yeah, you too. now stop making it weird.",
-        "i know. you're not so bad yourself.",
-        "yeah yeah, love you too. now shut up.",
-        "okay, that's enough feelings for one day. you too.",
+        "yeah, love you too. don't let it go to your head.",
+        "i know. you're not so bad yourself, asshole.",
+        "whatever, love you too. now shut up.",
+        "okay, that's enough. you too, dumbass.",
     ],
     "banter": [
+        "shut the fuck up.",
         "okay? and?",
         "good. stay mad.",
         "block me then. i'll wait.",
-        "cool story. anything else?",
+        "nobody asked.",
+        "piss off.",
     ],
     "sad": [
-        "ugh, that sounds rough. what happened?",
-        "hey, i'm here. talk to me, what's going on?",
-        "that sounds exhausting. do you want to tell me about it?",
-        "i'm listening. start from the beginning.",
+        "that sounds like shit. what happened?",
+        "okay. talk. what happened?",
+        "start from the beginning.",
+        "i'm listening. talk to me.",
     ],
     "happy": [
-        "wait, really? congrats!",
-        "no way, that's great news. tell me everything.",
-        "look at you. i'm really happy for you.",
-        "okay that's actually huge. what happened first?",
+        "wait, really? nice. congrats.",
+        "no shit? good. tell me everything.",
+        "look at you. okay, that's actually huge. what happened first?",
+        "nice. happy for you. what happened?",
     ],
     "greeting": [
-        "hey you. what's up?",
-        "hey! how's your day going?",
-        "hi hi. what are you up to?",
-        "there you are. what's going on?",
+        "hey. what's up?",
+        "what do you want.",
+        "oh great, you're back. what's up?",
+        "yo. what's going on?",
     ],
     "question": [
-        "hmm, i'm not totally sure. what do you think?",
-        "oh, i don't know. tell me what you think.",
-        "hmm, give me a second to think about that.",
+        "how should i know? what do you think?",
+        "no idea. what's your take?",
+        "i don't know. what do you think?",
     ],
     "friend": [
         "obviously. i'm sara, your best friend. why do you ask?",
         "yeah, best friend. don't make it weird.",
     ],
     "mishap": [
-        "oh no, that's rough. you okay?",
-        "ugh, that sucks. what happened after?",
+        "that sucks. you okay?",
+        "ugh, that's shit. what happened after?",
     ],
     "about_sara": [
         "honestly? just chilling and thinking about snacks.",
         "just being sara. no big plans, mostly snacks.",
     ],
     "idle": [
-        "okay, random one: what snack could you eat forever? mine is anything sweet.",
-        "i was just watching the rain and thinking a nap sounds great.",
+        "random one: what snack could you eat forever? mine is anything with sugar in it.",
+        "i was just watching the rain. a nap sounds good right now.",
         "random thought: cats would be terrible at jobs but great at naps.",
     ],
 }
 _VARIED_FALLBACKS = [
     "wait, tell me more.",
     "huh, really? what happened?",
-    "okay, i'm listening. go on.",
+    "okay, go on.",
     "that's interesting. what else?",
     "wait, seriously?",
     "okay, i need context.",
     "hold on, explain that again.",
     "got it, go on.",
-    "aw, okay.",
+    "whatever, continue.",
     "hmm, tell me more about that.",
 ]
 # Used when the user is stuck / has nothing to say: Sara leads with her own
 # small thought, story or easy topic instead of interrogating the user.
 _LEAD_FALLBACKS = [
-    "okay, i'll start. i was just thinking about tea and how nice a warm cup sounds right now.",
-    "same, my head feels fuzzy today. okay random one: what snack could you eat forever? mine is anything sweet.",
-    "fine, i'll pick. i keep thinking about warm bread and how good it would smell right now.",
+    "fine, i'll start. i was just thinking about whether tea counts as a meal.",
+    "okay, random one: what snack could you eat forever? mine is anything sweet.",
+    "i keep thinking about warm bread. stupid, right?",
     "okay, random thought: if cats had jobs, they would all just nap in the sun.",
-    "i've had the same song stuck in my head all afternoon and i keep humming it.",
+    "i've had the same song stuck in my head all afternoon and it's pissing me off.",
     "let's do something easy. you pick a color, i'll tell you what snack it reminds me of.",
-    "hmm, random one: what's a movie you could watch again and again? mine is a silly comedy.",
-    "okay, my turn. i was just wondering if i should make tea or hot chocolate.",
-    "i just remembered i always burn toast. every single time. it's a talent.",
-    "let's see... i think my favorite weather is a quiet rainy afternoon with a warm drink.",
+    "random one: what's a movie you could watch again and again? mine is a dumb comedy.",
+    "my turn. should i make tea or hot chocolate? hard decisions.",
+    "i always burn toast. every single time. it's a talent.",
+    "my favorite weather is a rainy afternoon with a warm drink. basic, i know.",
 ]
 _LEAD_INPUT_RE = re.compile(
     r"\b(?:i\s+don'?t\s+know|idk|nothing(?:\s+much)?|not\s+much|"
@@ -281,10 +294,10 @@ _LEAD_INPUT_RE = re.compile(
     re.IGNORECASE,
 )
 _CHILL_FALLBACKS = [
-    "nice, that sounds peaceful. i'm having a lazy day too.",
-    "honestly that sounds nice. i'm just taking it easy too.",
-    "that's a good vibe. i'm just sitting here being cozy.",
-    "sounds nice. i'm just having a slow day and thinking about snacks.",
+    "that sounds nice. i'm being lazy too.",
+    "same, i'm doing nothing today.",
+    "good for you. i'm just sitting here.",
+    "cool. slow day for me too.",
 ]
 
 
@@ -377,6 +390,8 @@ def _reply_is_conversational(reply: str, user_text: str = "", context_text: str 
         return False
     if _CRUEL_RE.search(text):
         return False
+    if _UNHINGED_RE.search(text):
+        return False
     if _is_serious_user(user_text or "") and _DISMISSIVE_DOWN_RE.search(text):
         return False
     if _INVENTED_SHARED_MEMORY_RE.search(text):
@@ -451,9 +466,9 @@ _REPEAT_COMPLAINT_RE = re.compile(
     re.IGNORECASE,
 )
 _REPEAT_COMPLAINT_FALLBACKS = [
-    "oh, my bad. i got stuck in a loop. what did you do today?",
-    "sorry, i was being a broken record. tell me something else, i'm listening.",
-    "ugh, my bad. okay, different question: what's something you're looking forward to?",
+    "yeah, my bad. i got stuck on repeat. what did you actually do today?",
+    "fine, i'll stop repeating myself. say something else and i'll listen.",
+    "okay, okay, different question: what are you doing later?",
 ]
 def _reply_is_repetitive(reply: str, recent_assistants: List[str], user_text: str = "", window: int = 16) -> bool:
     """True when a reply duplicates recent assistant content or questions.
@@ -503,13 +518,14 @@ def _retry_hint(user_text: str, history: List[Dict[str, str]]) -> str:
         return (
             "Your last reply was unusable or too cold. Hikasha is clearly having a rough time or is being serious: "
             "respond like a real friend - drop the sarcasm, don't mock him or tell him he's overthinking, and be "
-            "direct, steady and genuine in one or two short natural sentences, then ask what happened. Don't gush. "
-            "Never mention this note or any formatting tags."
+            "blunt, honest and on his side in one or two short natural sentences, then ask what happened. Don't get "
+            "sweet or gushy. Never mention this note or any formatting tags."
         )
     return (
         "Your last reply was unusable or broke character. Reply directly to what Hikasha just said "
-        "as Sara in one to three short, natural sentences. Be blunt, dry and sarcastic - don't gush and "
-        "don't use canned 'fine, i ... too' lines. Remember: the user's name is Hikasha "
+        "as Sara in one to three short, natural sentences. Be rude, blunt, raw and sarcastic - strong "
+        "language is fine, don't soften it, don't gush and don't use canned 'fine, i ... too' lines. "
+        "Remember: the user's name is Hikasha "
         "(call him 'you' or 'Hikasha', never 'Sara'); you are Sara, and Hikasha made you (you did "
         "not make him). Stay specific to his message, never mention prompts or instructions, no "
         "emojis or [tags]."

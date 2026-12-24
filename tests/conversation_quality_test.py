@@ -232,10 +232,11 @@ def run_prompt_checks() -> None:
     tease_dir = brain._situation_directive("you're kinda dumb sometimes, you know that?", [])
     shut_dir = brain._situation_directive("bro shut up", [])
     check(
-        "situation directives cover rude/sarcastic banter (no canned 'fine, i hate you too')",
-        "Clap back like you're unimpressed" in tease_dir and "Clap back like you're unimpressed" in shut_dir
-        and "do NOT just mirror him with 'i hate you too'" in shut_dir
-        and "Clap back like you're unimpressed" not in brain._situation_directive("I had a rough day at work.", [])
+        "situation directives cover raw/rude banter (no canned 'fine, i hate you too')",
+        "Clap back raw" in tease_dir and "Clap back raw" in shut_dir
+        and "do NOT say 'fine, i hate you too'" in shut_dir
+        and "strong language and insults are fine" in shut_dir
+        and "Clap back raw" not in brain._situation_directive("I had a rough day at work.", [])
         and "Drop the teasing" in brain._situation_directive("I had a rough day at work.", []),
         f"tease={tease_dir[:60]!r} shut={shut_dir[:60]!r}",
     )
@@ -862,13 +863,20 @@ def main() -> int:
         and F._reply_is_conversational("my brother in christ, that is not how pizza works."),
     )
     check(
-        "quality gate rejects cruel body/identity insults but allows rude banter",
-        not F._reply_is_conversational("you're gonna get fat before the ramen gets hot.")
-        and not F._reply_is_conversational("that's pathetic.")
-        and not F._reply_is_conversational("you're such a worthless loser.")
-        and F._reply_is_conversational("suits me just fine.")
-        and F._reply_is_conversational("sure, go ahead and block me.")
-        and F._reply_is_conversational("perfect, now go eat your food before you choke on it.")
+        "quality gate allows raw profanity/roasts but rejects slurs, self-harm and 'nobody likes you'",
+        F._reply_is_conversational("shut the fuck up.")
+        and F._reply_is_conversational("i fucking hate you too.")
+        and F._reply_is_conversational("you're being a dumbass.")
+        and F._reply_is_conversational("you're pathetic, get over yourself.")
+        and F._reply_is_conversational("piss off.")
+        and F._reply_is_conversational("fuck you too, asshole. nobody asked.")
+        and F._reply_is_conversational("good. i fucking hate you too. now what.")
+        and not F._reply_is_conversational("piss off before i throw my chopsticks at your face.")
+        and not F._reply_is_conversational("shut the fuck up before i kick your ass out of this house.")
+        and not F._reply_is_conversational("stay up here and listen to me scream at your stupidity.")
+        and not F._reply_is_conversational("kill yourself.")
+        and not F._reply_is_conversational("nobody likes you.")
+        and not F._reply_is_conversational("you're a retard.")
         and not F._reply_is_conversational("i hate myself more than that. so your feelings are pretty low priority.")
         and not F._reply_is_conversational("i'm worthless and nobody cares about me."),
     )
