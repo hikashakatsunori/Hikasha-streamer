@@ -726,3 +726,14 @@ user questions during this period.
   CONVERSATION_CONSISTENCY updated with final battery numbers. Committing +
   pushing. Remaining until 08:42: state intact, final verification + report at
   deadline.
+- 08:16-08:19 | User launched the app via start.bat at 08:14 and used a live
+  voice call; I did not interrupt it or overwrite their DB. Backend log showed
+  0 warnings/errors, GPU alloc ~1517 MB, active session. At ~08:18 user closed
+  the app gracefully: log shows "shutdown requested via API" -> "Hikasha
+  backend stopped"; ports closed, 0 electron/llama procs. User then asked to
+  stop the automation at 08:19; deleted automation `aut_2a36fc7ec001Qps3qffzkCk98A`
+  (automation list empty). Preserved the user's live-session memories:
+  checkpointed DB, integrity ok, 14 active facts (original 12 + goal + topic
+  from the live session), 14 embeddings, 0 episodes (RAM only), only
+  memory.sqlite3 present. Clean backup left untouched. This is the final
+  state; worklog committed and pushed.
