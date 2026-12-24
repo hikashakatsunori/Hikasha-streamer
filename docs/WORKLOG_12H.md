@@ -737,3 +737,12 @@ user questions during this period.
   from the live session), 14 embeddings, 0 episodes (RAM only), only
   memory.sqlite3 present. Clean backup left untouched. This is the final
   state; worklog committed and pushed.
+- 08:22 | Remaining polish after user asked to finish remaining tasks:
+  updated the "Forget everything & clear chat" UI copy (companion.html hint +
+  companion.js system notes) so it matches reseed behavior ("Hika keeps her
+  own core identity and basic traits but forgets what she learned from
+  chats." / "learned facts and chat history were erased."); frontend 58/58
+  tests + lint + build pass, dist rebuilt. AUDIT runtime state updated to
+  note the preserved live-session memories (14 active facts, 14 embeddings,
+  0 episodes, integrity ok). Committing+pushing; no automation left; app
+  stopped cleanly with DB preserved.

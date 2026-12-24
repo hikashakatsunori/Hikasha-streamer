@@ -1053,7 +1053,7 @@ async function onClearMemoryClick() {
     return;
   }
   clearAllTurns();
-  addSystemNote('Memory cleared - Hika will start fresh.');
+  addSystemNote('Memory cleared - learned facts and chat history were erased.');
   await loadMemory(true);
   // Core identity/self facts are re-seeded asynchronously right after the
   // wipe; refresh once more so embedding coverage shows the indexed count.
@@ -1425,7 +1425,7 @@ function handleEvent(ev) {
       clearSpeakingEstimate();
       currentConvState = 'listening';
       activeTurnId = null;
-      addSystemNote('Memory cleared — Hika will start fresh.');
+      addSystemNote('Memory cleared - learned facts and chat history were erased.');
       if (sheetOpen) loadMemory(true);
       updateCallUi();
       break;

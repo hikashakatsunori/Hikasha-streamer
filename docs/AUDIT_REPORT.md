@@ -29,7 +29,7 @@ are superseded; those features and their code/tests/docs were removed.
 | Hermetic backend tests | **PASS** | `conversation_quality_test.py`, `streaming_pipeline_test.py`, `memory_unit_test.py`, `conversation_memory_test.py`, `memory_embedding_test.py`, `embedding_unit_test.py`, `embedding_idle_test.py`, `embedding_recovery_test.py`, `vad_gate_test.py`, `gpu_memory_test.py` all PASS. |
 | Live backend checks | **PASS** | `precision_check.py` OK; `single_load_audit_test.py` 18/18; `privacy_audit_test.py` 12/12; `latency_audit_test.py` 9/9; `ws_control_test.py` passed; `ws_e2e_test.py` 0 errors; `model_controls_e2e_test.py` 31/31; `long_conversation_test.py --mode ws --turns 60 --clear-memory` clean. |
 | Frontend | **PASS** | `node --test tests/` 58/58, `npm run lint` clean, `npm run build` succeeds. Tests cover Hika UI naming, 8-bit voice model card, removed streaming UI/files, barge-in off default, floating chat, transcript guards, helper modules. |
-| Runtime state | **PASS** | Clean memory DB restored and pruned: 12 active facts (4 core identity for direct recall, 3 preserved user preferences, 5 core Hika self facts), 12 current embeddings, 0 episodes, only `memory.sqlite3` in the memory dir. Old/broken model downloads (`qwen-3.5-4b-rprmax`, bench dir) removed. Backend and llama-server stopped; ports 8765/8080 closed. |
+| Runtime state | **PASS** | Clean memory DB baseline restored and pruned: 12 active facts (4 core identity for direct recall, 3 preserved user preferences, 5 core Hika self facts), 12 current embeddings, 0 episodes, only `memory.sqlite3` in the memory dir. The user's live app session on 2026-12-24 08:14-08:18 then added 2 legitimate memories (a goal + topic summary); these were preserved: 14 active facts, 14 current embeddings, 0 episodes, integrity `ok`. Old/broken model downloads (`qwen-3.5-4b-rprmax`, bench dir) removed. Backend/llama-server/Electron stopped; ports 8765/8080 closed. |
 
 ---
 
@@ -322,9 +322,13 @@ summary); everything below passed:
   "do you remember what I like?", Hika's likes and favorite food all answered
   deterministically; "what did you bake?" honest; "you go first" leads; 0 new
   episodes, 12/12 embeddings current.
-- **Clean runtime DB (final restore):** 12 active facts (3 prefs + 4 core
-  identity + 5 Hika self facts), 12/12 embeddings current, 0 episodes, only
-  `memory.sqlite3` present; backend/llama-server stopped, ports closed.
+- **Clean runtime DB:** baseline restore/prune verified 12 active facts (3
+  prefs + 4 core identity + 5 Hika self facts), 12/12 embeddings current, 0
+  episodes, only `memory.sqlite3` present. After the user's live app session
+  (2026-12-24 08:14-08:18, voice call) 2 legitimate memories (a goal + topic
+  summary) were preserved: 14 active facts, 14/14 embeddings current, 0
+  episodes, integrity `ok`; backend/llama-server/Electron stopped, ports
+  closed.
 
 ### 3.3 Frontend
 - `node --test tests/`: 58 pass, 0 fail.
