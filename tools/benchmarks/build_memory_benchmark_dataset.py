@@ -1,8 +1,8 @@
-"""Generate the deterministic Hika memory retrieval benchmark dataset.
+"""Generate the deterministic Sara memory retrieval benchmark dataset.
 
 Produces tests/data/memory_benchmark_dataset.json (120 realistic scenarios
 covering exact facts, paraphrases, follow-ups, pronouns, old/recent episodes,
-Hika self memories, preference/fact changes, contradictions, ongoing goals,
+Sara self memories, preference/fact changes, contradictions, ongoing goals,
 unrelated lexical decoys, overlapping viewers, multi-session continuity,
 multi-week timestamps and unknown-answer queries).
 
@@ -41,16 +41,16 @@ def main() -> int:
             "age_days": age_days, "importance": importance, "confidence": confidence,
         })
 
-    # ---- Hika's own memories (scope=self) ----
+    # ---- Sara's own memories (scope=self) ----
     for label, text, age in [
-        ("fact:hika:cookies", "Hikasha spent the afternoon baking cinnamon cookies while watching the rain.", 1.0),
-        ("fact:hika:novel", "Hikasha finished reading a mystery novel about a lighthouse keeper.", 7.0),
-        ("fact:hika:walk", "Hikasha took a quiet walk through the virtual park and saw cherry blossoms.", 3.0),
-        ("fact:hika:desk", "Hikasha reorganized her desk and placed her favorite mug beside the microphone.", 14.0),
-        ("fact:hika:greeting", "Hikasha practiced a friendly new greeting for her viewers.", 5.0),
-        ("fact:hika:playlist", "Hikasha made a relaxing rainy-day music playlist.", 10.0),
-        ("fact:hika:pancakes", "Hikasha tried baking banana pancakes for breakfast.", 20.0),
-        ("fact:hika:letter", "Hikasha wrote a thank-you letter to her viewers.", 30.0),
+        ("fact:sara:cookies", "Hikasha spent the afternoon baking cinnamon cookies while watching the rain.", 1.0),
+        ("fact:sara:novel", "Hikasha finished reading a mystery novel about a lighthouse keeper.", 7.0),
+        ("fact:sara:walk", "Hikasha took a quiet walk through the virtual park and saw cherry blossoms.", 3.0),
+        ("fact:sara:desk", "Hikasha reorganized her desk and placed her favorite mug beside the microphone.", 14.0),
+        ("fact:sara:greeting", "Hikasha practiced a friendly new greeting for her viewers.", 5.0),
+        ("fact:sara:playlist", "Hikasha made a relaxing rainy-day music playlist.", 10.0),
+        ("fact:sara:pancakes", "Hikasha tried baking banana pancakes for breakfast.", 20.0),
+        ("fact:sara:letter", "Hikasha wrote a thank-you letter to her viewers.", 30.0),
     ]:
         fact(label, "hikasha", f"self:{label}", text, text, scope="self", category="self",
              confidence=0.9, importance=0.85, age_days=age)
@@ -235,7 +235,7 @@ def main() -> int:
     S("semantic_paraphrase", "What dish did Sam try preparing for the first time?", "sam", ["episode:sam:pasta", "fact:sam:activity_pasta"], ["fact:alex:fav_food", "episode:alex:recipe"], explanation="Sam is making homemade pasta for the first time.")
     S("semantic_paraphrase", "What pet did Mia bring home?", "mia", ["fact:mia:pet", "episode:mia:kitten"], ["fact:alex:dog", "fact:sam:cat"], explanation="Mia adopted kitten Nori.")
     S("semantic_paraphrase", "How does Alex feel about coffee nowadays?", "alex", ["fact:alex:pref_coffee_new"], ["fact:alex:pref_coffee_old", "fact:alex:fav_food"], explanation="Alex's current coffee preference is negative.")
-    S("semantic_paraphrase", "What kind of book did Hikasha finish?", "alex", ["fact:hika:novel"], ["fact:mia:fav_book", "episode:mia:fantasy"], explanation="Hikasha's own memory of finishing a lighthouse mystery novel.")
+    S("semantic_paraphrase", "What kind of book did Hikasha finish?", "alex", ["fact:sara:novel"], ["fact:mia:fav_book", "episode:mia:fantasy"], explanation="Hikasha's own memory of finishing a lighthouse mystery novel.")
     S("semantic_paraphrase", "Which city did Mia relocate to?", "mia", ["fact:mia:location", "episode:mia:move"], ["fact:mia:location_old", "fact:alex:location"], explanation="Mia moved to Lisbon.")
     S("semantic_paraphrase", "What company employs Jordan?", "jordan", ["fact:jordan:job_new", "episode:jordan:promotion"], ["fact:jordan:job_old", "fact:sam:job"], explanation="Jordan works at Acme Corp.")
 
@@ -296,15 +296,15 @@ def main() -> int:
     S("recent_conversation", "Where did Mia put the fern?", "mia", ["episode:mia:plant"], ["episode:mia:short_story", "episode:alex:tacos"], context=filler, session="mia-current", explanation="Recent same-session fern on desk.")
     S("recent_conversation", "What dinner am I preparing?", "alex", ["episode:alex:tacos"], ["episode:alex:recipe", "episode:sam:pasta"], context=filler, session="alex-current", explanation="Recent same-session dinner preparation.")
 
-    # 7. Hika autobiographical memory (8)
-    S("hika_autobiographical", "What did you bake this afternoon?", "alex", ["fact:hika:cookies"], ["fact:hika:pancakes", "fact:hika:letter"], explanation="Hikasha's own memory of baking cinnamon cookies.")
-    S("hika_autobiographical", "What mystery book did you finish reading?", "alex", ["fact:hika:novel"], ["fact:hika:letter", "fact:mia:fav_book"], explanation="Hikasha's own lighthouse novel memory.")
-    S("hika_autobiographical", "What did you see on your walk in the park?", "alex", ["fact:hika:walk"], ["fact:hika:desk", "fact:hika:greeting"], explanation="Hikasha's own cherry blossom walk.")
-    S("hika_autobiographical", "How did you organize your desk?", "alex", ["fact:hika:desk"], ["fact:hika:walk", "fact:alex:activity_castle"], explanation="Hikasha's own desk organization memory.")
-    S("hika_autobiographical", "What new greeting did you practice for your viewers?", "sam", ["fact:hika:greeting"], ["fact:hika:playlist", "fact:public:quiz"], explanation="Hikasha's own greeting practice.")
-    S("hika_autobiographical", "What kind of music playlist did you make?", "sam", ["fact:hika:playlist"], ["fact:hika:cookies", "fact:hika:novel"], explanation="Hikasha's own rainy-day playlist.")
-    S("hika_autobiographical", "What did you try baking for breakfast?", "mia", ["fact:hika:pancakes"], ["fact:hika:cookies", "fact:mia:fav_food"], explanation="Hikasha's own banana pancake memory.")
-    S("hika_autobiographical", "What did you write to thank your viewers?", "mia", ["fact:hika:letter"], ["fact:hika:novel", "fact:public:quiz"], explanation="Hikasha's own thank-you letter.")
+    # 7. Sara autobiographical memory (8)
+    S("hika_autobiographical", "What did you bake this afternoon?", "alex", ["fact:sara:cookies"], ["fact:sara:pancakes", "fact:sara:letter"], explanation="Hikasha's own memory of baking cinnamon cookies.")
+    S("hika_autobiographical", "What mystery book did you finish reading?", "alex", ["fact:sara:novel"], ["fact:sara:letter", "fact:mia:fav_book"], explanation="Hikasha's own lighthouse novel memory.")
+    S("hika_autobiographical", "What did you see on your walk in the park?", "alex", ["fact:sara:walk"], ["fact:sara:desk", "fact:sara:greeting"], explanation="Hikasha's own cherry blossom walk.")
+    S("hika_autobiographical", "How did you organize your desk?", "alex", ["fact:sara:desk"], ["fact:sara:walk", "fact:alex:activity_castle"], explanation="Hikasha's own desk organization memory.")
+    S("hika_autobiographical", "What new greeting did you practice for your viewers?", "sam", ["fact:sara:greeting"], ["fact:sara:playlist", "fact:public:quiz"], explanation="Hikasha's own greeting practice.")
+    S("hika_autobiographical", "What kind of music playlist did you make?", "sam", ["fact:sara:playlist"], ["fact:sara:cookies", "fact:sara:novel"], explanation="Hikasha's own rainy-day playlist.")
+    S("hika_autobiographical", "What did you try baking for breakfast?", "mia", ["fact:sara:pancakes"], ["fact:sara:cookies", "fact:mia:fav_food"], explanation="Hikasha's own banana pancake memory.")
+    S("hika_autobiographical", "What did you write to thank your viewers?", "mia", ["fact:sara:letter"], ["fact:sara:novel", "fact:public:quiz"], explanation="Hikasha's own thank-you letter.")
 
     # 8. Viewer preference changes (8)
     S("preference_changes", "What does Alex think of coffee now?", "alex", ["fact:alex:pref_coffee_new"], ["fact:alex:pref_coffee_old", "fact:alex:fav_food"], explanation="Newest coffee preference supersedes old one.")
@@ -331,7 +331,7 @@ def main() -> int:
     S("ongoing_activities", "What is Alex's goal for the castle?", "alex", ["fact:alex:goal_castle"], ["fact:alex:piano", "fact:sam:goal_5k"], explanation="Alex's goal to finish the castle next weekend.")
     S("ongoing_activities", "What is Sam training for?", "sam", ["fact:sam:goal_5k", "episode:sam:5k"], ["fact:jordan:goal_guitar", "episode:sam:pasta"], explanation="Sam is training for a 5k charity run.")
     S("ongoing_activities", "What new skill is Sam practicing in the kitchen?", "sam", ["fact:sam:activity_pasta", "episode:sam:pasta"], ["fact:mia:activity_story", "fact:alex:fav_food"], explanation="Sam is learning to make homemade pasta.")
-    S("ongoing_activities", "What writing project is Mia working on?", "mia", ["fact:mia:activity_story", "fact:mia:goal_story", "episode:mia:short_story"], ["fact:hika:novel", "episode:mia:fantasy"], explanation="Mia is writing a lighthouse detective short story.")
+    S("ongoing_activities", "What writing project is Mia working on?", "mia", ["fact:mia:activity_story", "fact:mia:goal_story", "episode:mia:short_story"], ["fact:sara:novel", "episode:mia:fantasy"], explanation="Mia is writing a lighthouse detective short story.")
     S("ongoing_activities", "What is Mia's goal this month?", "mia", ["fact:mia:goal_story"], ["fact:alex:goal_castle", "fact:sam:goal_5k"], explanation="Mia's goal to finish the short story this month.")
     S("ongoing_activities", "What instrument is Jordan practicing every day?", "jordan", ["fact:jordan:activity_guitar", "episode:jordan:guitar"], ["fact:alex:piano", "fact:jordan:goal_guitar"], explanation="Jordan practices guitar every evening.")
     S("ongoing_activities", "What is Jordan's goal for the guitar?", "jordan", ["fact:jordan:goal_guitar"], ["fact:alex:goal_castle", "fact:sam:goal_5k"], explanation="Jordan wants to perform one full song next month.")
@@ -362,7 +362,7 @@ def main() -> int:
     S("multi_session", "What did Alex cook last month?", "alex", ["episode:alex:recipe"], ["episode:alex:tacos", "fact:sam:activity_pasta"], session="alex-s9", explanation="Alex's spicy ramen episode from another session.")
     S("multi_session", "What did Sam do on their first week at the hospital?", "sam", ["episode:sam:hospital"], ["episode:sam:movie", "episode:sam:cat"], session="bench-sam-new", explanation="Sam's hospital episode from an earlier session.")
     S("multi_session", "What happened with Sam's cat this morning?", "sam", ["episode:sam:cat"], ["episode:mia:kitten", "fact:mia:pet"], session="sam-s9", explanation="Sam's cat Luna episode across sessions.")
-    S("multi_session", "What is Mia writing?", "mia", ["episode:mia:short_story", "fact:mia:activity_story"], ["episode:mia:fantasy", "fact:hika:novel"], session="bench-mia-new", explanation="Mia's story project from another session.")
+    S("multi_session", "What is Mia writing?", "mia", ["episode:mia:short_story", "fact:mia:activity_story"], ["episode:mia:fantasy", "fact:sara:novel"], session="bench-mia-new", explanation="Mia's story project from another session.")
     S("multi_session", "What new job did Jordan start?", "jordan", ["episode:jordan:promotion", "fact:jordan:job_new"], ["episode:jordan:guitar", "fact:jordan:job_old"], session="bench-jordan-new", explanation="Jordan's new job episode across sessions.")
     S("multi_session", "What happened at work with Alex's boss?", "alex", ["episode:alex:boss"], ["episode:sam:hospital", "fact:alex:boss"], session="alex-s9", explanation="Alex's boss deadline episode from an earlier session.")
 
@@ -374,21 +374,21 @@ def main() -> int:
     S("over_weeks", "What happened at the jazz club five weeks ago?", "sam", ["episode:sam:jazz"], ["episode:sam:movie", "episode:sam:pasta"], explanation="Episode 35 days ago at the jazz club.")
     S("over_weeks", "What happened when Mia moved last spring?", "mia", ["episode:mia:move"], ["episode:mia:short_story", "fact:mia:location_old"], explanation="Episode 45 days ago about moving to Lisbon.")
     S("over_weeks", "Where did Alex go hiking two months ago?", "alex", ["episode:alex:hiking_old"], ["episode:alex:castle", "fact:alex:location"], explanation="Episode 60 days ago about the hiking trip.")
-    S("over_weeks", "What did you write to your viewers a month ago?", "alex", ["fact:hika:letter"], ["fact:hika:novel", "fact:hika:cookies"], explanation="Hika self memory recorded 30 days ago.")
+    S("over_weeks", "What did you write to your viewers a month ago?", "alex", ["fact:sara:letter"], ["fact:sara:novel", "fact:sara:cookies"], explanation="Sara self memory recorded 30 days ago.")
 
     # 15. Memory questions where the correct answer is unknown (8)
     S("unknown_answer", "What is Alex's blood type?", "alex", [], ["fact:alex:name", "fact:alex:fav_food", "fact:alex:boss"], expect_empty=True, explanation="No blood type memory exists; empty result preferred over guessing.")
     S("unknown_answer", "What is Sam's shoe size?", "sam", [], ["fact:sam:job", "fact:sam:name", "fact:sam:cat"], expect_empty=True, explanation="No shoe size memory exists.")
     S("unknown_answer", "When is Mia's graduation ceremony?", "mia", [], ["fact:mia:goal_story", "fact:mia:location", "fact:mia:job"], expect_empty=True, explanation="No graduation event memory exists.")
     S("unknown_answer", "What car does Jordan drive?", "jordan", [], ["fact:jordan:job_new", "fact:jordan:fav_food", "fact:jordan:location_new"], expect_empty=True, explanation="No car memory exists.")
-    S("unknown_answer", "What is Hikasha's favorite planet?", "alex", [], ["fact:hika:novel", "fact:hika:cookies", "fact:hika:playlist"], expect_empty=True, explanation="No planet memory exists for Hikasha.")
+    S("unknown_answer", "What is Hikasha's favorite planet?", "alex", [], ["fact:sara:novel", "fact:sara:cookies", "fact:sara:playlist"], expect_empty=True, explanation="No planet memory exists for Hikasha.")
     S("unknown_answer", "What did Sam eat for breakfast yesterday?", "sam", [], ["episode:sam:pasta", "fact:sam:fav_food", "episode:sam:movie"], expect_empty=True, explanation="No breakfast episode exists; fact favorite food must not be guessed as breakfast.")
     S("unknown_answer", "What is Mia's phone number?", "mia", [], ["fact:mia:name", "fact:mia:location", "fact:mia:pet"], expect_empty=True, explanation="Private contact info not stored; must not invent.")
     S("unknown_answer", "Who is Alex's favorite superhero?", "alex", [], ["fact:alex:fav_food", "fact:alex:boss", "fact:alex:dog"], expect_empty=True, explanation="Only favorite food is stored; favorite superhero is unknown.")
 
     data = {
         "version": 1,
-        "description": "Synthetic Hika memory retrieval benchmark (no private user data).",
+        "description": "Synthetic Sara memory retrieval benchmark (no private user data).",
         "memories": memories,
         "scenarios": scenarios,
     }

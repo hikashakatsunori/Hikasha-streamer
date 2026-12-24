@@ -1,4 +1,4 @@
-"""Unit checks for Hika reply cleanup, quality gates, prompting and deterministic recall.
+"""Unit checks for Sara reply cleanup, quality gates, prompting and deterministic recall.
 
 Runs without loading any model (pure Python + temp SQLite).
 """
@@ -45,7 +45,7 @@ def run_cleanup_checks() -> None:
     )
     reply, _ = clean("Sure! *smiles* I'd love to hear about your day.")
     check("cleanup strips markdown/stage asterisks", reply == "Sure! I'd love to hear about your day.", reply)
-    reply, _ = clean("Hika smiles and leans forward. That sounds rough, what happened?")
+    reply, _ = clean("Sara smiles and leans forward. That sounds rough, what happened?")
     check("cleanup drops third-person body narration sentence", reply == "That sounds rough, what happened?", reply)
     reply, _ = clean("I'm an AI language model, how can I help you?")
     check("cleanup drops assistant boilerplate", reply == "", reply)
@@ -65,7 +65,7 @@ def run_cleanup_checks() -> None:
     out += cleaner.flush()
     check("stream cleaner handles tag prefix, sentences and trailing text", out == ["Hey there.", "How was your day?", "I"], str(out))
     cleaner2 = ReplyStreamCleaner()
-    out2 = cleaner2.feed("Hika smiles softly. That's great news! I'm happy for you.")
+    out2 = cleaner2.feed("Sara smiles softly. That's great news! I'm happy for you.")
     out2 += cleaner2.flush()
     check("stream cleaner drops narration but keeps real sentences", all("smiles" not in s for s in out2) and "That's great news!" in out2 and "I'm happy for you." in out2, str(out2))
 
@@ -73,7 +73,7 @@ def run_cleanup_checks() -> None:
 def run_quality_checks() -> None:
     check("quality gate accepts natural short reactions", L._reply_is_conversational("no way, that's great!") and L._reply_is_conversational("nice."))
     check("quality gate rejects empty and boilerplate", not L._reply_is_conversational("") and not L._reply_is_conversational("As an AI language model, how can I help?"))
-    check("quality gate rejects role swap", not L._reply_is_conversational("I built you, remember?") and not L._reply_is_conversational("I'm not Hika.") and not L._reply_is_conversational("Oh, I know your name! I made you after all."))
+    check("quality gate rejects role swap", not L._reply_is_conversational("I built you, remember?") and not L._reply_is_conversational("I'm not Sara.") and not L._reply_is_conversational("Oh, I know your name! I made you after all."))
     check(
         "quality gate rejects self-pity / no-friends persona breaks",
         not L._reply_is_conversational("it makes me feel so lonely sometimes.")
@@ -144,7 +144,7 @@ def run_quality_checks() -> None:
     sad1 = L._pick_varied_fallback([], "i had a really rough day at work today.")
     sad2 = L._pick_varied_fallback([sad1], "i had a really rough day at work today.")
     check("fallbacks are natural and vary after repetition", sad1 in L._FALLBACKS_BY_MOOD["sad"] and sad2 in L._FALLBACKS_BY_MOOD["sad"] and sad1 != sad2)
-    check("happy/greeting fallbacks fit the mood", L._pick_varied_fallback([], "i got the job!!") in L._FALLBACKS_BY_MOOD["happy"] and L._pick_varied_fallback([], "hey hika") in L._FALLBACKS_BY_MOOD["greeting"])
+    check("happy/greeting fallbacks fit the mood", L._pick_varied_fallback([], "i got the job!!") in L._FALLBACKS_BY_MOOD["happy"] and L._pick_varied_fallback([], "hey sara") in L._FALLBACKS_BY_MOOD["greeting"])
     check(
         "candidate gate accepts good natural reply",
         L.HikaBrain._best_candidate([{"reply": "idk, but they're kinda cute! what about you?", "tag": "curious"}], "maybe a beagle?", False) is not None,
@@ -157,19 +157,19 @@ def run_quality_checks() -> None:
     )
     check(
         "candidate gate rejects role swap and boilerplate",
-        L.HikaBrain._best_candidate([{"reply": "i'm not hika, he's busy.", "tag": "neutral"}], "how are you", False) is None
+        L.HikaBrain._best_candidate([{"reply": "i'm not sara, he's busy.", "tag": "neutral"}], "how are you", False) is None
         and L.HikaBrain._best_candidate([{"reply": "As an AI language model, I can help.", "tag": "neutral"}], "how are you", False) is None,
     )
     check(
-        "quality gate rejects Hika calling the user 'Hika' but allows self-introductions",
-        not L._reply_is_conversational("That is okay, Hika. We just need to be careful with the money.")
-        and not L._reply_is_conversational("Okay Hika, let's try making ramen together.")
-        and not L._reply_is_conversational("Hika, are you okay?")
-        and not L._reply_is_conversational("Good night, Hika.")
-        and L._reply_is_conversational("I'm Hika, your best friend.")
-        and L._reply_is_conversational("My name is Hika, and I like tea.")
+        "quality gate rejects Sara calling the user 'Sara' but allows self-introductions",
+        not L._reply_is_conversational("That is okay, Sara. We just need to be careful with the money.")
+        and not L._reply_is_conversational("Okay Sara, let's try making ramen together.")
+        and not L._reply_is_conversational("Sara, are you okay?")
+        and not L._reply_is_conversational("Good night, Sara.")
+        and L._reply_is_conversational("I'm Sara, your best friend.")
+        and L._reply_is_conversational("My name is Sara, and I like tea.")
         and L._reply_is_conversational("Okay Hikasha, let's try making ramen together."),
-        "vocative Hika guard",
+        "vocative Sara guard",
     )
     check("display cleanup is ASCII-only and strips controls", _clean_display_text("caf\u00e9 \u2764\ufe0f\x07 ok") == "caf ok", repr(_clean_display_text("caf\u00e9 \u2764\ufe0f\x07 ok")))
     check(
@@ -248,7 +248,7 @@ def run_prompt_checks() -> None:
         "situation directives cover corrections, lost-track, self reminders and shared-memory checks",
         "Accept his exact words" in corr_dir
         and "Do not say you forgot" in lost_dir
-        and "reminding YOU, Hika" in self_rem_dir
+        and "reminding YOU, Sara" in self_rem_dir
         and "do not pretend to remember" in shared_mem_dir
         and "just asked you a question" in brain._situation_directive("what did you do today?", [])
         and "Accept his exact words" not in brain._situation_directive("what did you do today?", [])
@@ -261,11 +261,11 @@ def run_prompt_checks() -> None:
         and L._reply_is_conversational("Oh, pistachio ice cream sounds delicious! I'll remember that."),
     )
     check(
-        "quality gate rejects Hika talking about herself in the third person",
-        not L._reply_is_conversational("It is okay to feel that way, Hika just felt happy too!")
-        and not L._reply_is_conversational("Hika likes warm tea and rainy days.")
-        and L._reply_is_conversational("I'm Hika, your closest friend.")
-        and L._reply_is_conversational("My name is Hika, and I like tea."),
+        "quality gate rejects Sara talking about herself in the third person",
+        not L._reply_is_conversational("It is okay to feel that way, Sara just felt happy too!")
+        and not L._reply_is_conversational("Sara likes warm tea and rainy days.")
+        and L._reply_is_conversational("I'm Sara, your closest friend.")
+        and L._reply_is_conversational("My name is Sara, and I like tea."),
     )
     check(
         "quality gate rejects romantic pet names but allows honey tea",
@@ -408,7 +408,7 @@ def main() -> int:
         got = mem.direct_recall("what's my favorite color?", current_history=hist)
         text = got["text"] if got else ""
         _ep_before = mem.stats()["episodes"]
-        mem.record_turn(session_id="s6", turn_id="g1", user_text="Hey, Hika.", assistant_text="hey")
+        mem.record_turn(session_id="s6", turn_id="g1", user_text="Hey, Sara.", assistant_text="hey")
         mem.record_turn(session_id="s6", turn_id="g2", user_text="Um, I don't know.", assistant_text="ok")
         _ep_after = mem.stats()["episodes"]
         check("trivial greeting/filler turns are not stored as episodes", _ep_after == _ep_before and _ep_before >= 2, f"{_ep_before}->{_ep_after}")
@@ -512,7 +512,7 @@ def main() -> int:
         check(
             "recall question patterns expanded",
             not is_recall_question("Someone remember what.")
-            and not is_recall_question("Hey, Hika.")
+            and not is_recall_question("Hey, Sara.")
             and is_recall_question("What did I make for my mom?")
             and is_recall_question("What am I learning to play?")
             and is_recall_question("what breed of dog did I say I'd probably get?")
@@ -611,11 +611,11 @@ def main() -> int:
         got_self = mem.direct_recall("what did you bake?", current_history=[])
         self_text = (got_self or {}).get("text") or ""
         check(
-            "self memory: 'remember that you baked...' is recalled as Hika's own action",
+            "self memory: 'remember that you baked...' is recalled as Sara's own action",
             got_self is not None and self_text.startswith("I ") and "cinnamon cookies" in self_text.lower(),
             self_text,
         )
-        mem.record_self_memory("Hika's favorite food is ramen.")
+        mem.record_self_memory("Sara's favorite food is ramen.")
         got_who = mem.direct_recall("who is Hikasha?", current_history=[])
         check(
             "role trap: 'who is Hikasha?' answers in second person (who is who)",
@@ -628,9 +628,9 @@ def main() -> int:
         got_feel = mem.direct_recall("do you have feelings?", current_history=[])
         check(
             "identity traps: AI/robot/real/feelings questions stay in character without 'AI' talk",
-            got_ai is not None and "just hika" in got_ai.get("text", "").lower() and "ai" not in got_ai.get("text", "").lower()
+            got_ai is not None and "just sara" in got_ai.get("text", "").lower() and "ai" not in got_ai.get("text", "").lower()
             and got_real is not None and "real enough" in got_real.get("text", "").lower()
-            and got_feel is not None and "just hika" in got_feel.get("text", "").lower(),
+            and got_feel is not None and "just sara" in got_feel.get("text", "").lower(),
             f"ai={got_ai and got_ai.get('text')!r} real={got_real and got_real.get('text')!r} feel={got_feel and got_feel.get('text')!r}",
         )
         got_sister = mem.direct_recall("who is my sister?", current_history=[])
@@ -643,15 +643,15 @@ def main() -> int:
         got_self_fav = mem.direct_recall("what is your favorite food?", current_history=[])
         self_fav_text = (got_self_fav or {}).get("text") or ""
         check(
-            "self memory: 'what is your favorite food?' answers from Hika's own profile",
+            "self memory: 'what is your favorite food?' answers from Sara's own profile",
             got_self_fav is not None and "ramen" in self_fav_text.lower() and self_fav_text.lower().startswith("my "),
             self_fav_text,
         )
-        mem.record_self_memory("Hika likes sweet snacks.")
+        mem.record_self_memory("Sara likes sweet snacks.")
         got_self_like = mem.direct_recall("what do you like?", current_history=[])
         self_like_text = (got_self_like or {}).get("text") or ""
         check(
-            "self memory: 'what do you like?' answers from Hika's own likes",
+            "self memory: 'what do you like?' answers from Sara's own likes",
             got_self_like is not None and "snacks" in self_like_text.lower() and self_like_text.lower().startswith("i "),
             self_like_text,
         )
@@ -803,7 +803,66 @@ def main() -> int:
         check("small-talk turns stay out of episode memory", core_mem.stats()["episodes"] == 0, str(core_mem.stats()))
         core_mem.close()
 
+        # Rename to Sara: deterministic name/identity recall must never say Hika.
+        dr_what = mem.direct_recall("what's your name?", current_history=[])
+        dr_who = mem.direct_recall("who is sara", current_history=[])
+        check(
+            "direct recall answers name/Sara identity as Sara (never Hika)",
+            dr_what is not None and dr_what.get("text", "").startswith("Sara - I'm your closest friend")
+            and "hika" not in dr_what.get("text", "").lower()
+            and dr_who is not None and dr_who.get("text", "").startswith("I'm Sara, your closest friend")
+            and "hika" not in dr_who.get("text", "").lower(),
+            f"what={dr_what} who={dr_who}",
+        )
+
         mem.close()
+
+    # Sara humanized banter / rename guards (hermetic).
+    check(
+        "banter: playful 'I HATE YOU' is not sad-mode input, serious-life phrases are",
+        not F._is_down_user("I HATE YOU")
+        and not F._is_down_user("i hate you so much")
+        and F._is_down_user("i hate my life")
+        and F._is_down_user("sometimes i wonder what i'm even doing with my life")
+        and F._is_down_user("everyone seems to have things figured out. i'm just kinda existing.")
+        and F._is_down_user("i feel like a failure"),
+    )
+    check(
+        "affection fallback fits 'say it properly' / soft moments",
+        F._pick_varied_fallback([], "say it properly") in F._FALLBACKS_BY_MOOD["affection"]
+        and F._pick_varied_fallback([], "i appreciate you") in F._FALLBACKS_BY_MOOD["affection"],
+    )
+    check(
+        "quality gate rejects romantic-fluster and flirty physical offers",
+        not F._reply_is_conversational("you're making me blush like a tomato and my heart is racing")
+        and not F._reply_is_conversational("come sit on my lap for a while")
+        and not F._reply_is_conversational("i want to kiss you so bad")
+        and F._reply_is_conversational("fine, i appreciate you too. don't make me say it again."),
+    )
+    check(
+        "quality gate rejects amnesia 'my brain just glitched' and allows playful hate-banter",
+        not F._reply_is_conversational("not sure, my brain just glitched again")
+        and F._reply_is_conversational("fine, i hate you too, idiot. now shut up.")
+        and F._reply_is_conversational("my brother in christ, that is not how pizza works."),
+    )
+    check(
+        "quality gate rejects calling the user Sara or the old Hika",
+        not F._reply_is_conversational("goodnight, hika.")
+        and not F._reply_is_conversational("goodnight, sara.")
+        and not F._reply_is_conversational("Okay Sara, let's go.")
+        and F._reply_is_conversational("goodnight, loser.")
+        and F._reply_is_conversational("goodnight, hikasha."),
+    )
+    check(
+        "cleanup drops odd trailing double quote",
+        _clean_display_text('you are still here compared to "existing.') == "you are still here compared to existing.",
+        repr(_clean_display_text('you are still here compared to "existing.')),
+    )
+    check(
+        "style bank is Sara/Hikasha (no stale Hika speaker)",
+        any("sara" in (u + " " + a).lower() for u, a in P.STYLE_EXAMPLE_BANK)
+        and not any("i'm hika" in a.lower() or a.lower().startswith("i'm hika") for _u, a in P.STYLE_EXAMPLE_BANK),
+    )
 
     print("\nConversation quality tests:", "PASS" if not failures else f"FAILED ({len(failures)}): {failures}")
     return 0 if not failures else 1

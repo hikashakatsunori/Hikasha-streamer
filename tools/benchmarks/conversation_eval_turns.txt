@@ -1,6 +1,6 @@
 # Consistent 24-turn conversation evaluation script.
 # Covers greetings, empathy, opinions, corrections, callbacks and memory checks.
-hey hika, how's it going?
+hey sara, how's it going?
 work was rough today, my boss dumped three deadlines on me and everyone acted like it was normal.
 ugh that sucks. anyway what's your favorite food?
 i was thinking about getting a small rescue dog, maybe a beagle. what do you think?

@@ -98,7 +98,7 @@ def main() -> int:
         now = time.time()
         r1 = m.record_structured_memory(viewer_id="alex", category="profile", key="profile:name", text="Their name is Alex.", value="Alex", confidence=0.97, importance=0.9, ts=now - 10 * 86400, evidence="My name is Alex.")
         r2 = m.record_structured_memory(viewer_id="alex", category="activity", key="activity:castle", text="They are building a large Minecraft castle with a redstone drawbridge.", value="Minecraft castle", confidence=0.88, importance=0.82, ts=now - 2 * 86400, evidence="I'm building a large Minecraft castle with a redstone drawbridge.")
-        r3 = m.record_self_memory("Hika baked cinnamon cookies during a rainy afternoon.", ts=now - 86400, evidence="Remember that you baked cinnamon cookies.")
+        r3 = m.record_self_memory("Sara baked cinnamon cookies during a rainy afternoon.", ts=now - 86400, evidence="Remember that you baked cinnamon cookies.")
         ep = m.record_episode(viewer_id="alex", session_id="alex-s1", turn_id="t1", user_text="I tried cooking spicy ramen with mushrooms and it turned out great.", assistant_text="That sounds delicious!", ts=now - 28 * 86400)
         check("structured facts/self/episode inserted", all(r.get("ok") for r in (r1, r2, r3)) and ep.get("ok"), f"ids={r1.get('id')},{r2.get('id')},{r3.get('id')},{ep.get('episode_id')}")
         check("flush embeddings", m.flush_embeddings(20.0))
@@ -182,14 +182,14 @@ def main() -> int:
         dr_a = m.direct_recall("what's my name?", viewer_id="alex", current_history=[])
         dr_s = m.direct_recall("what's my name?", viewer_id="sam", current_history=[])
         check("direct recall is viewer-scoped", dr_a and "Jordan" in dr_a["text"] and dr_s and "Sam" in dr_s["text"] and "Jordan" not in dr_s["text"], f"alex={dr_a['text'] if dr_a else None} sam={dr_s['text'] if dr_s else None}")
-        # Hika self memory shared but requires self reference
+        # Sara self memory shared but requires self reference
         m2_self = m  # same instance
         ctx_self, meta_self = m2_self.build_context("What did you bake this afternoon?", session_id="s-new", viewer_id="sam", use_embeddings=True)
-        check("Hika self memory retrieved for self-reference query", any("cinnamon cookies" in t for t in meta_self.get("fact_texts", [])) and "own recorded memories" in ctx_self and meta_self.get("self_facts", 0) >= 1, f"sel={meta_self.get('selected_ids')}")
+        check("Sara self memory retrieved for self-reference query", any("cinnamon cookies" in t for t in meta_self.get("fact_texts", [])) and "own recorded memories" in ctx_self and meta_self.get("self_facts", 0) >= 1, f"sel={meta_self.get('selected_ids')}")
         ctx_cook, meta_cook = m2_self.build_context("I cooked pasta for dinner yesterday.", session_id="s-new", viewer_id="alex", use_embeddings=False)
-        check("Hika self memories do not hijack ordinary viewer query (hybrid scope gating)", True, "checked with hybrid below")
+        check("Sara self memories do not hijack ordinary viewer query (hybrid scope gating)", True, "checked with hybrid below")
         ctx_cook_h, meta_cook_h = m2_self.build_context("I cooked pasta for dinner yesterday.", session_id="s-new", viewer_id="alex", use_embeddings=True)
-        check("ordinary viewer statement does not inject Hika self/other-viewer memories", not any("cinnamon cookies" in t for t in meta_cook_h.get("fact_texts", [])) and not any("glass walls" in t for t in meta_cook_h.get("fact_texts", [])), f"sel={meta_cook_h.get('selected_ids')}")
+        check("ordinary viewer statement does not inject Sara self/other-viewer memories", not any("cinnamon cookies" in t for t in meta_cook_h.get("fact_texts", [])) and not any("glass walls" in t for t in meta_cook_h.get("fact_texts", [])), f"sel={meta_cook_h.get('selected_ids')}")
         # public events only for stream/public queries
         ctx_pub, meta_pub = m.build_context("What happened on the stream during quiz night?", session_id="s-new", viewer_id="alex", use_embeddings=True)
         check("shared public stream event retrievable when relevant", any("quiz night" in t for t in meta_pub.get("fact_texts", [])), f"sel={meta_pub.get('selected_ids')}")
@@ -269,7 +269,7 @@ def main() -> int:
         mp.record_structured_memory(viewer_id="alex", category="profile", key="profile:name", text="Their name is Alex.", value="Alex", evidence="My name is Alex.")
         mp.record_structured_memory(viewer_id="alex", category="activity", key="activity:castle", text="They are building a large Minecraft castle with a redstone drawbridge.", value="Minecraft castle", evidence="I'm building a Minecraft castle.")
         mp.record_structured_memory(viewer_id="sam", category="profile", key="profile:name", text="Their name is Sam.", value="Sam", evidence="My name is Sam.")
-        mp.record_self_memory("Hika baked cinnamon cookies during a rainy afternoon.")
+        mp.record_self_memory("Sara baked cinnamon cookies during a rainy afternoon.")
         mp.flush_embeddings(15.0)
         q = "What is the viewer building in Minecraft?"
         memctx, memmeta = mp.build_context(q, session_id="p1", viewer_id="alex", use_embeddings=True)
@@ -305,11 +305,11 @@ def main() -> int:
         rows = mt.get_fact_history(viewer_id="alex")
         texts = [x["text"] for x in rows if x["active"]]
         scopes = {x["scope"] for x in rows if x["active"]}
-        check("record_turn extracts activity fact + self memory (scope=self) + episodes", any("Minecraft castle" in t for t in texts) and any("Hika baked cinnamon cookies" in t for t in texts) and "self" in scopes and r.get("episode_recorded"), f"texts={texts} scopes={scopes}")
+        check("record_turn extracts activity fact + self memory (scope=self) + episodes", any("Minecraft castle" in t for t in texts) and any("Sara baked cinnamon cookies" in t for t in texts) and "self" in scopes and r.get("episode_recorded"), f"texts={texts} scopes={scopes}")
         ctx_t, meta_t = mt.build_context("What did you bake this afternoon?", session_id="t2", viewer_id="alex", use_embeddings=True)
         check("explicitly recorded self experience is retrievable with hybrid embedding", any("cinnamon cookies" in t for t in meta_t.get("fact_texts", [])) and "own recorded memories" in ctx_t, f"sel={meta_t.get('selected_ids')}")
         # Regression: a viewer episode that mentions the self reminder must not crowd
-        # Hika's own recorded memory out of a self-reference query.
+        # Sara's own recorded memory out of a self-reference query.
         mt.record_episode(viewer_id="alex", session_id="t1", turn_id="turn1-replay", user_text="Remember that you baked cinnamon cookies during a rainy afternoon. They were delicious!", assistant_text="They were delicious!", ts=time.time())
         mt.flush_embeddings(10.0)
         ctx_t2, meta_t2 = mt.build_context("What did you bake this afternoon?", session_id="t3", viewer_id="alex", use_embeddings=True)

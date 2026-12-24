@@ -84,7 +84,7 @@ def extract_fact_candidates(text: str, *, now: Optional[float] = None) -> List[F
             add(
                 f"self:{_hash_key(rest)}",
                 "self",
-                f"Hika {rest}",
+                f"Sara {rest}",
                 rest,
                 singleton=False,
                 confidence=min(0.9, confidence),
@@ -99,7 +99,7 @@ def extract_fact_candidates(text: str, *, now: Optional[float] = None) -> List[F
             add(
                 f"self:{_hash_key(value)}",
                 "self",
-                f"Hika's {rest}",
+                f"Sara's {rest}",
                 rest,
                 singleton=False,
                 confidence=min(0.9, confidence),

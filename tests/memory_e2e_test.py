@@ -109,7 +109,7 @@ async def main() -> int:
             )
 
         # 4. reset keeps long-term memory; memory_clear wipes learned memories
-        #    and re-seeds Hikasha/Hika core identity + core self facts (9 total:
+        #    and re-seeds Hikasha/Sara core identity + core self facts (9 total:
         #    4 core identity + 5 core self, shown as 5 self facts in the viewer
         #    API because core identity facts are hidden from facts_detail).
         n = len(b.events)

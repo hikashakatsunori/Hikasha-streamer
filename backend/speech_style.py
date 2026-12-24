@@ -1,6 +1,6 @@
 """Emotion labels for avatar cues (legacy tag extraction kept only for compatibility).
 
-Hika no longer prompts the model to emit ``[tag]`` prefixes.  If an old model or
+Sara no longer prompts the model to emit ``[tag]`` prefixes.  If an old model or
 prompt still produces a leading bracket marker, ``extract_lead_tag`` strips it;
 otherwise the emotion/speech label is inferred from the reply and user message
 and mapped to an avatar emotion + intensity for the Live2D reactions.

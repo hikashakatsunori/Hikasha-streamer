@@ -33,7 +33,7 @@ _FAREWELL_REPLY_RE = re.compile(
 def _gpu_streaming_headroom_ok(min_free_mb: float = 320.0) -> bool:
     """True when there is enough free device memory to overlap LLM + TTS.
 
-    Sentence-streamed TTS synthesizes the first sentences while Hika is
+    Sentence-streamed TTS synthesizes the first sentences while Sara is
     still generating.  That overlap needs GPU headroom; when another app (e.g.
     a game engine) has the 6 GB card nearly full, concurrent GPU work makes
     Windows page model weights to shared memory and stalls both models.  In

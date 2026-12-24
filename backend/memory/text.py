@@ -158,15 +158,30 @@ def _fact_text_for_recall(text: str) -> str:
     m = re.match(r"^Their\s+(.+)$", s, re.IGNORECASE)
     if m:
         return "Your " + m.group(1)
+    m = re.match(r"^They\s+((?:created|made|built|developed|programmed|coded)\b.*\b)Sara(\.?)$", s, re.IGNORECASE)
+    if m:
+        return "You " + m.group(1) + "me" + m.group(2)
     m = re.match(r"^They\s+(.+)$", s, re.IGNORECASE)
     if m:
         return "You " + m.group(1)
+    if re.match(r"^Sara\s+is\s+their\s+closest friend", s, re.IGNORECASE):
+        return "I'm your closest friend and only ever talk to you."
+    # Any remaining third-person "they/their/them" refers to the user.
+    s = re.sub(r"\btheir\b", "your", s, flags=re.IGNORECASE)
+    s = re.sub(r"\btheirs\b", "yours", s, flags=re.IGNORECASE)
+    s = re.sub(r"\bthem\b", "you", s, flags=re.IGNORECASE)
+    s = re.sub(r"\bthey\b", "you", s, flags=re.IGNORECASE)
     return s
 
 
 def _lower_first(s: str) -> str:
     s = (s or "").strip()
-    return s[0].lower() + s[1:] if s else s
+    if not s:
+        return s
+    # Never lowercase the pronoun "I" mid-sentence ("... and I'm your friend").
+    if re.match(r"^I(?:'m|'ve|'ll|'d)?(?:\b|')", s):
+        return s
+    return s[0].lower() + s[1:]
 
 
 def _strip_end_punct(s: str) -> str:

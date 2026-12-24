@@ -1,4 +1,4 @@
-"""Plain-ASCII reply cleanup and incremental sentence cleaning for Hika.
+"""Plain-ASCII reply cleanup and incremental sentence cleaning for Sara.
 
 The live models (Qwen3.5 chat-completions family) produce coherent replies.
 This module therefore keeps cleanup light: strip thinking/tag artifacts, markdown
@@ -27,7 +27,7 @@ _BRACKET_RE = re.compile(r"\[[^\[\]\n]{1,160}\]")
 _STAGE_PAREN_RE = re.compile(r"(?<!\w)\((?:smiles?|laughs?|giggles?|chuckles?|sighs?|nods?|shrugs?|grins?|softly|beat)\)", re.IGNORECASE)
 _STAGE_STAR_RE = re.compile(r"\*[^*\n]{1,60}\*")
 _MARKDOWN_RE = re.compile(r"[*_`~]+")
-_SPEAKER_LABEL_RE = re.compile(r"^\s*(?:hika|hikasa|hikasha|assistant|ai|bot)\s*:\s*", re.IGNORECASE)
+_SPEAKER_LABEL_RE = re.compile(r"^\s*(?:sara|hika|hikasa|hikasha|assistant|ai|bot)\s*:\s*", re.IGNORECASE)
 
 _META_LEAK_RE = re.compile(
     r"(?:\b(?:memory|retrieval) note about\b|\bprivate note\b|\bprompts? or instructions?\b|"
@@ -38,7 +38,7 @@ _META_LEAK_RE = re.compile(
 )
 _NARRATION_RE = re.compile(
     r"^(?:\*(?:[^*]+\*)\s*)*"
-    r"(?:\b(?:hika|hikasha|she|he|they|i)\b\s+)?"
+    r"(?:\b(?:sara|hika|hikasha|she|he|they|i)\b\s+)?"
     r"(?:giggles?|smiles?|laughs?|leans?|nods?|sighs?|grins?|shrugs?|whispers?|chuckles?|beams?|pouts?|tilts?|waves?)\b"
     r"[^.!?]*(?:[.!?]|$)",
     re.IGNORECASE,
@@ -59,7 +59,7 @@ def _clean_display_text(text: str, *, max_len: int = 1200) -> str:
     # A sentence that still starts with a bare narration verb ("smiles and
     # leans in.") is a leftover stage direction; drop such narration clauses.
     t = re.sub(
-        r"(?:^|[.!?]\s+)(?:(?:hika|hikasha|she|he|they)\s+)?"
+        r"(?:^|[.!?]\s+)(?:(?:sara|hika|hikasha|she|he|they)\s+)?"
         r"(?:giggles?|smiles?|laughs?|leans?|nods?|sighs?|grins?|shrugs?|whispers?|chuckles?|beams?|pouts?|tilts?|waves?)"
         r"\b[^.!?]*[.!?](?=\s|$)",
         " ",
@@ -70,6 +70,10 @@ def _clean_display_text(text: str, *, max_len: int = 1200) -> str:
     t = re.sub(r"([!?])\1{3,}", r"\1\1\1", t)
     # ASCII-only display/speech text (strip emoji/pictographs/kaomoji symbols).
     t = "".join(ch if 32 <= ord(ch) <= 126 else " " for ch in t)
+    # An odd number of double quotes is always a truncation/streaming artifact
+    # (e.g. 'compared to "existing.'); dropping them reads cleanly aloud.
+    if t.count('"') % 2 == 1:
+        t = t.replace('"', "")
     t = re.sub(r"\s+", " ", t).strip()
     return t[:max_len].strip()
 
@@ -112,7 +116,7 @@ def _finalize_reply(valid: List[str], max_chars: int = 600) -> str:
 
 
 def clean_reply_text(reply_part: str, context_text: str = "") -> Tuple[str, dict]:
-    """Clean Hika's reply text and return (clean_reply, info)."""
+    """Clean Sara's reply text and return (clean_reply, info)."""
     info = {"artifact_cut": False, "dropped_sentences": 0, "kept_sentences": 0, "tag": ""}
     raw = reply_part or ""
     raw_tag, raw = extract_lead_tag(raw)

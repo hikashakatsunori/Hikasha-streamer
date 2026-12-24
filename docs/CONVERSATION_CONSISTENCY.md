@@ -1,8 +1,8 @@
 # Brain Consistency & Long-Conversation Testing
 
-**Last updated:** 2026-12-23
+**Last updated:** 2026-12-24
 
-This document describes the current Hika conversation pipeline and the
+This document describes the current Sara conversation pipeline and the
 long-conversation/identity testing used to keep her natural, warm, consistent
 and responsive. Older Luna-1.5B/1B/RpRMax notes were superseded and removed.
 
@@ -16,14 +16,21 @@ and responsive. Older Luna-1.5B/1B/RpRMax notes were superseded and removed.
   after integrated conversation testing showed warmer, richer, better-grounded
   replies than the raw-benchmark-fastest RpRMax 4B (~1 s raw LLM/turn vs
   ~0.5 s; still responsive with the 8-bit TTS on the 6 GB card).
-- **Persona (`config/persona.md`):** Hika is a young woman, Hikasha's closest
-  friend, made by Hikasha, living with him in Nantan, Kyoto. Warm, cute, a
-  little silly/ditzy but not stupid; simple everyday English; short sentences;
-  answers questions first; leads when Hikasha has nothing to say; does not
-  repeat questions; never invents shared memories or fake pets/jobs/family;
-  has a few simple consistent likes (rainy days, sweet snacks, cats, ramen,
-  warm tea; stays home, no pets). No example dialogue is embedded
-  in the prompt (the model copied it verbatim).
+- **Persona (`config/persona.md`):** **Sara** is a young woman, Hikasha's
+  closest friend (renamed from Hika on 2026-12-24; Hikasha remains the user),
+  made by Hikasha, living with him in Nantan, Kyoto. She is a playful, quick,
+  funny, a little sarcastic and chaotic best friend: she teases him, roasts him
+  back, has her own opinions, talks like a real friend on a late-night call
+  (lowercase/casual is fine), and stays warm and steady - dropping the jokes -
+  when he is actually upset or serious. She is explicitly **not his
+  girlfriend**: no pet names, no flirting, no blushing/heart-racing, no
+  physical offers. Simple everyday English; 1-3 short sentences; statements and
+  jokes over constant questions; answers real questions first; leads when
+  Hikasha has nothing to say; never invents shared memories or fake
+  pets/jobs/family; has a few simple consistent likes (rainy days, sweet
+  snacks, cats, ramen, warm tea; stays home, no pets; won't force the same
+  food topic into every chat). No example dialogue is embedded in the prompt
+  (the model copied it verbatim).
 - **Prompt layout (prefix-cache friendly):**
   - One static leading `system` message: persona + `Who is who` grounding +
     plain-ASCII/no-tags rules. Nothing dynamic is placed in the system message
@@ -35,54 +42,73 @@ and responsive. Older Luna-1.5B/1B/RpRMax notes were superseded and removed.
   - Per-turn dynamic tail after the raw user text: retrieved memory notes,
     retry hint, and a small **situation directive**:
     - asks Hikasha's question to be answered first;
-    - if Hikasha says "you go first"/"share your thoughts", tells Hika to talk
+    - if Hikasha says "you go first"/"share your thoughts", tells Sara to talk
       first with a small thought (never asks "what's on your mind?");
     - if Hikasha has nothing to say ("I don't know", "nothing", "empty brain",
-      low-content), tells Hika to lead with one simple thought from a rotated
+      low-content), tells Sara to lead with one simple thought from a rotated
       everyday topic (drink/snack, song/movie, weather, something funny, small
       plan);
-    - if Hikasha complains about repetition, tells Hika to apologize simply,
+    - if Hikasha complains about repetition, tells Sara to apologize simply,
       not ask a question, and share something different;
     - if Hikasha corrects her or gives a name ("no, no, no", "the song name
       is", "it's called", "you mean the ... one?", "do you know that song?"),
-      tells Hika to accept his exact words and not guess a different title or
+      tells Sara to accept his exact words and not guess a different title or
       ask him to repeat;
     - if Hikasha points out she lost the thread ("what are you talking about",
       "you were cooking...", "before you wake up", "why are you confused",
-      "you forgot"), tells Hika not to claim amnesia or blame her brain, just
+      "you forgot"), tells Sara not to claim amnesia or blame her brain, just
       pick the thread back up;
-    - if Hikasha says "remember (that) you ...", tells Hika that is a reminder
+    - if Hikasha says "remember (that) you ...", tells Sara that is a reminder
       about HERSELF and to acknowledge it in first person;
     - if Hikasha asserts a past shared event ("that time we...", "last week
-      we..."), tells Hika to agree only if it is really in her notes/history,
+      we..."), tells Sara to agree only if it is really in her notes/history,
       otherwise say she doesn't remember and not invent details;
-    - if Hikasha teases her playfully ("you're kinda dumb", "bro shut up",
-      "you're so cute when you're clueless"), tells Hika to banter back
-      lightly in one funny line - not act hurt, not apologize, not call herself
-      dumb/stupid, and not think he is insulting himself.
+    - if Hikasha teases her playfully ("you're so annoying", "dumbass",
+      "idiot", "shut up", "I HATE YOU", "I'm blocking you"), tells Sara to
+      roast him back affectionately in one short funny line - playful jabs are
+      fine but not stacked/repeated; not act hurt, not apologize, not call
+      herself dumb/stupid, and not think he is insulting himself. "I hate
+      you/u" mid-banter is explicitly excluded from the sad-input detector so
+      it never triggers a serious apology;
+    - if Hikasha says he is just joking/kidding ("okay wait i'm joking"), tells
+      Sara to keep it light and confident instead of getting dramatic or
+      insecure;
+    - if Hikasha is sad, stressed, says "I'm serious"/"I mean it", or uses
+      serious-life phrases ("wonder what I'm even doing with my life",
+      "everyone has things figured out", "just kinda existing", "I feel
+      stuck/lost/empty", "what's the point", "I'm a mess/failure/burden"),
+      tells Sara to drop the teasing and be real, warm, steady and **platonic**
+      in 1-2 short sentences - no therapy clichés, no lecture, no flirty or
+      physical offers;
+    - if Hikasha is soft or affectionate ("I appreciate you", "love u",
+      "say it properly"), tells Sara to stay chill and friend-like: tease him
+      for being soft, then admit she feels the same in a deadpan, low-key way -
+      no blushing, no heart-racing, no physical offers, no pet names, and no
+      stock line reused. An `affection` fallback pool covers "say it properly"
+      when the model's two attempts are rejected.
 - **Memory notes and identity:**
   - Core identity facts (`profile:name`, `location`, `developer`,
     `companion`, seeded with `source_session=core-identity`) are kept in
     SQLite for deterministic direct recall but **excluded from prompt notes**
     (identity is in the system prompt; old "Your name is Hikasha" memory lines
-    caused Hika to confuse herself with Hikasha).
+    caused Sara to confuse herself with Hikasha).
   - Hikasha's viewer facts are rendered as **attributed first-person quotes**:
     `Hikasha told you these things about himself. They are about HIM, not
-    about you (Hika)` then `- Hikasha said: "My favorite snack is mango sticky
-    rice."` This prevents Hika from saying "my favorite snack is..." using
+    about you (Sara)` then `- Hikasha said: "My favorite snack is mango sticky
+    rice."` This prevents Sara from saying "my favorite snack is..." using
     user facts.
-  - Hika's own few self facts are seeded in `scope=self`
+  - Sara's own few self facts are seeded in `scope=self`
     (`self:core:rain/snacks/cats/favorite_food/tea`) and rendered under a
-    separate `Your own recorded memories (you are Hika, not Hikasha)` section.
+    separate `Your own recorded memories (you are Sara, not Hikasha)` section.
     Obsolete core self facts from older builds (e.g. the removed "clumsy in
     the kitchen" trait) are deactivated at startup by
     `cleanup_core_self_facts()`. User reminders like "remember that you
-    baked..." are stored as Hika's memories (and not duplicated as a user
+    baked..." are stored as Sara's memories (and not duplicated as a user
     episode).
   - Episodes are **selective**: only personal facts, plans, events, feelings
     with context, or stories are stored in RAM. Small talk, filler, questions,
     meta-chatter ("you go first", "I want to talk", "nothing much"), caring
-    instructions to Hika ("be careful while cooking", "let me know when you're
+    instructions to Sara ("be careful while cooking", "let me know when you're
     done"), roleplay/meta confusion ("what are you talking about? we were
     cooking...") and duplicate turns are skipped. Reality checks with the live
     probes: the 43-turn replayed user log stored 1 episode, the 35-turn natural
@@ -114,12 +140,17 @@ and responsive. Older Luna-1.5B/1B/RpRMax notes were superseded and removed.
   - Default one candidate draw, `LLM_N_PREDICT=220`, temp 0.72.
   - `_reply_is_conversational` rejects empty/letterless output, assistant
     boilerplate and memory-meta talk ("I'll update my memory"), role swaps
-    (including "I made you"), Hika calling the user "Hika", self-pity/no-friends
-    persona breaks, invented shared memories ("that time we...", "we went...
-    last week"), fake persona details (my cat/job/family), stray third-person
-    "he/him/his" when no third person is in context, Hika talking about
-    herself in the third person ("Hika just felt happy too!"), and amnesia
-    lines ("my brain got fuzzy", "I forgot what we were doing").
+    (including "I made you"), Sara calling the user "Sara" or the old "Hika"
+    (`_CALLS_USER_NAME_RE`), self-pity/no-friends persona breaks, flirty or
+    physical offers / romantic fluster clichés ("sit on my lap", "kiss me",
+    "blushing", "my heart is racing" - `_FLIRTY_OFFER_RE`), invented shared
+    memories ("that time we...", "we went... last week"), fake persona details
+    (my cat/job/family; "my brother in christ" is allowed), stray third-person
+    "he/him/his" when no third person is in context, Sara talking about
+    herself in the third person ("Sara just felt happy too!"), and amnesia
+    lines ("my brain got fuzzy", "my brain just glitched", "I forgot what we
+    were doing"). Third-person self and legacy-name patterns match both
+    `sara` and the old `hika` so stale model memories cannot leak.
   - `_reply_is_repetitive` rejects repeated questions (same/near-same
     normalized question in the last 8 replies), near-duplicate whole replies,
     and recycled substantial sentences. Repeated topic words/bigrams
@@ -130,22 +161,29 @@ and responsive. Older Luna-1.5B/1B/RpRMax notes were superseded and removed.
     conversation-leading lines when Hikasha is stuck and an apology line when
     he complains about repetition).
   - Cleanup strips stray bracket tags, markdown, stage directions/narration,
-    meta leaks and non-ASCII, caps at five sentences; no keyword scoring gates.
+    meta leaks and non-ASCII, caps at five sentences, and drops odd-count
+    double quotes (streaming/truncation artifacts such as `compared to
+    "existing.`); no keyword scoring gates.
 - **Direct recall:** deterministic answers for Hikasha's name/job/study/
   favorites/pets/people/activities/identity/episodes/preferences ("what do I
   like?", "do you remember what I like?", "what kind of games do I like?"),
   "what do you know about me?" summary (profile/favorites/activities/goals,
   combined with up to 2 explicit reminders when present; specific "what did I
   ask you to remember?" returns reminders only) and
-  Hika's own facts ("what did you bake?", "what do you like?", "what is your
+  Sara's own facts ("what did you bake?", "what do you like?", "what is your
   favorite food?"). Durable personal facts: "what am I allergic to?", "when is
   my birthday?", "am I vegetarian?". Role/identity traps: "who is Hikasha?"
-  answers in second person; "are you an AI/robot/bot?" / "do you have
-  feelings?" -> "I'm just Hika, your closest friend - that's all that matters";
+  answers in second person; "who is Sara?" / "what's your name?" / "do you
+  know your name?" answer in first person ("Sara - I'm your closest friend,
+  obviously"); "are you an AI/robot/bot?" / "do you have
+  feelings?" -> "I'm just Sara, your closest friend - that's all that matters";
   "are you real/human?" -> "I'm right here with you, Hikasha - that's real
-  enough, right" (no AI/model talk, no "I'm not an AI" lines). Self recall is
+  enough, right" (no AI/model talk, no "I'm not an AI" lines). The "what do
+  you remember about me?" summary renders core facts in first/second person
+  ("you created and developed me, and I'm your closest friend and only ever
+  talk to you"). Self recall is
   gated to explicit self-experience questions only, so "do you know that
-  song?" / "little do you know" never inject a Hika fact. Present-tense
+  song?" / "little do you know" never inject a Sara fact. Present-tense
   everyday questions like "what do I want to eat there?" / "what do I need to
   pack for the trip?" / "what do I want for dinner?" are treated as normal
   conversation (answered from live history), not as memory queries; "what do I
@@ -235,8 +273,8 @@ dominates).
 ## 4. Qualitative checks and remaining variance
 
 - Replayed user-log probe (43 turns, fresh viewer, 2026-12-23 evening): 0
-  fallbacks, 0 role swaps, 0 stray "he", 0 "Hika" vocatives, 0 random
-  self-fact injections; Hika accepts the song name "Little Do You Know" after
+  fallbacks, 0 role swaps, 0 stray "he", 0 "Sara" vocatives, 0 random
+  self-fact injections; Sara accepts the song name "Little Do You Know" after
   corrections instead of guessing another title; ramen/bath/heater/honey-tea
   continuity held across the whole log; memory stored only the 5 seeded self
   facts + 1 meaningful episode (tired/sleepy), no false `pref:pos:cats`/topic
@@ -245,19 +283,19 @@ dominates).
   correct (name, job, favorite snack + update, guitar, bookshelf, "what do you
   know about me?", identity/location/creator/self likes, "do you remember what
   I finished today?"); "remember that you baked cinnamon cookies" is
-  acknowledged as Hika's own memory; a false shared-memory claim ("that time we
+  acknowledged as Sara's own memory; a false shared-memory claim ("that time we
   went to the beach last week") gets "I don't remember us going to the beach
   last week. Maybe we were just talking about it?"; no "I'll update my memory"
   meta talk; 7 meaningful episodes stored, 0 junk.
 - Local-path probe (default viewer `local`, clean restored DB: 3 user prefs +
   4 core identity + 5 self facts): name, location, creator, "what do I like?"
   (open-world action + cats more than dogs), "what kind of games do I like?",
-  "do you remember what I like?", Hika's likes and favorite food all answered
+  "do you remember what I like?", Sara's likes and favorite food all answered
   deterministically; "what did you bake?" gets an honest no-bake answer; "you
   go first" leads with a small thought; 0 new episodes, 12/12 embeddings
   current, DB stays clean.
 - Remaining variance is normal 4B behavior: occasional generic or quirky
   wording, an occasional small self-contradiction ("I do not know the song ...
   but I like the piano version"), and invented small details (a movie, a song)
-  that are about Hika alone. These are bounded by the prompt and guards rather
+  that are about Sara alone. These are bounded by the prompt and guards rather
   than eliminated.

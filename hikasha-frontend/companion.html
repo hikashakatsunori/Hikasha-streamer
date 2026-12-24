@@ -6,7 +6,7 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; img-src 'self' data: blob:; connect-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'none'; media-src 'self' data: blob:"
     />
-    <title>Hika</title>
+    <title>Sara</title>
   </head>
   <body>
     <div id="shell">
@@ -14,7 +14,7 @@
         <div class="brand">
           <span class="brand-mark" aria-hidden="true"><i data-lucide="heart"></i></span>
           <div class="brand-text">
-            <span class="brand-name">Hika</span>
+            <span class="brand-name">Sara</span>
             <span id="conn-line"><span id="conn-dot" class="conn-dot"></span><span id="conn-text">Connecting…</span></span>
           </div>
         </div>
@@ -72,7 +72,7 @@
               <span class="icon mic-on"><i data-lucide="mic"></i></span>
               <span class="icon mic-off"><i data-lucide="mic-off"></i></span>
             </button>
-            <button id="btn-interrupt" class="call-btn icon-only" type="button" title="Stop / interrupt Hika" aria-label="Stop or interrupt Hika" disabled>
+            <button id="btn-interrupt" class="call-btn icon-only" type="button" title="Stop / interrupt Sara" aria-label="Stop or interrupt Sara" disabled>
               <span class="icon"><i data-lucide="circle-stop"></i></span>
             </button>
           </div>
@@ -81,7 +81,7 @@
               <span class="device-icon"><i data-lucide="mic"></i></span>
               <select id="call-mic-select" aria-label="Microphone device"></select>
             </label>
-            <label class="device-field" title="Speaker used for Hika's voice">
+            <label class="device-field" title="Speaker used for Sara's voice">
               <span class="device-icon"><i data-lucide="volume-2"></i></span>
               <select id="call-speaker-select" aria-label="Speaker device"></select>
             </label>
@@ -94,13 +94,13 @@
           <div id="transcript" role="log" aria-live="polite"></div>
           <div id="empty-state">
             <div class="empty-art" aria-hidden="true"><i data-lucide="message-circle-heart"></i></div>
-            <div class="empty-title">Hey, it's Hika.</div>
+            <div class="empty-title">Hey, it's Sara.</div>
             <p class="empty-copy">
               Press <strong>Start call</strong> and talk out loud like she's on the phone with you — or type a message.
               She remembers what matters from your conversations.
             </p>
             <div class="suggestions" id="suggestions">
-              <button type="button" class="chip" data-text="Hey Hika, I'm glad to talk to you. How are you doing?">Say hi</button>
+              <button type="button" class="chip" data-text="Hey Sara, I'm glad to talk to you. How are you doing?">Say hi</button>
               <button type="button" class="chip" data-text="I had a long day today and I'm feeling pretty tired.">Vent a little</button>
               <button type="button" class="chip" data-text="Remember that my favorite food is ramen.">Ask her to remember something</button>
               <button type="button" class="chip" data-text="Tell me something that made you happy recently.">Ask for a story</button>
@@ -113,8 +113,8 @@
             id="input"
             rows="1"
             maxlength="2000"
-            placeholder="Message Hika…"
-            aria-label="Message Hika"
+            placeholder="Message Sara…"
+            aria-label="Message Sara"
           ></textarea>
           <button id="btn-send" type="submit" title="Send (Enter)" aria-label="Send message" disabled>
             <i data-lucide="send-horizontal"></i>
@@ -148,14 +148,14 @@
             </label>
             <div class="hint">
               Detected from this PC. Switching the microphone restarts capture; switching the speaker routes
-              Hika's voice and voice previews to that output.
+              Sara's voice and voice previews to that output.
             </div>
           </div>
 
           <div class="card">
             <div class="card-title"><i data-lucide="volume-2"></i> Voice</div>
             <div class="row">
-              <select id="voice-select" aria-label="Hika voice"></select>
+              <select id="voice-select" aria-label="Sara voice"></select>
               <button id="btn-reload-voices" class="ghost-btn" type="button" title="Reload voice reference files">
                 <i data-lucide="refresh-cw"></i>
               </button>
@@ -175,7 +175,7 @@
             <label class="toggle-row">
               <div>
                 <div class="toggle-name">Allow interruptions (barge-in)</div>
-                <div class="hint">Off by default (half-duplex) so speaker echo can never cut Hika off. Turn on if you wear headphones and want to interrupt her by speaking.</div>
+                <div class="hint">Off by default (half-duplex) so speaker echo can never cut Sara off. Turn on if you wear headphones and want to interrupt her by speaking.</div>
               </div>
               <input id="toggle-barge-in" type="checkbox" class="switch" />
             </label>
@@ -189,7 +189,7 @@
             <label class="toggle-row">
               <div>
                 <div class="toggle-name">Thinking mode (show thoughts)</div>
-                <div class="hint">Off by default. When on, Hika writes a separate private 3-line plan shown under each reply in the call panel; it is never spoken or saved.</div>
+                <div class="hint">Off by default. When on, Sara writes a separate private 3-line plan shown under each reply in the call panel; it is never spoken or saved.</div>
               </div>
               <input id="toggle-thinking" type="checkbox" class="switch" />
             </label>
@@ -227,7 +227,7 @@
             <button id="btn-clear-memory" class="danger-btn" type="button">
               <i data-lucide="trash-2"></i><span id="btn-clear-memory-label">Forget everything &amp; clear chat</span>
             </button>
-            <div class="hint">Deletes learned facts, preferences, in-memory recent conversations and the current chat history. Hika keeps her own core identity and basic traits but forgets what she learned from chats.</div>
+            <div class="hint">Deletes learned facts, preferences, in-memory recent conversations and the current chat history. Sara keeps her own core identity and basic traits but forgets what she learned from chats.</div>
           </div>
 
           <div class="card">

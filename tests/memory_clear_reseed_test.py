@@ -1,5 +1,5 @@
 """Live test: in-app "Forget everything & clear chat" erases learned memories
-(and chat history) but re-seeds Hikasha/Hika core identity + core self facts.
+(and chat history) but re-seeds Hikasha/Sara core identity + core self facts.
 
 Covers both paths used by the desktop app:
   * REST  POST /api/memory/clear?reseed=1   (Electron clearMemory IPC)
@@ -131,7 +131,7 @@ async def main() -> int:
             f"reply={name_r!r} direct={name_m.get('direct_recall')}",
         )
         record(
-            "Hika self facts still answer after clear ('what do you like?')",
+            "Sara self facts still answer after clear ('what do you like?')",
             "cats" in likes_r.lower() and "sweet snacks" in likes_r.lower() and bool(likes_m.get("direct_recall")),
             f"reply={likes_r!r} direct={likes_m.get('direct_recall')}",
         )

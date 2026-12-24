@@ -15,7 +15,7 @@ from typing import Optional
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
-# Hika brain: Qwen3.5-4B base (Q4_K_M, llama.cpp).
+# Sara brain: Qwen3.5-4B base (Q4_K_M, llama.cpp).
 # Benched over local 2B-4B models on the shared 24-turn script; the 4B base
 # was chosen after integrated conversation tests showed warmer, richer and
 # better-grounded replies than RpRMax while staying responsive (~1 s/turn raw,
@@ -144,7 +144,7 @@ class Settings:
     log_level: str = field(default_factory=lambda: _env_str("HIKASHA_LOG_LEVEL", "INFO"))
     hf_offline: bool = field(default_factory=lambda: _env_bool("HIKASHA_HF_OFFLINE", True))
 
-    # ------------------------------------------- Hika brain: Qwen3.5-4B (LLM)
+    # ------------------------------------------- Sara brain: Qwen3.5-4B (LLM)
     llm_manage_server: bool = field(default_factory=lambda: _env_bool("LLM_MANAGE_SERVER", True))
     llm_host: str = field(default_factory=lambda: _env_str("LLM_HOST", "127.0.0.1"))
     llm_port: int = field(default_factory=lambda: _env_int("LLM_PORT", 8080))
@@ -159,7 +159,7 @@ class Settings:
     llm_min_p: float = field(default_factory=lambda: _env_float("LLM_MIN_P", 0.05))
     llm_repeat_penalty: float = field(default_factory=lambda: _env_float("LLM_REPEAT_PENALTY", 1.05))
     llm_repeat_last_n: int = field(default_factory=lambda: _env_int("LLM_REPEAT_LAST_N", 128))
-    # Qwen3.5 supports thinking mode; Hika needs fast natural replies, so keep it off.
+    # Qwen3.5 supports thinking mode; Sara needs fast natural replies, so keep it off.
     llm_enable_thinking: bool = field(default_factory=lambda: _env_bool("LLM_ENABLE_THINKING", False))
     llm_frequency_penalty: float = field(default_factory=lambda: _env_float("LLM_FREQUENCY_PENALTY", 0.0))
     llm_presence_penalty: float = field(default_factory=lambda: _env_float("LLM_PRESENCE_PENALTY", 0.0))
@@ -305,7 +305,7 @@ class Settings:
     # Second-stage human-speech gate: linear float RMS floor on 20 ms frames
     # (rejects clicks/noise/too-short bursts before VAD opens a turn).
     vad_min_rms: float = field(default_factory=lambda: _env_float("VAD_MIN_RMS", 0.015))
-    # Half-duplex by default (mic is ignored while Hika speaks) to prevent speaker
+    # Half-duplex by default (mic is ignored while Sara speaks) to prevent speaker
     # echo from being transcribed as a user turn or cutting TTS off.  Headphone
     # users can enable barge-in in the call panel / with BARGE_IN=1.
     barge_in: bool = field(default_factory=lambda: _env_bool("BARGE_IN", False))
@@ -405,7 +405,7 @@ class Settings:
         """Return a list of human-readable problems (empty when ready)."""
         problems: list[str] = []
         checks = [
-            ("Hika brain GGUF (Qwen3.5-4B base)", Path(self.llm_model_path), "file"),
+            ("Sara brain GGUF (Qwen3.5-4B base)", Path(self.llm_model_path), "file"),
             ("llama-server.exe", Path(self.llama_server_exe), "file"),
             ("VoXtream3 dir", Path(self.voxtream_model_dir), "dir"),
             ("VoXtream3 model.safetensors", Path(self.voxtream_model_dir) / "model.safetensors", "file"),

@@ -111,13 +111,13 @@ class AppServices:
         },
         {
             "key": "profile:developer",
-            "text": "They created and developed Hika.",
+            "text": "They created and developed Sara.",
             "value": "Hikasha",
             "importance": 0.95,
         },
         {
             "key": "profile:companion",
-            "text": "Hika is their closest friend and only ever talks to them.",
+            "text": "Sara is their closest friend and only ever talks to them.",
             "value": "Hikasha",
             "importance": 0.95,
         },
@@ -126,31 +126,31 @@ class AppServices:
     CORE_SELF_FACTS = (
         {
             "key": "self:core:rain",
-            "text": "Hika likes cozy rainy days.",
+            "text": "Sara likes cozy rainy days.",
             "value": "cozy rainy days",
             "importance": 0.75,
         },
         {
             "key": "self:core:snacks",
-            "text": "Hika likes sweet snacks.",
+            "text": "Sara likes sweet snacks.",
             "value": "sweet snacks",
             "importance": 0.75,
         },
         {
             "key": "self:core:cats",
-            "text": "Hika likes cats.",
+            "text": "Sara likes cats.",
             "value": "cats",
             "importance": 0.75,
         },
         {
             "key": "self:core:favorite_food",
-            "text": "Hika's favorite food is ramen.",
+            "text": "Sara's favorite food is ramen.",
             "value": "ramen",
             "importance": 0.8,
         },
         {
             "key": "self:core:tea",
-            "text": "Hika likes warm tea.",
+            "text": "Sara likes warm tea.",
             "value": "warm tea",
             "importance": 0.7,
         },
@@ -203,11 +203,11 @@ class AppServices:
             log.warning("memory cleanup failed: %s", type(exc).__name__)
 
     def seed_core_memory(self) -> None:
-        """(Re)seed Hikasha/Hika core identity + core self facts (idempotent).
+        """(Re)seed Hikasha/Sara core identity + core self facts (idempotent).
 
         Called at startup and after an in-app memory clear ("Forget everything
         & clear chat") so learned user facts/preferences/episodes are erased
-        while Hikasha's name/location/creator and Hika's few own traits stay.
+        while Hikasha's name/location/creator and Sara's few own traits stay.
         """
         self._seed_core_identity()
 
@@ -249,7 +249,7 @@ class AppServices:
             # 2. Persistent conversation memory (SQLite) opens once here too.
             await asyncio.to_thread(self.memory.initialize)
             # Core identity facts (name/creator/home/audience) for Hikasha's
-            # default profile so Hika always knows who she is and who she's
+            # default profile so Sara always knows who she is and who she's
             # talking to (idempotent upserts; scoped to the local viewer).
             await asyncio.to_thread(self._seed_core_identity)
             # 3. Voice references + CPU batch VAD validation (also once).
@@ -360,7 +360,7 @@ class AppServices:
     def model_status_dict(self) -> dict:
         return {
             "llm": {
-                "label": "Brain (Qwen3.5-4B base · Hika)",
+                "label": "Brain (Qwen3.5-4B base · Sara)",
                 "loaded": self.llm_loaded,
                 "status": self.llama_manager.status,
                 "device": "cuda",
@@ -585,7 +585,7 @@ class AppServices:
         info["models"]["llm"].update(
             {
                 "dtype": "Q4_K_M",
-                "note": "Qwen3.5-4B base GGUF Q4_K_M (unsloth) - Hika brain, model chat template via llama-server",
+                "note": "Qwen3.5-4B base GGUF Q4_K_M (unsloth) - Sara brain, model chat template via llama-server",
                 "loaded": self.llm_loaded,
                 "controllable": True,
             }

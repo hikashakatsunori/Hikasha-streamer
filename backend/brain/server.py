@@ -1,4 +1,4 @@
-"""Lifecycle manager for the local llama-server process (Hika brain)."""
+"""Lifecycle manager for the local llama-server process (Sara brain)."""
 from __future__ import annotations
 
 import logging
@@ -14,7 +14,7 @@ from ..config import Settings
 log = logging.getLogger("hikasha.brain.server")
 
 class LlamaServerManager:
-    """Starts/stops a local llama-server process for the Qwen3.5-4B Hika brain."""
+    """Starts/stops a local llama-server process for the Qwen3.5-4B Sara brain."""
 
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
@@ -69,7 +69,7 @@ class LlamaServerManager:
         if not exe.is_file():
             raise FileNotFoundError(f"llama-server.exe not found: {exe}")
         if not model.is_file():
-            raise FileNotFoundError(f"Hika brain GGUF not found: {model}")
+            raise FileNotFoundError(f"Sara brain GGUF not found: {model}")
 
         self.settings.ensure_dirs()
         args = [

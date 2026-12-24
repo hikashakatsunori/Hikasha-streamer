@@ -49,7 +49,7 @@ def main() -> int:
 
     from backend.config import LLM_MODEL_DIRNAME, LLM_MODEL_FILENAME, LLM_REPO_ID, find_cached_gguf
 
-    # 1. Hika brain: unsloth/Qwen3.5-4B-GGUF (Q4_K_M, ~2.7 GB).
+    # 1. Sara brain: unsloth/Qwen3.5-4B-GGUF (Q4_K_M, ~2.7 GB).
     print(f"\n[1/5] {LLM_MODEL_FILENAME}")
     local = models / LLM_MODEL_DIRNAME / LLM_MODEL_FILENAME
     cached = find_cached_gguf()

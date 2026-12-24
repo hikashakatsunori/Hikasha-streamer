@@ -93,13 +93,33 @@ class DirectRecallMixin:
         def fact_core(fact: dict) -> str:
             return _strip_end_punct(_fact_text_for_recall(fact["text"]))
 
-        # 0) Role trap: "who is Hikasha?" must answer in second person, never
-        #    "Hikasha is..." (the third-person guard would reject that).
+        # 0) Role traps: "who is Hikasha?" answers in second person; "who is
+        #    Sara?" answers in first person. Never "Hikasha is..." (the
+        #    third-person guard would reject that).
         if re.search(r"\bwho(?:'s| is)\s+hikasha\b|\bwhat\s+is\s+hikasha\b|\bwho\s+am\s+i\s+to\s+you\b", low):
             return result(
                 "name",
                 "You are Hikasha - you made me, and we live together in Nantan, Kyoto, Japan",
                 ["Did you forget your own name?", "You're my closest friend, of course."],
+            )
+        if (
+            re.search(r"\bwho(?:'s| is)\s+sara\b|\bwhat\s+is\s+sara\b|\bwho\s+are\s+you\b", low)
+            or re.search(
+                r"\bwhat(?:'s| is)\s+your\s+name\b|\bdo\s+you\s+know\s+your\s+(?:own\s+)?name\b|"
+                r"\bwhat\s+are\s+you\s+called\b",
+                low,
+            )
+        ):
+            if re.search(r"\b(?:what(?:'s| is)\s+your\s+name|your\s+(?:own\s+)?name|what\s+are\s+you\s+called)\b", low):
+                return result(
+                    "identity",
+                    "Sara - I'm your closest friend, obviously",
+                    ["Did you forget my name already?", "Now, what's up with you?"],
+                )
+            return result(
+                "identity",
+                "I'm Sara, your closest friend - you made me, and we live together in Nantan, Kyoto, Japan",
+                ["Now, what's up with you?"],
             )
 
         # 1) Name ---------------------------------------------------------------
@@ -124,7 +144,7 @@ class DirectRecallMixin:
         ):
             return result(
                 "identity",
-                "I'm just Hika, your closest friend - that's all that matters",
+                "I'm just Sara, your closest friend - that's all that matters",
                 ["Now, how's your day going?"],
             )
         if re.search(r"\bare\s+you\s+(?:a\s+)?(?:real|human|fake)\b", low):
@@ -134,7 +154,7 @@ class DirectRecallMixin:
                 ["So, what are we talking about today?"],
             )
 
-        # 1b) Hika's identity: creator, audience, hometown ----------------------
+        # 1b) Sara's identity: creator, audience, hometown ----------------------
         if re.search(
             r"\bwho\s+(?:made|created|built|developed|programmed|coded)\s+you\b|"
             r"\bwho(?:'s| is)\s+your\s+(?:creator|developer|maker)\b|"
@@ -184,7 +204,7 @@ class DirectRecallMixin:
                 )
             return result("location", "You're from Nantan, Kyoto, Japan", ["How did you forget that.", "It's home."])
 
-        # 1c) Hika's own recorded memories ("what did you bake?", "what do you like?")
+        # 1c) Sara's own recorded memories ("what did you bake?", "what do you like?")
         # Only explicit self-experience questions qualify; generic "do you know
         # that song?" or "little do you know" must never hit a self fact.
         if self_facts:
@@ -192,10 +212,11 @@ class DirectRecallMixin:
 
             def _self_to_first(f: dict) -> str:
                 core = _strip_end_punct(str(f.get("text") or ""))
-                core = re.sub(r"^Hika's\b", "My", core, flags=re.IGNORECASE)
-                core = re.sub(r"^Hika is\b", "I am", core, flags=re.IGNORECASE)
-                core = re.sub(r"^Hika has\b", "I have", core, flags=re.IGNORECASE)
-                core = re.sub(r"^Hika\b", "I", core, flags=re.IGNORECASE)
+                # Handle current "Sara ..." text and legacy "Hika ..." self facts.
+                core = re.sub(r"^(?:Sara|Hika)'s\b", "My", core, flags=re.IGNORECASE)
+                core = re.sub(r"^(?:Sara|Hika) is\b", "I am", core, flags=re.IGNORECASE)
+                core = re.sub(r"^(?:Sara|Hika) has\b", "I have", core, flags=re.IGNORECASE)
+                core = re.sub(r"^(?:Sara|Hika)\b", "I", core, flags=re.IGNORECASE)
                 for bad, good in (
                     ("I likes", "I like"), ("I loves", "I love"), ("I enjoys", "I enjoy"),
                     ("I hates", "I hate"), ("I wants", "I want"), ("I needs", "I need"),
@@ -225,7 +246,7 @@ class DirectRecallMixin:
                 like_facts: List[dict] = []
                 for f in self_facts:
                     txt = str(f.get("text") or "")
-                    lm = re.match(r"^Hika likes\s+(.+?)\.?$", txt, re.IGNORECASE)
+                    lm = re.match(r"^(?:Sara|Hika) likes\s+(.+?)\.?$", txt, re.IGNORECASE)
                     if lm:
                         likes.append(lm.group(1).strip())
                         like_facts.append(f)
@@ -523,7 +544,7 @@ class DirectRecallMixin:
                 return result(
                     "summary",
                     core,
-                    ["What else is on your mind?", "What do you want to talk about?"],
+                    ["Anyway, what's up?", "What else is on your mind?"],
                     fact=summary[0] if summary else explicit[-1],
                 )
             return result("explicit", "You haven't told me much to remember yet - tell me something about yourself?", [])

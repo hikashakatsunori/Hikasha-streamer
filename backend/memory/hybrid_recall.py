@@ -91,7 +91,7 @@ class HybridRecallMixin:
         t_start = time.perf_counter()
         svc = self.embedding_service
         low_original = q_text.lower()
-        # Self-memory scope (Hika's own recorded memories) activates only for
+        # Self-memory scope (Sara's own recorded memories) activates only for
         # actual self-reference questions, not every message containing "you"
         # (e.g. "you good" or "you pick" must not inject self facts).
         self_ref = bool(
@@ -428,7 +428,7 @@ class HybridRecallMixin:
             )
         if self_ref:
             # Self-reference questions ("what did you bake?") should prefer
-            # Hika's own recorded memory over a viewer episode that merely
+            # Sara's own recorded memory over a viewer episode that merely
             # mentions it. Boost only the strongest self candidate so weaker
             # self memories still have to pass the relative score cutoff.
             top_self = None
@@ -485,7 +485,7 @@ class HybridRecallMixin:
             who = "Hikasha" if (viewer_name or "Hikasha").strip().lower() == "hikasha" else f"Hikasha ({viewer_name})"
             header = (
                 f'{who} told you these things about himself. They are about HIM, '
-                f'not about you (Hika). When you talk to him, say "you":'
+                f'not about you (Sara). When you talk to him, say "you":'
             )
             if viewer_facts or public_facts:
                 for c in viewer_facts + public_facts:
@@ -500,7 +500,7 @@ class HybridRecallMixin:
             else:
                 header = ""
             if self_facts:
-                self_header = f"Your own recorded memories (you are Hika, not {viewer_name}):"
+                self_header = f"Your own recorded memories (you are Sara, not {viewer_name}):"
                 header = (header + "\n" + self_header) if header else self_header
                 for c in self_facts:
                     lines.append(f"- {_self_text_for_prompt(c['memory']['text'])}")
@@ -513,7 +513,7 @@ class HybridRecallMixin:
                 lines.append(f'- Earlier ({when}) {viewer_name} told you: "{excerpt}"')
             if not lines:
                 return "", {}, []
-            note = f" Lines under 'Your own recorded memories' are about you, Hika; do not call them {viewer_name}'s." if self_facts else ""
+            note = f" Lines under 'Your own recorded memories' are about you, Sara; do not call them {viewer_name}'s." if self_facts else ""
             footer = _answer_examples_footer(
                 [c["memory"]["text"] for c in viewer_facts],
                 has_episodes=bool(chosen_episodes),

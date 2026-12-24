@@ -161,8 +161,8 @@ def _fact_text_for_prompt(text: str, viewer_name: str = "Hikasha") -> str:
 
     The memory block is attributed as "things Hikasha told you about himself",
     with each fact quoted in first person. This keeps clear that the facts are
-    Hikasha's words/identity and not Hika's own memories (the old unquoted
-    third-person/second-person notes caused identity mix-ups where Hika said
+    Hikasha's words/identity and not Sara's own memories (the old unquoted
+    third-person/second-person notes caused identity mix-ups where Sara said
     "I am learning to play the piano too" using the user's facts).
     """
     s = re.sub(r"\s+", " ", (text or "").strip())
@@ -189,13 +189,15 @@ def _fact_text_for_prompt(text: str, viewer_name: str = "Hikasha") -> str:
 
 
 def _self_text_for_prompt(text: str) -> str:
-    """Render a self-scope memory with Hika as the explicit subject."""
+    """Render a self-scope memory with Sara as the explicit subject."""
     s = re.sub(r"\s+", " ", (text or "").strip())
     if not s:
         return ""
-    s = re.sub(r"^Hikasha's\b", "Hika's", s, flags=re.IGNORECASE)
-    s = re.sub(r"^Hikasha\b", "Hika", s, flags=re.IGNORECASE)
-    s = re.sub(r"^You\b", "Hika", s, flags=re.IGNORECASE)
+    s = re.sub(r"^Hikasha's\b", "Sara's", s, flags=re.IGNORECASE)
+    s = re.sub(r"^Hikasha\b", "Sara", s, flags=re.IGNORECASE)
+    s = re.sub(r"^Hika's\b", "Sara's", s, flags=re.IGNORECASE)
+    s = re.sub(r"^Hika\b", "Sara", s, flags=re.IGNORECASE)
+    s = re.sub(r"^You\b", "Sara", s, flags=re.IGNORECASE)
     return s
 
 
@@ -213,7 +215,7 @@ def _answer_examples_footer(
     name = (viewer_name or "Hikasha").strip() or "Hikasha"
     tail = (
         f" Use these notes only when they naturally fit, like a friend would remember something. "
-        f"The quoted facts are things {name} said about himself; they are not about you (Hika). "
+        f"The quoted facts are things {name} said about himself; they are not about you (Sara). "
         f"When you mention them, say 'you/your' for him and never 'I/me/my'. "
         f"Never recite the list, never mention having notes, and never invent more."
     )

@@ -608,7 +608,7 @@ export class HikashaOverlayController {
     if (st && st.captions === false) return;
     const { caption, captionSpeaker, captionText } = this.dom;
     if (!caption) return;
-    const speaker = kind === 'user' ? 'You' : kind === 'assistant' ? 'Hika' : 'Hika';
+    const speaker = kind === 'user' ? 'You' : kind === 'assistant' ? 'Sara' : 'Sara';
     if (turnId) this._captionTurnId = turnId;
     this._caption = { speaker, text, kind };
     this._captionShownAt = performance.now();
@@ -626,13 +626,13 @@ export class HikashaOverlayController {
   _showErrorCaption(message) {
     const { caption, captionSpeaker, captionText } = this.dom;
     if (!caption) return;
-    this._caption = { speaker: 'Hika', text: String(message), kind: 'error' };
+    this._caption = { speaker: 'Sara', text: String(message), kind: 'error' };
     this._captionShownAt = performance.now();
     if (this._captionHideTimer) clearTimeout(this._captionHideTimer);
     this._captionHideTimer = setTimeout(() => this._hideCaptionNow(), 6500);
     caption.classList.remove('hidden', 'user', 'assistant');
     caption.classList.add('error', 'visible');
-    safeText(captionSpeaker, 'Hika');
+    safeText(captionSpeaker, 'Sara');
     safeText(captionText, String(message));
   }
 
@@ -674,11 +674,11 @@ export class HikashaOverlayController {
     if (b.status === 'offline' || b.status === 'error') return 'Backend offline';
     if (!b.ready) return 'Connecting…';
     if (!st.connected) return 'Connecting…';
-    if (!st.callActive) return 'Call Hika';
+    if (!st.callActive) return 'Call Sara';
     const mode = this._desiredAvatarMode();
     if (st.muted) return mode === 'speaking' ? 'Speaking… (muted)' : 'Muted';
-    if (mode === 'speaking') return 'Hika is speaking…';
-    if (mode === 'thinking') return 'Hika is thinking…';
+    if (mode === 'speaking') return 'Sara is speaking…';
+    if (mode === 'thinking') return 'Sara is thinking…';
     if (mode === 'user_speaking') return 'Hearing you…';
     if (mode === 'listening') return 'Listening…';
     return 'Connecting…';
@@ -710,7 +710,7 @@ export class HikashaOverlayController {
     const label = this._talkLabel();
     safeText(talkLabel, label);
     if (talkBtn) {
-      talkBtn.setAttribute('aria-label', inCall ? 'End Hika call' : 'Start call with Hika');
+      talkBtn.setAttribute('aria-label', inCall ? 'End Sara call' : 'Start call with Sara');
       talkBtn.setAttribute('title', ready ? (inCall ? 'End call' : 'Start voice call') : label);
       talkBtn.classList.toggle('active', Boolean(inCall));
       talkBtn.disabled = false;

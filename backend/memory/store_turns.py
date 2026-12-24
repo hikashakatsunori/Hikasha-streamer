@@ -65,7 +65,7 @@ _EPISODE_META_RE = re.compile(
     r"nothing much|same thing|you want me to|all right,?\s*finished|alright,?\s*finished)\b)",
     re.IGNORECASE,
 )
-# Caring instructions / requests aimed at Hika during roleplay ("be careful
+# Caring instructions / requests aimed at Sara during roleplay ("be careful
 # while cooking", "let me know when you're done") are not episodes about
 # Hikasha's life and must not fill episodic memory.
 _EPISODE_INSTRUCTION_RE = re.compile(
@@ -198,7 +198,7 @@ class MemoryTurnsMixin:
             if self._conn is None:
                 return meta
             try:
-                # 1. Facts from the user's own words only (+ explicit Hika self
+                # 1. Facts from the user's own words only (+ explicit Sara self
                 #    reminders "remember that you ...", which carry scope='self').
                 cands = extract_fact_candidates(user_text, now=now)
                 upsert_infos: List[tuple[dict, dict]] = []

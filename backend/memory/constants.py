@@ -167,6 +167,7 @@ _RECALL_QUESTION_RE = re.compile(
     r"\b(?:do|did|can|could|would)\s+you\s+(?:still\s+|happen\s+to\s+)?(?:remember|recall)\b"
     r"|\b(?:do|did)\s+you\s+know\s+(?:my|our|what my|who my|where my|when my|if i|me about)\b"
     r"|\bwhat(?:'s| is| are| was| were)\s+my\b"
+    r"|\bwhat(?:'s| is)\s+your\s+name\b|\bdo\s+you\s+know\s+your\s+(?:own\s+)?name\b|\bwhat\s+are\s+you\s+called\b"
     r"|\bwhat\s+my\b[^.!?]{0,80}\b(?:is|are|was|were)\b"
     r"|\bwho(?:'s| is| was)\s+my\b|\bwhat(?:'s| is)\s+the\s+name\s+of\s+my\b"
     r"|\bwhat\s+do\s+you\s+(?:remember|know)\b"
@@ -184,7 +185,8 @@ _RECALL_QUERY_RE = re.compile(
     r"|\bwhat\s+(?:games?|movies?|films?|books?|shows?|music|songs?|hobbies|interests|pets?|animals?|foods?|drinks?)\b[^?]{0,30}\b(?:do i|did i|am i|are my|is my)\b"
     r"|\bwhere do i (?:live|work|study)\b"
     r"|\bwho (?:is|was) my\b"
-    r"|\bwho(?:'s| is)\s+hikasha\b"
+    r"|\bwho(?:'s| is)\s+hikasha\b|\bwho(?:'s| is)\s+sara\b|\bwho\s+are\s+you\b"
+    r"|\bwhat(?:'s| is)\s+your\s+name\b|\bdo\s+you\s+know\s+your\s+(?:own\s+)?name\b|\bwhat\s+are\s+you\s+called\b"
     r"|\bare\s+you\s+(?:an?\s+)?(?:ai|a\.i\.|robot|bot|program|computer|machine|fake|real|human)\b"
     r"|\bdo\s+you\s+(?:have|feel)\s+(?:feelings|emotions)\b|\bcan\s+you\s+feel\b"
     r"|\bdo you (?:still |actually )?(?:remember|recall)\b"
@@ -197,7 +199,7 @@ _RECALL_QUERY_RE = re.compile(
     r"(?!\s+(?:to\s+(?:eat|drink|cook|order|have|wear|watch|play|do|buy|bring|take|pack)\b|"
     r"for\s+(?:dinner|lunch|breakfast|supper|today|tonight)\b))"
     r"|\bwhat did i (?:ask|tell|want) you to remember\b|\btell me what you remember\b"
-    # Hika identity/audience/hometown questions (answered deterministically).
+    # Sara identity/audience/hometown questions (answered deterministically).
     r"|\bwho\s+(?:made|created|built|developed|programmed|coded)\s+you\b"
     r"|\bwho(?:'s| is)\s+your\s+(?:creator|developer|maker)\b"
     r"|\bhow\s+were\s+you\s+(?:made|created|built)\b"
@@ -206,7 +208,7 @@ _RECALL_QUERY_RE = re.compile(
     r"|\bare\s+you\s+talking\s+to\s+(?:someone|anyone)\s+else\b"
     r"|\bwhere\s+(?:am\s+i|are\s+we|are\s+you|do\s+i|do\s+you)\s+(?:from|live)\b"
     r"|\bwhat(?:'s| is)\s+my\s+hometown\b|\bwhere(?:'s| is)\s+home\b"
-    # Hika's own recorded memories ("what did you bake?", "what do you like?").
+    # Sara's own recorded memories ("what did you bake?", "what do you like?").
     # Keep this narrow: generic small talk like "what did you do today?" must
     # not mark an episode text as a recall question.
     r"|\bwhat\s+did\s+you\s+(?:bake|cook|make|eat|buy|read|watch|learn|build)\b"

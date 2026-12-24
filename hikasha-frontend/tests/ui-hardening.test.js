@@ -161,18 +161,18 @@ test('overlay voice transcript handler ignores non-voice/duplicate turns and unu
   assert.equal(/turn\.source === 'audience'|ev\.source === 'audience'|live chat/.test(companion), false);
 });
 
-test('assistant UI uses Hika (not Hikasha) and shows the 8-bit voice model card', () => {
+test('assistant UI uses Sara (not Hikasha) and shows the 8-bit voice model card', () => {
   const html = read('companion.html');
-  assert.match(html, /class="brand-name">Hika</);
-  assert.match(html, /Hey, it's Hika\./);
+  assert.match(html, /class="brand-name">Sara</);
+  assert.match(html, /Hey, it's Sara\./);
   assert.equal(/Message Hikasha|it's Hikasha|Stop \/ interrupt Hikasha/.test(html), false);
-  assert.match(read('index.html'), /id="ai-caption-speaker">Hika</);
+  assert.match(read('index.html'), /id="ai-caption-speaker">Sara</);
   const js = read('src/companion.js');
   assert.match(js, /VoXtream3/);
   assert.match(js, /int8 8-bit weights/);
-  assert.match(js, /Hey, I'm Hika/);
+  assert.match(js, /Hey, I'm Sara/);
   const overlay = read('src/hikasha-overlay.js');
-  assert.match(overlay, /kind === 'assistant' \? 'Hika'/);
+  assert.match(overlay, /kind === 'assistant' \? 'Sara'/);
 });
 
 test('barge-in defaults off; floating BotRix chat remains; YouTube/Just Chatting streaming code is removed', () => {

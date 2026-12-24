@@ -1,6 +1,6 @@
-# Hika Companion - Audit Report
+# Sara Companion - Audit Report
 
-**Last updated:** 2026-12-23
+**Last updated:** 2026-12-24
 **Hardware:** Intel Core 5 210H (8C/12T), 16 GB RAM, NVIDIA RTX 4050 Laptop
 GPU (6 GB, driver 621.47), Windows 11.
 **Runtime:** Python 3.12 venv at `C:\Users\hikasha\HikashaAI\venv` (PyTorch
@@ -17,9 +17,9 @@ are superseded; those features and their code/tests/docs were removed.
 
 | Area | Result | Evidence |
 |---|---|---|
-| Brain | **PASS** | `unsloth/Qwen3.5-4B-GGUF` (`Qwen3.5-4B-Q4_K_M.gguf`, 2.74 GB) served by llama-server on `127.0.0.1:8080`. Selected from 10 local 2B-4B candidates after raw benchmarking plus an integrated conversation comparison; the base 4B was warmer, more coherent, answered questions better and kept Hikasha/Hika roles straight vs the shorter RpRMax 4B, at ~1 s LLM/turn. |
-| Persona / identity / UI | **PASS** | Rewritten Hika persona: young woman, warm, cute, a little silly/ditzy but not stupid, simple everyday English, answers questions first, leads when Hikasha is stuck, accepts corrections/names right away, never claims amnesia, never invents shared memories or fake pets/jobs/family. Prompt/memory no longer inject "Your name is Hikasha" notes. Guards reject Hika calling the user "Hika" (vocative) and stray third-person "he". Panel/brand/caption/preview labels now say **Hika** (assistant) instead of Hikasha (user). |
-| Memory | **PASS** | Core identity facts excluded from prompt notes (kept for direct recall); user facts rendered as attributed first-person quotes (`Hikasha said: "My favorite snack is ..."`) under an explicit "about HIM, not about you" header; Hika has persistent self facts (`self:core:rain/snacks/cats/favorite_food/tea`; obsolete `clumsy` deactivated); episodes are selective (meaningful personal facts/events/plans/feelings only; small talk, meta chatter, caring instructions and self reminders skipped); extraction is negation-aware ("I didn't say I like cats" never stored) and favorite updates strip filler; embeddings (`hs-embed-1` CPU INT8 ONNX) stay resident by default and coverage is 12/12 current on the clean DB. Direct recall answers Hikasha (name/job/favorites/preferences/activities/episodes/"what do you know about me?") and Hika's own memories. |
+| Brain | **PASS** | `unsloth/Qwen3.5-4B-GGUF` (`Qwen3.5-4B-Q4_K_M.gguf`, 2.74 GB) served by llama-server on `127.0.0.1:8080`. Selected from 10 local 2B-4B candidates after raw benchmarking plus an integrated conversation comparison; the base 4B was warmer, more coherent, answered questions better and kept Hikasha/Sara roles straight vs the shorter RpRMax 4B, at ~1 s LLM/turn. |
+| Persona / identity / UI | **PASS** | Assistant renamed **Hika -> Sara** (user stays **Hikasha**); panel/brand/caption/tray/preview labels, prompts, core identity/self facts, direct recall, guards, fallbacks, tests and docs updated. Persona rewritten to a playful, quick, funny, a little sarcastic/chaotic best friend: teases/roasts him back, has her own opinions, talks like a real friend on a late-night call (lowercase casual, 1-3 short sentences, statements/jokes over constant questions), drops the jokes when he is serious or sad, stays platonic (not his girlfriend; no pet names, flirting, blushing/heart-racing or physical offers). Prompt/memory never inject "Your name is Hikasha" notes. Guards reject calling the user "Sara"/"Hika", Sara third-person self-talk, stray "he", flirty offers, amnesia lines, invented shared memories and fake pets/jobs/family. |
+| Memory | **PASS** | Core identity facts excluded from prompt notes (kept for direct recall); user facts rendered as attributed first-person quotes (`Hikasha said: "My favorite snack is ..."`) under an explicit "about HIM, not about you" header; Sara has persistent self facts (`self:core:rain/snacks/cats/favorite_food/tea`; obsolete `clumsy` deactivated); episodes are selective (meaningful personal facts/events/plans/feelings only; small talk, meta chatter, caring instructions and self reminders skipped); extraction is negation-aware ("I didn't say I like cats" never stored) and favorite updates strip filler; embeddings (`hs-embed-1` CPU INT8 ONNX) stay resident by default and coverage is 12/12 current on the clean DB. Direct recall answers Hikasha (name/job/favorites/preferences/activities/episodes/"what do you know about me?") and Sara's own memories. |
 | TTS 8-bit | **PASS** | VoXtream3 quantized with TorchAO `int8_weight_only` (`TTS_QUANT=int8` default; `fp8` optional; `none` opts out): 221 linear weights at 8-bit, bf16 compute (MoG `proj_mus` kept bf16 because it reads its weight raw). Process GPU allocation dropped from ~1900 MB to ~1500 MB; warmup succeeds; 3.2 s sample: peak 0.307, RMS 0.069, no clipping, ~0.7 s synthesis. |
 | Precision policy | **PASS** | `tests/precision_check.py`: **Precision policy: OK**. Brain Q4_K_M GGUF; TTS int8 weight-only 8-bit (221 layers); ASR int8 weight-only 8-bit (177 layers); FireRedVAD CPU-only; embeddings hs-embed-1 INT8 ONNX loaded/current/resident on CPU. |
 | Removed streaming features | **PASS** | YouTube Go Live/RTMP/FFmpeg, stream key storage, stream-safe scene, chat extraction, Just Chatting audience mode, idle chatter and TTS tag modulation are removed from backend, Electron main/preload/renderers, tests and docs. The floating BotRix chat window remains as a display-only chat reader. |
@@ -28,8 +28,8 @@ are superseded; those features and their code/tests/docs were removed.
 | TTS model unload/reload | **PASS** | `TTSService._extract_generator` resets CUDAGraphed wrappers and clears heavy generator attributes on unload. `model_controls_e2e_test.py` 31/31 with base model + quantized TTS; after unload/load all, process allocated ~1530 MB (no TTS leak). |
 | Hermetic backend tests | **PASS** | `conversation_quality_test.py`, `streaming_pipeline_test.py`, `memory_unit_test.py`, `conversation_memory_test.py`, `memory_embedding_test.py`, `embedding_unit_test.py`, `embedding_idle_test.py`, `embedding_recovery_test.py`, `vad_gate_test.py`, `gpu_memory_test.py` all PASS. |
 | Live backend checks | **PASS** | `precision_check.py` OK; `single_load_audit_test.py` 18/18; `privacy_audit_test.py` 12/12; `latency_audit_test.py` 9/9; `ws_control_test.py` passed; `ws_e2e_test.py` 0 errors; `model_controls_e2e_test.py` 31/31; `long_conversation_test.py --mode ws --turns 60 --clear-memory` clean. |
-| Frontend | **PASS** | `node --test tests/` 58/58, `npm run lint` clean, `npm run build` succeeds. Tests cover Hika UI naming, 8-bit voice model card, removed streaming UI/files, barge-in off default, floating chat, transcript guards, helper modules. |
-| Runtime state | **PASS** | Clean memory DB baseline restored and pruned: 12 active facts (4 core identity for direct recall, 3 preserved user preferences, 5 core Hika self facts), 12 current embeddings, 0 episodes, only `memory.sqlite3` in the memory dir. The user's live app session on 2026-12-24 08:14-08:18 then added 2 legitimate memories (a goal + topic summary); these were preserved: 14 active facts, 14 current embeddings, 0 episodes, integrity `ok`. Old/broken model downloads (`qwen-3.5-4b-rprmax`, bench dir) removed. Backend/llama-server/Electron stopped; ports 8765/8080 closed. |
+| Frontend | **PASS** | `node --test tests/` 58/58, `npm run lint` clean, `npm run build` succeeds. Tests cover Sara UI naming, 8-bit voice model card, removed streaming UI/files, barge-in off default, floating chat, transcript guards, helper modules. |
+| Runtime state | **PASS** | After the 2026-12-24 Sara rename/banter pass and live battery restore: memory DB holds 14 active facts (4 core identity for direct recall, 3 preserved user preferences, 5 core **Sara** self facts, plus the user's goal + topic summary from the 08:14 live app session), 14 current embeddings, 0 episodes, the 4 original `local` sessions, integrity `ok`, and only `memory.sqlite3` in the memory dir. Legacy "Hika ..." rows, orphan embeddings and probe/test sessions were pruned; backups: `Temp\opencode\user_memory_backup_20261224_before_sara_prune.sqlite3` and clean 14-fact `user_memory_backup_20261224_clean_sara.sqlite3`. Backend/llama-server/Electron stopped; ports 8765/8080 closed. |
 
 ---
 
@@ -49,7 +49,7 @@ are superseded; those features and their code/tests/docs were removed.
   loaded/current/resident.
 
 ### 2.2 Persona, role grounding and UI naming
-- `config/persona.md` / `DEFAULT_PERSONA_PROMPT`: Hika is a young woman and
+- `config/persona.md` / `DEFAULT_PERSONA_PROMPT`: Sara is a young woman and
   Hikasha's closest friend; warm, cute, slightly silly/ditzy but not stupid;
   simple everyday English; 1-3 short sentences; answers questions first; leads
   the conversation when Hikasha is stuck; never repeats questions; does not
@@ -58,7 +58,7 @@ are superseded; those features and their code/tests/docs were removed.
   model copied it verbatim.
 - `_situation_directive` in `backend/brain/brain.py` adds cache-friendly
   nudges: answer Hikasha's question first; when he says "you go first"/"share
-  your thoughts", Hika talks first; when he is stuck/low-content, Hika leads
+  your thoughts", Sara talks first; when he is stuck/low-content, Sara leads
   with a rotated everyday topic; when he complains about repetition, apologize
   and say something different; when he corrects her or gives a name ("no, no,
   no", "the song name is...", "you mean the ... one?", "do you know that
@@ -66,20 +66,20 @@ are superseded; those features and their code/tests/docs were removed.
   repeat; when he says she lost track ("what are you talking about", "you were
   cooking...", "before you wake up", "why are you confused") don't claim
   amnesia, just pick the thread back up; "remember (that) you ..." is a
-  reminder about Hika herself (first-person acknowledgement); user-asserted
+  reminder about Sara herself (first-person acknowledgement); user-asserted
   shared events ("that time we...", "last week we...") are only agreed to if
-  really in memory/history, otherwise Hika says she doesn't remember; playful
+  really in memory/history, otherwise Sara says she doesn't remember; playful
   teasing ("you're kinda dumb", "bro shut up", "you're so cute when you're
   clueless") gets a light one-line banter-back without acting hurt/apologizing
   or thinking he insulted himself.
 - Reply gates (`backend/brain/fallbacks.py`): reject role swaps (including
   "I made you"), assistant boilerplate and memory-meta talk ("I'll update my
-  memory"), Hika calling the user "Hika" (vocative; self-introductions like
-  "I'm Hika" are allowed), self-pity/no-friends breaks (including "feel lonely"
+  memory"), Sara calling the user "Sara" (vocative; self-introductions like
+  "I'm Sara" are allowed), self-pity/no-friends breaks (including "feel lonely"
   only for first-person; empathy for the user is allowed), invented shared
   memories, fake pets/jobs/family, stray third-person "he/him/his" when no
-  third person is in context, Hika talking about herself in third person
-  ("Hika just felt happy too!"), amnesia lines ("my brain got fuzzy", "I forgot
+  third person is in context, Sara talking about herself in third person
+  ("Sara just felt happy too!"), amnesia lines ("my brain got fuzzy", "I forgot
   what we were doing"), repeated questions (same/near-same question in the
   last 8 replies), near-duplicate whole replies and recycled substantial
   sentences. Repeated-topic bigrams were REMOVED from the repetition check
@@ -90,25 +90,25 @@ are superseded; those features and their code/tests/docs were removed.
   lines; old confusing fallbacks ("my turn to be confused", "see, this is why
   i like talking to you", "say that again? i want to answer that properly")
   removed; generic "what's on your mind?" not used as fallback.
-- Retry hint now states the user's name is Hikasha (never call him Hika) and
-  that Hikasha made Hika (not the other way around); `_is_down_user` is
+- Retry hint now states the user's name is Hikasha (never call him Sara) and
+  that Hikasha made Sara (not the other way around); `_is_down_user` is
   negation- and addressee-aware ("I don't want you to hurt", "your feet are
   tired" are not sad; "I'm not sad, just tired" is).
-- UI labels switched from Hikasha to **Hika** for the assistant in
+- UI labels switched from Hikasha to **Sara** for the assistant in
   `companion.html`, `index.html`, `src/companion.js`, `src/hikasha-overlay.js`
   and tray/window labels in `electron/main.js`; preview text uses "Hey, I'm
-  Hika"; voice model card shows int8 8-bit weights.
+  Sara"; voice model card shows int8 8-bit weights.
 
 ### 2.3 Memory system overhaul
 - Fixed identity confusion: old seeded core facts used second-person text
-  ("Your name is Hikasha.") inside memory notes addressed to Hika. Core facts
+  ("Your name is Hikasha.") inside memory notes addressed to Sara. Core facts
   are now third-person canonical, excluded from prompt notes
   (`_allowed_facts_locked`), and remain available to direct recall.
 - Viewer facts in prompt notes are rendered as attributed quotes:
   `Hikasha told you these things about himself. They are about HIM, not about
-  you (Hika)` followed by `- Hikasha said: "My favorite snack is ..."`.
-- Hika self memories use explicit Hika subjects (`Hika baked cinnamon cookies
-  yesterday.`) under `Your own recorded memories (you are Hika, not Hikasha)`;
+  you (Sara)` followed by `- Hikasha said: "My favorite snack is ..."`.
+- Sara self memories use explicit Sara subjects (`Sara baked cinnamon cookies
+  yesterday.`) under `Your own recorded memories (you are Sara, not Hikasha)`;
   legacy "Hikasha ..." self text is normalized for prompt display.
 - Extraction filters: `_is_low_value_fact` blocks trivial goals ("I want to
   talk" -> no goal "talk"), transient cooking/reading/etc activities from
@@ -116,7 +116,7 @@ are superseded; those features and their code/tests/docs were removed.
   low-value facts from existing DBs.
 - Selective episodic memory: `_is_memoryworthy_episode` stores only personal
   facts, events/plans, feelings, stories or fact-bearing turns; skips
-  greetings/filler/questions/meta chatter/caring instructions aimed at Hika
+  greetings/filler/questions/meta chatter/caring instructions aimed at Sara
   ("be careful while cooking", "let me know when you're done", "what are you
   talking about? we were...") and pure "remember that you ..." self reminders.
   Live probes: 43-turn replayed log -> 1 episode (tired/sleepy); 35-turn natural
@@ -141,11 +141,11 @@ are superseded; those features and their code/tests/docs were removed.
   junk facts). Emotion cues now map "not good enough", "might quit" and "just
   want to sleep" to low-mood states (sympathetic/soft tags), and "finally" no
   longer implies excitement by itself; persona says not to comment on her name
-  when Hikasha calls her Hika.
-- Seeded persistent Hika self facts (rainy days, sweet snacks, cats, favorite
+  when Hikasha calls her Sara.
+- Seeded persistent Sara self facts (rainy days, sweet snacks, cats, favorite
   food ramen, warm tea; the earlier "clumsy in the kitchen" trait was removed
   because the model overused it and `cleanup_core_self_facts()` deactivates
-  obsolete `self:core:*` rows on startup) and added direct recall for Hika's
+  obsolete `self:core:*` rows on startup) and added direct recall for Sara's
   own memories: "what did you bake?", "what do you like?", "what is your
   favorite food?". Self recall is gated to explicit self-experience question
   shapes only; "do you know that song?" / "little do you know" never trigger
@@ -154,12 +154,12 @@ are superseded; those features and their code/tests/docs were removed.
 - Direct recall additions: "do you remember what I like?" / "what do I like?"
   / "what kind of games do I like?" answer stored preferences; "what do you
   know about me?" summary includes profile/favorites/activities/goals (up to
-  5); episodes with future plans get plan-appropriate follow-ups; Hika's
+  5); episodes with future plans get plan-appropriate follow-ups; Sara's
   identity/creator/audience/location and "are you Hikasha?" are handled
   deterministically or by grounding.
 - Self-memory scope in hybrid recall now triggers only for genuine
   self-reference questions, not every message containing "you" (previously
-  "you good" injected Hika's baked-cookies fact).
+  "you good" injected Sara's baked-cookies fact).
 - Embedding model stays resident by default
   (`EMBEDDING_IDLE_UNLOAD_SECONDS=0`) so retrieval never goes lexical-only.
 - Cleaned the test-contaminated runtime DB back to the preserved user prefs
@@ -195,6 +195,81 @@ are superseded; those features and their code/tests/docs were removed.
   shut down via API in ~3 s; fresh backend ready in 23-39 s across runs; no
   false "ready" possible.
 
+### 2.6 Sara persona / banter pivot and rename (2026-12-24)
+- Renamed the assistant **Hika -> Sara** across persona/prompt, direct recall,
+  self-fact and core identity texts, guards, style bank, fallback pools,
+  Electron UI labels (brand, caption, call panel, tray menu, window titles,
+  settings and clear-memory copy), tests, scripts and docs. User name stays
+  **Hikasha**. Runtime DB core/self facts were re-seeded with "Sara ..." texts
+  (old "Hika ..." rows superseded, inactive rows + orphan embeddings pruned,
+  probe sessions deleted); the 14 legitimate user facts (4 core identity, 5
+  core self, 3 preferences, goal + topic from the 08:14 live session) were
+  preserved.
+- `config/persona.md` (mirrored in `DEFAULT_PERSONA_PROMPT`) rewritten to a
+  **playful, quick, funny, a little sarcastic/chaotic best friend** modeled on
+  the Hikasha<->Sara call transcript: teases and roasts him back, has her own
+  opinions, talks like a real close friend on a late-night call or text (not an
+  assistant/therapist), lowercase/casual okay, 1-3 short sentences, reactions
+  and jokes instead of constant questions; playful "shut up"/"i hate you"/
+  "i'm blocking you" are banter; if he is really upset or says he is serious
+  she drops the jokes and is warm, steady and platonic; if he gets soft she
+  teases him for it and admits she feels the same in a deadpan low-key way.
+  Explicitly **not his girlfriend**: no pet names, flirting, blushing,
+  heart-racing, grand romantic speeches or physical offers like sitting on her
+  lap. Few-shot examples remain disabled by default (`LLM_FEWSHOT_EXAMPLES=0`);
+  the style bank was rewritten to Sara/Hikasha.
+- `_situation_directive` (`backend/brain/brain.py`): playful teasing and
+  "I HATE YOU"/"I'm blocking you"/"shut up" → roast him back in one funny line
+  (no stacked/repeated insults, no apology, no hurt act); "I'm joking/kidding"
+  → keep it light and confident (no insecure drama); serious/sad → gentle,
+  real, platonic 1-2 sentences (no therapy clichés/lecture/flirty offers);
+  soft/affectionate incl. "say it properly" → chill deadpan friend reply, no
+  blushing/heart-racing/pet names/stock phrase reuse; low-content topic list
+  now says "something weird or funny that happened to you" instead of the old
+  clumsy-story lead.
+- `backend/brain/fallbacks.py`: `_CALLS_USER_NAME_RE` replaces
+  `_CALLS_USER_HIKA_RE` and rejects calling Hikasha "Sara" or the old "Hika";
+  `_THIRD_PERSON_SELF_RE`, `_ROLE_SWAP_RE` and cleanup speaker/narration
+  patterns match both `sara` and legacy `hika`; `_PERSONA_INVENTED_RE` allows
+  "my brother in christ"; `_FLIRTY_OFFER_RE` rejects lap/kiss/cuddle/
+  girlfriend/valentine/marry lines and romantic-fluster clichés (blushing,
+  red/burning face or cheeks, "my heart is racing/pounding"); `_AMNESIA_RE`
+  also catches "my brain just glitched/glitching"; `_DOWN_PHRASE_RE` adds
+  serious-life phrases ("wonder what I'm even doing with my life", "everyone
+  has things figured out", "just kinda existing", "I don't know what I'm
+  doing", "feel lost/stuck/empty/worthless/like a failure/like a burden",
+  "what's the point", "I'm a mess/failure/burden", "I'm not good enough",
+  "I'm done with everything/life/this"); `_is_down_user` strips "I hate
+  you/u/ya" so playful "I HATE YOU" stays banter while "I hate my life" still
+  triggers gentle mode; new `affection` fallback pool for soft moments when
+  both attempts are rejected.
+- `backend/brain/cleanup.py`: odd-count double quotes are dropped (artifact
+  such as `compared to "existing.`).
+- Direct recall (`backend/memory/*`): "what's your name?" / "do you know your
+  name?" / "what are you called?" answer deterministically ("Sara - I'm your
+  closest friend, obviously"), "who is Sara?" answers in first person; the
+  "what do you remember about me?" summary renders core facts in
+  first/second person ("you created and developed me, and I'm your closest
+  friend and only ever talk to you"), follow-up no longer says "What do you
+  want to talk about?"; `_lower_first` preserves the pronoun "I"
+  (`_fact_text_for_recall` handles any leftover they/their/them).
+- Frontend: companion panel brand/preview/placeholders/clear-memory copy,
+  overlay caption, call panel tooltip, tray menu/window titles and model card
+  say **Sara**; tests, README and docs updated; dist rebuilt.
+- Live style probes (fresh isolated viewer ids; probe sessions/facts removed
+  afterwards): a 47-turn transcript-inspired script initially had 0 fallbacks
+  but exposed (a) "I HATE YOU" wrongly routed to sad mode via the word "hate",
+  (b) repeated stock "ew. don't get emotional on me, idiot" lines from quoted
+  examples in the prompt/directive, (c) a random pineapple-pizza tangent from
+  the persona line, and (d) a flirty "sit on my lap" line from the small
+  model. After tuning, the targeted probes gave 0 fallbacks with lines like
+  "fine, i appreciate you too, just don't think you've won anything.", "fine,
+  i love you too, just don't expect me to hug you back.", "you sound
+  exhausted. just sit down, take a breath, and let me know if you want to
+  talk about the stupid stuff or just need silence.", "okay, i'm here. no
+  jokes, just me.", "fine, i hate you too, idiot. now shut up...", and the
+  recall probe verified the deterministic name/identity/summary answers.
+
 ---
 
 ## 3. Final verification details
@@ -210,8 +285,13 @@ New checks include: TTS quantization config aliases, embedding resident
 default, self-pity/empathy guard, invented shared memory/persona guard,
 repeated question detection, low-value goal/transient activity rejection,
 small-talk/instruction/self-reminder episode gating, core identity excluded
-from prompt but direct recall works, Hika self memory recall, "what do you
-like?" / "do you remember what I like?" direct recall, Hika-vocative and
+from prompt but direct recall works, Sara self memory recall, Sara name/Sara
+identity direct recall (no legacy "Hika"), playful "I HATE YOU" kept out of
+sad-mode while serious-life phrases trigger it, affection fallback for "say it
+properly", flirty/physical-offer and romantic-fluster rejection, "my brain just
+glitched" amnesia rejection, vocative "Sara"/"Hika" rejection, odd trailing
+quote cleanup and the Sara/Hikasha style bank, "what do you
+like?" / "do you remember what I like?" direct recall, Sara-vocative and
 amnesia/romantic-pet-name guards, memory-meta guard, stray third-person "he"
 guard, negation-aware extraction ("I didn't say I like cats"), clean favorite
 updates ("is now X"), self-reminder/shared-memory/correction/lost-track
@@ -280,10 +360,10 @@ summary); everything below passed:
   1.5 s later so the async re-index completes in the UI.
 - **Electron app smoke test (real local launch):** launched `node
   electron/launch.js --remote-debugging-port=9222` with an isolated fresh
-  profile: Live2D overlay (Hiyori model loaded, "Companion") and Hika panel
+  profile: Live2D overlay (Hiyori model loaded, "Companion") and Sara panel
   ("Connected · Hikasha", Start call, mic/speaker selectors, suggestion chips,
-  "Message Hika..." composer) both rendered; backend ready + WebSocket open;
-  typed "hey hika, can you hear me?" in the real panel via CDP -> streamed
+  "Message Sara..." composer) both rendered; backend ready + WebSocket open;
+  typed "hey sara, can you hear me?" in the real panel via CDP -> streamed
   reply "Yes, I heard you loud and clear. It's good that you said hello. Did
   you come back from work today?" (curious, reply 1.4 s, audio 4.2 s); 0
   renderer errors; screenshots verified; memory stayed clean (0 new episodes).
@@ -305,7 +385,7 @@ summary); everything below passed:
   31, unique sentences 200/202, mean overlap 1.70. (100-turn stress run: avg
   1455.2 ms, 0 fallbacks, 3 retries, 0 duplicates, 305/308 unique sentences.)
 - **Replayed user-log probe (43 turns, fresh viewer `logfix3`):** 0 fallbacks,
-  0 role swaps/stray "he"/"Hika" vocatives/random self-fact injections; accepts
+  0 role swaps/stray "he"/"Sara" vocatives/random self-fact injections; accepts
   "Little Do You Know" after corrections; ramen/bath/heater/honey-tea continuity
   holds; memory only 5 seeded self facts + 1 meaningful episode (tired/sleepy),
   no false `pref:pos:cats` or bogus "cats" topic.
@@ -313,22 +393,55 @@ summary); everything below passed:
   0 fallbacks, 14/14 direct recalls correct (name, job, snack + update, guitar,
   bookshelf, "what do you know about me?" summary, creator, location, self
   likes, finished project); "remember that you baked cinnamon cookies" is
-  acknowledged as Hika's own memory; false shared-memory claim ("that time we
+  acknowledged as Sara's own memory; false shared-memory claim ("that time we
   went to the beach last week") gets "I don't remember us going to the beach
   last week. Maybe we were just talking about it?"; 7 meaningful episodes,
   clean facts.
 - **Local-path probe (default `local` viewer, restored clean DB):** name,
   location, creator, "what do I like?", "what kind of games do I like?",
-  "do you remember what I like?", Hika's likes and favorite food all answered
+  "do you remember what I like?", Sara's likes and favorite food all answered
   deterministically; "what did you bake?" honest; "you go first" leads; 0 new
   episodes, 12/12 embeddings current.
 - **Clean runtime DB:** baseline restore/prune verified 12 active facts (3
-  prefs + 4 core identity + 5 Hika self facts), 12/12 embeddings current, 0
+  prefs + 4 core identity + 5 Sara self facts), 12/12 embeddings current, 0
   episodes, only `memory.sqlite3` present. After the user's live app session
   (2026-12-24 08:14-08:18, voice call) 2 legitimate memories (a goal + topic
   summary) were preserved: 14 active facts, 14/14 embeddings current, 0
   episodes, integrity `ok`; backend/llama-server/Electron stopped, ports
   closed.
+
+**Sara persona/rename battery (2026-12-24 09:00-09:45, after restore: 14
+active facts / 14 embeddings / 4 local sessions / integrity ok):**
+- `precision_check.py`: Precision policy OK (facts 14/14 current, voices
+  prewarmed, VAD CPU-only).
+- `single_load_audit_test.py`: 18/18; `ws_control_test.py`: all control-plane
+  checks passed; `privacy_audit_test.py`: 12/12; `latency_audit_test.py`:
+  9/9 (health p95 1.84 ms, info p95 1.19 ms, WS ping p95 0.20 ms, connect
+  21.54 ms, transport overhead +0.79 ms, voice_to_first_audio_est 2250.1 ms
+  under load); `ws_e2e_test.py`: 0 errors; `model_controls_e2e_test.py`:
+  31/31 (all four models unload/reload).
+- `memory_clear_reseed_test.py`: 12/12 (REST reseed + WS memory_clear keep
+  9 core facts, learned facts gone); `memory_e2e_test.py --confirm-clear`:
+  13/13; `embedding_e2e_test.py`: prepare 26/26 + verify 24/24 (fresh
+  restart; self-memory retrieval "Sara baked cinnamon cookies during a rainy
+  afternoon."); `memory_real_mode_e2e_test.py`: write 14/14 + verify 10/10
+  (fresh restart; post-restart voice turn works with hybrid memory);
+  `vram_stability_test.py --confirm-clear`: 8/8 (reserved flat, min free
+  922 MB, 29 trims, 0 failures).
+- `long_conversation_test.py --mode ws --turns 60 --clear-memory`: avg turn
+  1383.3 ms, median 1118.4 ms, elapsed 83.0 s, wall 218.2 s, fallbacks 0,
+  retries 2, dup 0, closing questions 0, multi-Q 6, no-question 37, 167/167
+  unique sentences, mean overlap 1.43.
+- Hermetic 10/10 PASS (`conversation_quality_test.py` re-run after adding 7
+  Sara banter/rename regression checks: PASS); frontend 58/58 pass, lint
+  clean, build succeeded (dist rebuilt after line-ending restore).
+- Style probes: see §2.6 (47-turn transcript-inspired script + targeted
+  banter/affection + soft/serious + recall probes; 0 fallbacks after tuning).
+- Clean runtime DB restored after the destructive suites and verified through
+  one startup/shutdown cycle: 14 active facts (5 Sara self, 4 core identity,
+  3 prefs, goal, topic), 14/14 embeddings, 0 episodes, 4 original local
+  sessions, integrity `ok`, only `memory.sqlite3`; ports 8765/8080 closed;
+  0 llama-server/Electron processes.
 
 ### 3.3 Frontend
 - `node --test tests/`: 58 pass, 0 fail.

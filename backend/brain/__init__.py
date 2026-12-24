@@ -1,4 +1,4 @@
-"""Hika brain subpackage (prompt construction, filtering, cleanup, client)."""
+"""Sara brain subpackage (prompt construction, filtering, cleanup, client)."""
 from __future__ import annotations
 
 from .brain import HikaBrain, LLMCancelled, LLMError, LLMResult

@@ -71,7 +71,7 @@ class LLMResult:
 
 
 class HikaBrain:
-    """Async chat client for Hika via llama-server's OpenAI-compatible API."""
+    """Async chat client for Sara via llama-server's OpenAI-compatible API."""
 
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
@@ -156,7 +156,7 @@ class HikaBrain:
                     "What you remember about Hikasha (the person you are talking to; use 'you/your' for him; "
                     "never invent extra memories):\n" + mem + "\n"
                     "Hikasha is asking what you remember. Answer directly and accurately from these notes in one or two "
-                    "short casual sentences as Hika, using 'you/your' for him. Never claim you don't remember when a note "
+                    "short casual sentences as Sara, using 'you/your' for him. Never claim you don't remember when a note "
                     "already answers it."
                 )
             else:
@@ -170,7 +170,7 @@ class HikaBrain:
             return user_text
         return (
             user_text
-            + "\n\n(Context for you, Hika - use silently, never mention or quote this block)\n"
+            + "\n\n(Context for you, Sara - use silently, never mention or quote this block)\n"
             + "\n\n".join(blocks)
         )
 
@@ -193,10 +193,10 @@ class HikaBrain:
         sys_text = (
             self.system_prompt().strip()
             + "\n\n"
-            + "Who is who: you are Hika, talking directly TO Hikasha. Hikasha is the user, and Hikasha is 'you/your' "
+            + "Who is who: you are Sara, talking directly TO Hikasha. Hikasha is the user, and Hikasha is 'you/your' "
             "in your reply (never 'he/him/his' or 'Hikasha is/has...'); you are 'I/me/my'. Hikasha built you; you did "
             "not build or create him or his projects. Never swap who said what: if Hikasha says 'you go first', he "
-            "means YOU, Hika. Answer his latest message as yourself, follow his newest detail, never say you forgot or "
+            "means YOU, Sara. Answer his latest message as yourself, follow his newest detail, never say you forgot or "
             "ask to start over. Write plain ASCII text only: no emojis, no markdown, no asterisks, no [tag] prefix."
         )
         messages: List[Dict[str, str]] = [{"role": "system", "content": sys_text}]
@@ -233,7 +233,7 @@ class HikaBrain:
             t,
         ):
             return (
-                "Hikasha is asking YOU, Hika, to talk first. Share one small simple thought or tiny thing from your "
+                "Hikasha is asking YOU, Sara, to talk first. Share one small simple thought or tiny thing from your "
                 "day in 1-2 short sentences. Do not ask him what's on his mind or what he wants to talk about."
             )
         if re.search(
@@ -270,7 +270,7 @@ class HikaBrain:
             )
         if re.search(r"\bremember\s+(?:that\s+)?you\b", t):
             return (
-                "Hikasha is reminding YOU, Hika, of something YOU did or something about you. Acknowledge it as "
+                "Hikasha is reminding YOU, Sara, of something YOU did or something about you. Acknowledge it as "
                 "your own memory in first person ('I' / 'my') and react naturally in one or two short sentences. "
                 "Do not attribute it to Hikasha and do not ask him if he did it."
             )
@@ -285,17 +285,40 @@ class HikaBrain:
                 "in this conversation; if it is not, do not pretend to remember and do not invent any details. "
                 "Say simply that you don't remember that and let him tell you about it."
             )
+        if _is_down_user(t) or re.search(r"\b(?:i'?m|i am)\s+serious\b|\bi mean it\b", t):
+            return (
+                "Hikasha is going through something heavy, is really tired, or is being serious. Drop the teasing and "
+                "sarcasm; be real, warm and steady in 1-2 short sentences, like a close friend who actually knows him. "
+                "Keep it platonic, no therapy clichés, no flirty or physical offers, and no lecture; don't try to fix everything."
+            )
+        if re.search(r"\b(?:i'?m (?:just )?joking|just kidding|kidding|i'?m messing with you|i'?m playing)\b", t) and len(t) < 70:
+            return (
+                "Hikasha is making clear he's just joking. Keep it light and confident: one short teasing line back. "
+                "Do not get dramatic, insecure, or apologetic, and do not say you were scared he'd leave."
+            )
+        if re.search(
+            r"\b(?:i\s+appreciate\s+you|love\s+(?:you|u)|you'?re\s+the\s+best|thank(?:s| you)\s+(?:for\s+listening\s+)?sara|"
+            r"you'?re\s+my\s+best\s+friend|say\s+it\s+(?:properly|like\s+you\s+mean\s+it|then))\b",
+            t,
+        ):
+            return (
+                "Hikasha is being soft or affectionate. Stay chill and friend-like: tease him for being soft, then admit "
+                "you feel the same in a deadpan, low-key way. Do NOT get romantic or flirty: no blushing, no heart-racing, "
+                "no physical offers, no pet names. Keep it to 1-2 short sentences and don't reuse a line or pet insult "
+                "you already used earlier in this chat."
+            )
         if re.search(
             r"\b(?:you'?re|you\s+are)\s+(?:so\s+|such\s+|kinda\s+|kind\s+of\s+|really\s+|just\s+)?"
             r"(?:dumb|stupid|silly|clueless|weird|annoying|a\s+dork|a\s+nerd|hopeless)\b|"
             r"\b(?:dumbass|idiot|shut\s+up|shut\s+it|you\s+suck|silly\s+girl|so\s+clueless|"
-            r"clueless\s+sometimes|cute\s+when\s+you'?re\s+clueless)\b",
+            r"clueless\s+sometimes|cute\s+when\s+you'?re\s+clueless|i\s+hate\s+(?:you|u)|i'?m\s+blocking\s+you)\b",
             t,
         ):
             return (
-                "Hikasha is teasing you playfully. Banter back lightly in one short, funny line; do not act hurt, do "
-                "not apologize, do not call yourself dumb or stupid, and do not think he is insulting himself. Keep "
-                "it warm and cute (if he seems truly upset, be gentle instead)."
+                "Hikasha is teasing you playfully. Roast him back affectionately in one short, funny line. Playful "
+                "jabs are fine, but don't stack insults or repeat the same pet insult every time. Do not act hurt, "
+                "do not apologize, do not call yourself dumb or stupid, and do not think he is insulting himself. "
+                "If he seems truly upset, be gentle instead."
             )
         low_markers = bool(
             re.search(
@@ -307,12 +330,15 @@ class HikaBrain:
             )
         )
         content_words = [
-            w for w in re.findall(r"[a-z']+", t)
+            w for w in re.findall(r"[a-z0-9']+", t)
             if len(w) >= 3 and w not in {
                 "the", "and", "but", "you", "your", "for", "with", "that", "this", "have", "like",
-                "just", "really", "its", "it's", "are", "was", "not", "now", "well", "yeah", "okay",
+                "just", "really", "its", "it's", "are", "was", "not", "now", "well", "okay",
                 "hi", "hey", "hello", "good", "there", "here", "can", "could", "would", "should",
                 "about", "what's", "whats", "don't", "dont", "think", "know", "anything", "something",
+                "hmm", "hm", "uh", "um", "huh", "lol", "lmao", "lmfao", "bro", "dude", "wow", "yeah",
+                "yes", "yep", "no", "nah", "ok", "cool", "nice", "sure", "right", "true", "same",
+                "fair", "alright", "oh", "ah", "haha", "hehe", "yooo", "yo", "whattt",
             }
         ]
         is_greeting = bool(
@@ -325,12 +351,18 @@ class HikaBrain:
         is_question = t.endswith("?") or bool(
             re.match(r"^(?:what|why|how|who|where|when|which|do|did|does|can|could|would|are|is|will)\b", t)
         )
-        if low_markers or (not is_greeting and not is_question and len(content_words) <= 2 and not _is_down_user(t)):
+        if low_markers or (
+            not is_greeting
+            and not is_question
+            and not _is_down_user(t)
+            and not re.search(r"\d", t)
+            and len(content_words) == 0
+        ):
             topics = [
                 "a drink or snack you like",
                 "a song or movie",
                 "the weather outside",
-                "something funny or clumsy you did",
+                "something weird or funny that happened to you",
                 "a small plan for later",
             ]
             pick = topics[sum(ord(c) for c in t) % len(topics)]
@@ -653,7 +685,7 @@ class HikaBrain:
                 break
             reasons = [c.get("reject_reason") or "other" for c in cands] or ["empty"]
             log.warning(
-                "Hika attempt %d produced no usable candidate (reasons=%s, raw_chars=%d, raw=%r); retrying",
+                "Sara attempt %d produced no usable candidate (reasons=%s, raw_chars=%d, raw=%r); retrying",
                 attempt,
                 ",".join(reasons),
                 len(last_raw),
@@ -762,7 +794,7 @@ class HikaBrain:
         on_sentence: Optional[Callable[[str], None]] = None,
         on_style: Optional[Callable[[str], None]] = None,
     ) -> LLMResult:
-        """Generate a cleaned Hika reply (plain text; emotion label is inferred)."""
+        """Generate a cleaned Sara reply (plain text; emotion label is inferred)."""
         situation_directive = self._situation_directive(user_text, history)
         base_messages = self.build_messages(
             history,
@@ -871,7 +903,7 @@ class HikaBrain:
         return {
             "base_url": self.settings.llm_base_url,
             "model": str(self.settings.llm_model_path),
-            "dtype": "Q4_K_M (GGUF - Qwen3.5-4B base - Hika brain)",
+            "dtype": "Q4_K_M (GGUF - Qwen3.5-4B base - Sara brain)",
             "fewshot_examples": len(FEWSHOT_EXAMPLES),
             "fewshot_enabled": int(getattr(self.settings, "llm_fewshot_examples", 0) or 0),
             "candidates_per_turn": len(self._candidate_offsets()),

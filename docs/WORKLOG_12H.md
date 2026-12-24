@@ -746,3 +746,60 @@ user questions during this period.
   note the preserved live-session memories (14 active facts, 14 embeddings,
   0 episodes, integrity ok). Committing+pushing; no automation left; app
   stopped cleanly with DB preserved.
+- 08:36-09:25 | **Sara persona/banter pivot + rename** at user request
+  (assistant Hika -> Sara, user stays Hikasha; target tone = the pasted
+  Hikasha<->Sara call transcript: playful, teasing, sarcastic, quick, short
+  casual lines, warm underneath, no therapist/AI vibe). Renamed across
+  persona/prompts, core identity + self facts, direct recall, guards, style
+  bank, fallbacks, Electron UI labels/tray/window titles/clear-memory copy,
+  tests, scripts and docs; runtime DB core/self texts re-seeded to Sara (old
+  Hika rows superseded/pruned, probe sessions removed; 14 user facts kept:
+  3 prefs + 4 core identity + 5 core self + goal + topic from the 08:14
+  session; backup at Temp\opencode\user_memory_backup_20261224_before_sara_prune
+  and clean 14-fact backup user_memory_backup_20261224_clean_sara.sqlite3).
+  Persona rewritten to the new friend voice; situation directives updated for
+  playful teasing/"I HATE YOU"/"I'm blocking you" (roast back, no apology),
+  "I'm joking" (stay light), serious/sad-life phrases (gentle, real,
+  platonic), soft/affectionate incl. "say it properly" (chill deadpan, no
+  blushing/heart-racing/romance); guards updated (`_CALLS_USER_NAME_RE`
+  rejects calling the user Sara/Hika; third-person self + role swap + cleanup
+  match sara + legacy hika; `_FLIRTY_OFFER_RE` blocks lap/kiss/cuddle/
+  blushing/heart-racing; `_AMNESIA_RE` catches "my brain just glitched";
+  "I hate you" excluded from sad-input detector; `_DOWN_PHRASE_RE` adds
+  serious-life phrasings; affection fallback pool; odd double quotes
+  stripped); direct recall handles "what's your name?"/"do you know your
+  name?"/"who is Sara?" and renders the "what do you remember about me?"
+  summary in first/second person ("you created and developed me, and I'm your
+  closest friend..."). Live style probes: 47-turn transcript-inspired script
+  first pass 0 fallbacks but exposed "I HATE YOU" misrouted to sad mode,
+  repeated stock "ew. don't get emotional on me, idiot" lines from quoted
+  examples, a pineapple tangent and a flirty lap line; after tuning, targeted
+  probes 0 fallbacks with natural lines ("fine, i appreciate you too, just
+  don't think you've won anything.", "fine, i love you too, just don't expect
+  me to hug you back.", "you sound exhausted... talk about the stupid stuff or
+  just need silence.", "okay, i'm here. no jokes, just me.", "fine, i hate you
+  too, idiot. now shut up..."). Recall probe verified name/identity/summary
+  deterministic answers. Line-ending churn from the rename script reverted
+  per file (diff now ~540+/420- instead of 11k lines). Hermetic 10/10 PASS
+  (conversation_quality re-run PASS with 7 new Sara banter/rename regression
+  checks); frontend 58/58 + lint + build PASS.
+- 09:00-09:45 | **Full live battery re-run on the Sara tree**: precision OK;
+  single_load 18/18; ws_control all passed; privacy 12/12; latency 9/9
+  (health p95 1.84 ms, info 1.19 ms, ws ping 0.20 ms, connect 21.54 ms,
+  overhead +0.79 ms, voice est 2250.1 ms); ws_e2e 0 errors; model_controls
+  31/31; memory_clear_reseed 12/12; memory_e2e 13/13; embedding_e2e prepare
+  26/26 + verify 24/24; memory_real_mode write 14/14 + verify 10/10;
+  vram_stability 8/8 (reserved flat, alloc flat, min free 922 MB, 29 trims,
+  0 failures); long_conversation 60 turns: avg 1383.3 ms, median 1118.4 ms,
+  elapsed 83.0 s, wall 218.2 s, fallbacks 0, retries 2, dup 0, closingQ 0,
+  multiQ 6, no_question 37, unique 167/167, overlap 1.43. (Note: a piped
+  `start_backend.ps1 | Select-Object` inside a long background shell wedged
+  after starting the server; killed the wrapper, started plain, ran the
+  remaining phases cleanly in separate calls.) Restored the clean 14-fact DB
+  after the suites, started once to confirm health facts=14 eps=0 emb=14/14,
+  stopped gracefully: 14 active facts (Sara self + core identity + 3 prefs +
+  goal + topic), 14/14 embeddings, 0 episodes, 4 local sessions, integrity
+  ok, only memory.sqlite3; ports 8765/8080 closed, 0 llama/electron procs.
+  AUDIT_REPORT/CONVERSATION_CONSISTENCY/BACKEND_API/README/.env.example/
+  WORKLOG updated; committing + pushing. No automation recreated; app left
+  stopped with the user's memories preserved.

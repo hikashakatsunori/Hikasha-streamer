@@ -380,8 +380,8 @@ function buildTrayMenu() {
       click: (item) => setEditMode(item.checked ? 'character' : 'off'),
     },
     { type: 'separator' },
-    { label: 'Hika companion…', click: () => setHikashaOpen(true) },
-    { label: 'Hika settings & memory…', click: () => openHikashaSettings() },
+    { label: 'Sara companion…', click: () => setHikashaOpen(true) },
+    { label: 'Sara settings & memory…', click: () => openHikashaSettings() },
     {
       label: hikasha && hikasha.callActive ? 'End voice call' : 'Start voice call',
       enabled: Boolean(hikasha && hikasha.backend.ready),
@@ -404,7 +404,7 @@ function buildTrayMenu() {
 
 function createTray() {
   tray = new Tray(createTrayIcon());
-  tray.setToolTip('Hika — AI companion overlay');
+  tray.setToolTip('Sara — AI companion overlay');
   tray.setContextMenu(buildTrayMenu());
   // Left-click / double-click the tray icon reopens the companion chat panel.
   tray.on('click', () => {
@@ -804,7 +804,7 @@ function createHikashaWindow() {
     alwaysOnTop: state.pinned,
     roundedCorners: false,
     show: false,
-    title: 'Hika',
+    title: 'Sara',
     webPreferences: {
       preload: path.join(__dirname, 'hikasha-preload.js'),
       contextIsolation: true,

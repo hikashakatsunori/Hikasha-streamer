@@ -40,7 +40,7 @@ def create_app() -> FastAPI:
         version="1.0.0",
         description=(
             "Local realtime voice backend: FireRedVAD + Audio8-ASR-0.1B + "
-            "Qwen3.5-4B base (Hika) + VoXtream3 voice-cloned TTS."
+            "Qwen3.5-4B base (Sara) + VoXtream3 voice-cloned TTS."
         ),
         lifespan=lifespan,
     )

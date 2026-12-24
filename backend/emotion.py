@@ -1,6 +1,6 @@
 """Lightweight deterministic emotion cues for avatar reactions.
 
-Hika does not emit structured emotion labels, so this module derives a small
+Sara does not emit structured emotion labels, so this module derives a small
 set of stable cues from the cleaned spoken reply and the user's words.  The
 labels drive the frontend Live2D expression layer (brows/eyes/cheek/mouth form,
 head tilt, motion choice) and the conversation UI's mood indicator.  No extra

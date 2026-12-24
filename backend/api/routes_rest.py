@@ -208,9 +208,9 @@ async def api_memory(recent_episodes: int = 20, viewer_id: str = "local"):
 async def api_memory_clear(viewer_id: Optional[str] = None, reseed: bool = False):
     """Forget stored facts/episodes; without viewer_id clears everything (legacy).
 
-    ``reseed=1`` re-seeds Hikasha/Hika core identity + core self facts after
+    ``reseed=1`` re-seeds Hikasha/Sara core identity + core self facts after
     the wipe (used by the desktop "Forget everything & clear chat" action so
-    Hika still knows who she is and who Hikasha is; learned memories stay gone).
+    Sara still knows who she is and who Hikasha is; learned memories stay gone).
     """
     if not services.ready:
         raise HTTPException(status_code=503, detail="models are still loading")

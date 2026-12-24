@@ -268,7 +268,7 @@ class RecallMixin(DirectRecallMixin, HybridRecallMixin):
         who = "Hikasha" if (viewer_name or "Hikasha").strip().lower() == "hikasha" else f"Hikasha ({viewer_name})"
         header = (
             f'{who} told you these things about himself. They are about HIM, '
-            f'not about you (Hika). When you talk to him, say "you":'
+            f'not about you (Sara). When you talk to him, say "you":'
         )
         lines: List[str] = []
         fact_lines: List[Tuple[str, dict]] = []
@@ -284,7 +284,7 @@ class RecallMixin(DirectRecallMixin, HybridRecallMixin):
         self_header = ""
         self_lines: List[Tuple[str, dict]] = []
         if self_facts:
-            self_header = f"Your own recorded memories (you are Hika, not {viewer_name}):"
+            self_header = f"Your own recorded memories (you are Sara, not {viewer_name}):"
             for f in self_facts:
                 ln = f"- {_self_text_for_prompt(f['text'])}"
                 self_lines.append((ln, f))
@@ -307,7 +307,7 @@ class RecallMixin(DirectRecallMixin, HybridRecallMixin):
             viewer_name=viewer_name,
         )
         if self_facts:
-            footer += f" Lines under 'Your own recorded memories' are about you, Hika; do not call them {viewer_name}'s."
+            footer += f" Lines under 'Your own recorded memories' are about you, Sara; do not call them {viewer_name}'s."
         while (
             len("\n".join([block_header] + lines)) + (1 + len(footer) if footer else 0) > budget
             and len(lines) > 1
@@ -321,7 +321,7 @@ class RecallMixin(DirectRecallMixin, HybridRecallMixin):
                 viewer_name=viewer_name,
             )
             if self_lines:
-                footer += f" Lines under 'Your own recorded memories' are about you, Hika; do not call them {viewer_name}'s."
+                footer += f" Lines under 'Your own recorded memories' are about you, Sara; do not call them {viewer_name}'s."
         if not lines:
             self.last_context_meta = meta
             return "", meta

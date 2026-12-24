@@ -1,4 +1,4 @@
-"""Long-conversation consistency harness for the Hika brain (live llama-server or WS).
+"""Long-conversation consistency harness for the Sara brain (live llama-server or WS).
 
 Runs a long natural scripted conversation (default:
 ``tests/fixtures/long_conversation_turns.txt``, 153 turns) and reports

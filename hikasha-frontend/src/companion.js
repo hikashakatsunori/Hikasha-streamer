@@ -207,7 +207,7 @@ function newTurn(key) {
   asstText.className = 'msg-text';
   const typing = document.createElement('span');
   typing.className = 'typing hidden';
-  typing.setAttribute('aria-label', 'Hika is thinking');
+  typing.setAttribute('aria-label', 'Sara is thinking');
   for (let i = 0; i < 3; i++) typing.appendChild(document.createElement('i'));
   bubble.append(asstText, typing);
   const thoughtBox = document.createElement('details');
@@ -467,7 +467,7 @@ function updateCallUi() {
   if (!el.shell) return;
   if (!st) {
     el.callTitle.textContent = 'Connecting…';
-    el.callSubtitle.textContent = 'Looking for the Hika backend.';
+    el.callSubtitle.textContent = 'Looking for the Sara backend.';
     return;
   }
   const b = st.backend || {};
@@ -515,7 +515,7 @@ function updateCallUi() {
     title = 'Backend offline';
     subtitle = 'Start the Python backend (run.ps1 or scripts/start_backend.ps1), then press refresh.';
   } else if (loading) {
-    title = b.status === 'loading' ? 'Waking Hika up…' : 'Connecting…';
+    title = b.status === 'loading' ? 'Waking Sara up…' : 'Connecting…';
     subtitle = 'Loading her brain, voice and ears — about a minute after a backend restart.';
   } else if (!st.connected) {
     title = 'Connecting…';
@@ -528,7 +528,7 @@ function updateCallUi() {
       title = 'Thinking…';
       subtitle = 'Give her a second to put a thought together.';
     } else if (speakingNow) {
-      title = st.muted ? 'Hika is speaking… (muted)' : 'Hika is speaking…';
+      title = st.muted ? 'Sara is speaking… (muted)' : 'Sara is speaking…';
       subtitle = st.bargeIn
         ? 'Talk anytime to interrupt her, or press the stop button.'
         : 'Interruptions are off — press the stop button to cut in.';
@@ -542,10 +542,10 @@ function updateCallUi() {
         : "Speak naturally — she'll answer out loud when you pause.";
     }
   } else if (currentConvState === 'thinking') {
-    title = 'Hika is thinking…';
+    title = 'Sara is thinking…';
     subtitle = 'Putting a thought together.';
   } else if (speakingNow) {
-    title = 'Hika is replying…';
+    title = 'Sara is replying…';
     subtitle = 'Her voice is on its way.';
   }
   el.callTitle.textContent = title;
@@ -558,7 +558,7 @@ function updateCallUi() {
     el.emotionBadge.dataset.emotion = emo.emotion;
     el.emotionLabel.textContent = emo.emotion;
     const pct = Math.round(Math.max(0, Math.min(1, Number(emo.emotion_intensity) || 0.3)) * 100);
-    el.emotionBadge.title = `Hika's mood: ${emo.emotion} (${pct}%)`;
+    el.emotionBadge.title = `Sara's mood: ${emo.emotion} (${pct}%)`;
   } else {
     el.emotionBadge.hidden = true;
     delete el.emotionBadge.dataset.emotion;
@@ -589,12 +589,12 @@ function updateCallUi() {
   const canSend = Boolean(st.connected && el.input && el.input.value.trim());
   el.sendBtn.disabled = !canSend;
   el.input.placeholder = st.connected
-    ? 'Message Hika…'
+    ? 'Message Sara…'
     : offline
       ? 'Backend offline — start it, then refresh'
       : loading || !st.connected
-        ? 'Connecting to Hika…'
-        : 'Message Hika…';
+        ? 'Connecting to Sara…'
+        : 'Message Sara…';
 
   // titlebar switches
   el.pinBtn.classList.toggle('active', Boolean(st.pinned));
@@ -1012,7 +1012,7 @@ function renderMemory() {
       q.textContent = `You: ${ep.user_text || ''}`;
       const a = document.createElement('div');
       a.className = 'ep-a';
-      a.textContent = `Hika: ${ep.assistant_text || ''}`;
+      a.textContent = `Sara: ${ep.assistant_text || ''}`;
       li.append(q, a);
       el.memoryEpisodes.appendChild(li);
     }
@@ -1140,7 +1140,7 @@ async function onPreviewClick() {
   el.previewStatus.textContent = '';
   const voiceId = el.voiceSelect.value || currentState?.voice || '';
   try {
-    const res = await api.previewVoice("Hey, I'm Hika. It's really good to hear your voice.", voiceId);
+    const res = await api.previewVoice("Hey, I'm Sara. It's really good to hear your voice.", voiceId);
     if (token !== previewToken || previewBlocked()) return;
     if (!res || !res.ok) {
       showNotice((res && res.error) || 'Voice preview failed.');
@@ -1816,7 +1816,7 @@ function bindUi() {
     if (res && res.ok !== false) {
       showNotice(
         el.thinkingToggle.checked
-          ? "Thinking mode enabled - Hika will show a separate private 3-line plan above each reply (never spoken)."
+          ? "Thinking mode enabled - Sara will show a separate private 3-line plan above each reply (never spoken)."
           : "Thinking mode disabled - no private plan is generated or shown.",
         'ok',
         2600,

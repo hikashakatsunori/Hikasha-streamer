@@ -31,11 +31,11 @@ def plan_messages(user_text: str) -> List[Dict[str, str]]:
     system = (
         "(private note, never spoken aloud) Write a quick private plan in this exact format:\n"
         "1. INTENT: ...\n2. STATE: ...\n3. PLAN: ...\n"
-        "Keep each line short. You are Hika, talking to your best friend Hikasha."
+        "Keep each line short. You are Sara, talking to your best friend Hikasha."
     )
     return [
         {"role": "system", "content": system},
-        {"role": "user", "content": 'Hikasha just said to you: "hey hika!"'},
+        {"role": "user", "content": 'Hikasha just said to you: "hey sara!"'},
         {
             "role": "assistant",
             "content": (

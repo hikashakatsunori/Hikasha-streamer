@@ -34,7 +34,7 @@ and `TapBody` reaction.
   only the character and a **bottom subtitle caption bar** (no call/mute/mic/
   chat controls inside the character container; a hover toolbar offers
   pin/resize/track/edit/move, a phone button that opens the call panel, and
-  close). The separate **Hika** call panel (`companion.html`) provides
+  close). The separate **Sara** call panel (`companion.html`) provides
   Start/End call, mute, interrupt (CircleStop icon), transcript keyed by
   `turn_id` (handles pause-merging and barge-in), typed chat, **Thinking mode
   (show thoughts)** toggle with an auto-opened scrollable Thought box, voice
@@ -42,7 +42,7 @@ and `TapBody` reaction.
   inspector/clear action, model Load/Unload controls, and the **only** button
   that opens the BotRix chat window. Voice output is cloned from
   `D:\Hikasha\hikasha-voice\hikasha-voice.wav` by the backend.
-- **Natural conversation flow** - Hika replies with 1-3 casual sentences,
+- **Natural conversation flow** - Sara replies with 1-3 casual sentences,
   reacts specifically to Hikasha, shares her own opinions/jokes and does not
   force a follow-up question every turn. Replies are sentence-streamed to TTS
   and captions grow with each `assistant_delta`; the reply meta chip shows
@@ -101,10 +101,10 @@ and `TapBody` reaction.
   page, aggregating **Twitch + YouTube + Kick chat**, with per-platform viewer
   counts polled from BotRix's REST API. It opens only from the call panel (no
   chat entry in the tray or overlay toolbar), and is display-only: chat rows
-  are never forwarded to Hika or stored by this app. The widget URL is
+  are never forwarded to Sara or stored by this app. The widget URL is
   configured in the panel's settings sheet and stored encrypted in the local
   SQLite database (OS keystore), not in a `.env` file.
-- **Tray menu** - pin/unpin, track mouse, edit modes, Hika companion,
+- **Tray menu** - pin/unpin, track mouse, edit modes, Sara companion,
   settings & memory, start/end voice call, mute mic, quit (no chat item); the
   overlay survives renderer crashes (auto-reload) and logs errors to
   `error.log`.
@@ -139,7 +139,7 @@ and `TapBody` reaction.
 | `src/hikasha-overlay.js` | Overlay-side Hikasha controller: captions, mic/TTS lifecycle, event handling, call state (no overlay call/mic/chat buttons) |
 | `src/overlay.js` | Overlay UX: hit-testing (character, toolbar, caption bar), pokes, hover states |
 | `src/edit-mode.js` | Move/scale edit mode with resize handles |
-| `companion.html` + `src/companion.js` + `src/companion.css` | Hika call/chat/settings/memory panel |
+| `companion.html` + `src/companion.js` + `src/companion.css` | Sara call/chat/settings/memory panel |
 | `chat.html` + `src/chat.js` | Floating BotRix chat window (widget iframe + viewer pills) |
 | `public/live2d/` | `live2dcubismcore.min.js` - Live2D Cubism Core runtime |
 | `tests/` | Node tests: DB/secrets, widget URL, Hikasha backend bridge, preview isolation, resampler/audio helpers, `VoiceGate`, `PcmPlayer`, overlay playback-guard/flush policy, avatar reactions, chat widget helpers, model files, static UI/secure-store/shutdown/component-isolation/removed-streaming checks |
@@ -194,14 +194,14 @@ The AI companion needs the Python backend running first:
 powershell -ExecutionPolicy Bypass -File D:\Hikasha\scripts\start_backend.ps1
 ```
 
-The backend loads Qwen3.5-4B base Q4_K_M (Hika), FireRedVAD
+The backend loads Qwen3.5-4B base Q4_K_M (Sara), FireRedVAD
 (CPU-only), Audio8-ASR (8-bit weight-only) and VoXtream3 (8-bit weight-only)
 **once** at startup and serves `http://127.0.0.1:8765` (WebSocket
 `ws://127.0.0.1:8765/ws/chat`). The app polls `/health` and connects
 automatically - startup takes roughly half a minute to a minute; no frontend
 restart is needed when the backend finishes loading or restarts.
 
-- **Voice call:** press **Start call** in the Hika call panel (the overlay
+- **Voice call:** press **Start call** in the Sara call panel (the overlay
   itself only shows the character + captions; its toolbar phone button opens
   the panel). Speak naturally; pauses longer than ~0.4 s are merged if you keep
   talking before she replies, and talking over her interrupts playback when
@@ -213,7 +213,7 @@ restart is needed when the backend finishes loading or restarts.
   shows captions). Profile facts extracted from what you say persist in the
   backend; raw exchanges stay in backend RAM only.
 - **Thinking mode:** toggle **Thinking mode (show thoughts)** in Settings &
-  memory (off by default). When on, Hika writes a separate private 3-line plan
+  memory (off by default). When on, Sara writes a separate private 3-line plan
   (intent/state/plan) shown in an auto-opened scrollable Thought box above each
   reply; it is never spoken, added to history or saved.
 - **Settings & memory:** the gear icon in the panel header selects the voice
@@ -231,7 +231,7 @@ restart is needed when the backend finishes loading or restarts.
 
 ### Optional: floating chat panel
 
-Open the chat panel from the chat button in the Hika call panel header, paste
+Open the chat panel from the chat button in the Sara call panel header, paste
 your widget URL from <https://botrix.live> (sign in -> Widgets -> copy the
 widget URL) into the settings sheet and press **Save**.
 The URL contains a private session id (`bid`); it is validated and stored
@@ -273,7 +273,7 @@ npm run build  # vite build only (dist/renderer)
   encryption is unavailable, secrets are not written to plaintext files.
 - Chat messages are **never** stored on disk by this app - they exist only
   inside the embedded widget iframe while the panel is open. They are not sent
-  to Hika.
+  to Sara.
 - Microphone audio is captured only while a Hikasha voice call is active and is
   streamed over the local WebSocket to the backend on `127.0.0.1` for VAD/ASR.
   TTS audio is played, not saved, by the frontend. Structured profile facts and

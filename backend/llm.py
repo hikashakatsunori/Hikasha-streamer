@@ -1,4 +1,4 @@
-"""Public facade for the Hika brain package (see ``backend.brain``)."""
+"""Public facade for the Sara brain package (see ``backend.brain``)."""
 from __future__ import annotations
 
 from .brain import (

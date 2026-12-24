@@ -47,7 +47,7 @@ EXPECTED_FACTS = [
     "Their favorite food is ramen.",
     "They are building a large Minecraft castle with a redstone drawbridge.",
     "They are learning to play the piano.",
-    "Hika baked cinnamon cookies during a rainy afternoon.",
+    "Sara baked cinnamon cookies during a rainy afternoon.",
 ]
 
 results: list[tuple[str, bool, str]] = []

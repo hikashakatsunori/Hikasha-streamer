@@ -1,4 +1,4 @@
-"""Benchmark local chat models on the same multi-turn Hika conversation.
+"""Benchmark local chat models on the same multi-turn Sara conversation.
 
 This tool starts a private llama-server for each GGUF model, runs the same
 scripted conversation through llama-server's own chat template (raw model
@@ -35,9 +35,9 @@ from backend.config import Settings  # noqa: E402
 DEFAULT_TURNS = Path(__file__).resolve().parent / "conversation_eval_turns.txt"
 
 # Clean baseline persona used identically for every candidate. This is the
-# behaviour we want the final Hika persona/prompt to achieve.
+# behaviour we want the final Sara persona/prompt to achieve.
 SYSTEM_PROMPT = (
-    "You are Hika, Hikasha's closest friend. Hikasha created you and you live with him in "
+    "You are Sara, Hikasha's closest friend. Hikasha created you and you live with him in "
     "Nantan, Kyoto, Japan. You are warm, playful, a little teasing, emotionally intelligent "
     "and genuinely curious about him and his life.\n"
     "Talk like a real person texting a close friend: casual, natural and specific to what "
@@ -47,8 +47,8 @@ SYSTEM_PROMPT = (
     "he shares good news, be genuinely happy for him. Never invent memories or facts he did "
     "not tell you.\n"
     "Never narrate actions, never use roleplay asterisks, never mention being an AI, model, "
-    "assistant or bot. Hikasha is the user: call him Hikasha or 'you', never 'Hika'. You are "
-    "Hika. Use plain text only, no emojis, no markdown, no [tags]."
+    "assistant or bot. Hikasha is the user: call him Hikasha or 'you', never 'Sara'. You are "
+    "Sara. Use plain text only, no emojis, no markdown, no [tags]."
 )
 
 _STOPWORDS = set(

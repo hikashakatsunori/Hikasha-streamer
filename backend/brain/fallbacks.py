@@ -1,4 +1,4 @@
-"""Reply validation, repetition checks and natural fallbacks for Hika.
+"""Reply validation, repetition checks and natural fallbacks for Sara.
 
 Kept intentionally small and model-agnostic: strong chat models should be
 allowed to speak naturally, so this module no longer scores replies with
@@ -30,29 +30,29 @@ _HIKASHA_THIRD_PERSON_RE = re.compile(
 )
 _ROLE_SWAP_RE = re.compile(
     r"\b(?:i (?:built|created|made|programmed|developed) you|"
-    r"i(?:'m| am) (?:still |just )?(?:you|hikasha)\b(?!'s)|i(?:'m| am) not hika\b|"
-    r"you(?:'re| are) hika\b|i(?:'m| am) (?:an? )?(?:ai|language model|chatbot|assistant))\b",
+    r"i(?:'m| am) (?:still |just )?(?:you|hikasha)\b(?!'s)|i(?:'m| am) not (?:sara|hika)\b|"
+    r"you(?:'re| are) (?:sara|hika)\b|i(?:'m| am) (?:an? )?(?:ai|language model|chatbot|assistant))\b",
     re.IGNORECASE,
 )
-# Hika calling the user "Hika" (her own name). Self-introductions like
-# "I'm Hika, your best friend" are fine; vocatives/direct address are not.
-_CALLS_USER_HIKA_RE = re.compile(
-    r"(?:^|[.!?]\s+)hika\s*[?!,.:]|"
-    r"[,;]\s*hika\s*(?:[.!?,;:]|$)|"
+# Sara calling the user "Sara" (her own name) or the old "Hika". Self-introductions
+# like "I'm Sara, your best friend" are fine; vocatives/direct address are not.
+_CALLS_USER_NAME_RE = re.compile(
+    r"(?:^|[.!?]\s+)(?:sara|hika)\s*[?!,.:]|"
+    r"[,;]\s*(?:sara|hika)\s*(?:[.!?,;:]|$)|"
     r"\b(?:okay|ok|yes|yeah|yep|no|nah|hey|hi|hello|thanks|thank you|sorry|welcome|"
-    r"goodnight|good night|night|morning|alright|sure|well|aw|oh|right|please)\s*,?\s+hika\b",
+    r"goodnight|good night|night|morning|alright|sure|well|aw|oh|right|please)\s*,?\s+(?:sara|hika)\b",
     re.IGNORECASE,
 )
-# Hika is his closest friend, not his girlfriend: reject romantic pet names.
+# Sara is his closest friend, not his girlfriend: reject romantic pet names.
 # ("honey tea" / "milk and honey" are food and stay allowed.)
 _PET_NAME_RE = re.compile(
     r"\b(?:my love|my darling|my sweetheart|my dear|sweetheart|darling|dearie|babe|sweetie|sweetums|honeybun|honey pie)\b",
     re.IGNORECASE,
 )
-# Hika talking about herself in the third person ("Hika just felt happy too!").
-# Self-introductions ("I'm Hika, your friend") are fine; "Hika is/feels/..." is not.
+# Sara talking about herself in the third person ("Sara just felt happy too!").
+# Self-introductions ("I'm Sara, your friend") are fine; "Sara is/feels/..." is not.
 _THIRD_PERSON_SELF_RE = re.compile(
-    r"\bhika\s+(?:just\s+|also\s+|really\s+|actually\s+|kind\s+of\s+|kinda\s+|a\s+little\s+)?"
+    r"\b(?:sara|hika)\s+(?:just\s+|also\s+|really\s+|actually\s+|kind\s+of\s+|kinda\s+|a\s+little\s+)?"
     r"(?:felt|feels?|thinks?|thought|wants?|wanted|likes?|loves?|loved|hopes?|hoped|tries?|tried|"
     r"knows?|knew|remembers?|remembered|is|was|has|had|can|could|will|would|does|did|"
     r"doesn'?t|didn'?t|isn'?t|wasn'?t)\b",
@@ -67,6 +67,15 @@ _SELF_PITY_RE = re.compile(
     r"i don't have feelings|i can't feel(?: anything)?|i(?:'m| am) just (?:a bot|a program|a computer|an ai|fake))\b",
     re.IGNORECASE,
 )
+# Sara is a platonic best friend; reject flirty/physical offers outright.
+_FLIRTY_OFFER_RE = re.compile(
+    r"\b(?:(?:come\s+)?sit(?:ting)?\s+on\s+my\s+lap|on\s+my\s+lap\b|kiss\s+(?:you|me|him)\b|"
+    r"cuddle\s+(?:with\s+)?(?:you|me)\b|snuggle\b|be\s+my\s+(?:girlfriend|boyfriend|valentine)|marry\s+me|"
+    r"my heart (?:is |was )?(?:racing|pounding|beating fast|skipping a beat)|my heart race|"
+    r"blush(?:ing|es|ed)?|cheeks? (?:are|is|turn(?:ing)?|got) (?:all )?(?:red|pink|burning)|"
+    r"face (?:is |was |got )?(?:all )?(?:red|burning|flushed)|turning (?:bright )?red)\b",
+    re.IGNORECASE,
+)
 _INVENTED_SHARED_MEMORY_RE = re.compile(
     r"\b(?:that time (?:we|i)|remember when (?:we|i)|the time we|the days when we|"
     r"when we (?:could|were|got|went|had|used to)|"
@@ -79,12 +88,14 @@ _AMNESIA_RE = re.compile(
     r"i(?:'m| am) so silly[^.!?]{0,40}(?:i forget|forgot)|"
     r"i (?:forgot|keep forgetting) what (?:i|we) (?:was|were) (?:just )?(?:doing|saying|talking about|making|cooking)|"
     r"i (?:completely |totally )?forgot (?:we were|about the)|"
-    r"my brain (?:got|is|feels|went) (?:a little |all |so )?(?:fuzzy|blank|confused)|"
-    r"i lost track of what (?:i|we) (?:was|were) doing)\b",
+    r"my brain (?:got|is|feels|went|just |is just |feels like it) (?:a little |all |so |just |it )?(?:fuzzy|blank|confused|glitch(?:ed|ing|y)?|short[- ]circuited|broken)|"
+    r"my brain (?:just )?glitch(?:ed|ing)?|"
+    r"i (?:keep )?los(?:t|ing) track of what (?:i|we) (?:was|were) doing)\b",
     re.IGNORECASE,
 )
 _PERSONA_INVENTED_RE = re.compile(
-    r"\b(?:(?:my|our)\s+(?:cat|dog|puppy|kitten|pet|hamster|bird|mom|dad|mother|father|sister|brother)\b|"
+    r"\b(?:(?:my|our)\s+(?:cat|dog|puppy|kitten|pet|hamster|bird|mom|dad|mother|father|sister|"
+    r"brother(?!\s+in\s+christ))\b|"
     r"my\s+(?:job|boss|coworker|office)\b)",
     re.IGNORECASE,
 )
@@ -95,6 +106,22 @@ _SAD_INPUT_RE = re.compile(
     r"\b(?:rough|bad|terrible|awful|sad|down|tired|exhausted|stressed|upset|angry|mad|cry|crying|"
     r"sick|lonely|worried|anxious|hard|long day|rough day|broke up|fired|lost|hate|annoying|unfair|"
     r"overwhelmed|depressed|hurt|pain|burnout|burned out)\b",
+    re.IGNORECASE,
+)
+# Multi-word "I'm really going through it" phrases that keyword lists miss
+# (e.g. "i wonder what i'm even doing with my life", "i'm just kinda existing").
+_DOWN_PHRASE_RE = re.compile(
+    r"\b(?:what i(?:'m| am) (?:even )?doing with my (?:life|days)|"
+    r"(?:i(?:'m| am) (?:just |kinda |kind of )?|(?:just|kinda|kind of) )existing(?: at this point| today| right now)?|"
+    r"(?:everyone|everybody)(?: else)? (?:seems to )?(?:has|have|had) (?:their )?(?:life|things|it|everything) (?:all )?figured out|"
+    r"i don'?t know what i(?:'m| am) doing(?: with my life)?|"
+    r"(?:i )?(?:feel|feeling|felt) (?:so |really |kinda |kind of |a bit |pretty |totally )?"
+    r"(?:lost|stuck|empty|worthless|like a failure|like a burden|like i'?m nothing)|"
+    r"what'?s the point(?: of (?:it all|anything))?|"
+    r"i(?:'m| am) (?:such )?a (?:mess|failure|burden)|"
+    r"i(?:'m| am) not good enough|"
+    r"i(?:'m| am) (?:so )?done with (?:everything|life|this)|"
+    r"i(?:'m| am) (?:so |really |totally )?(?:overwhelmed|burnt out|burned out))\b",
     re.IGNORECASE,
 )
 _NEG_BEFORE_RE = re.compile(
@@ -108,6 +135,12 @@ _HAPPY_INPUT_RE = re.compile(
     re.IGNORECASE,
 )
 _GREETING_INPUT_RE = re.compile(r"^\s*(?:hey|hi|hello|hiya|yo+|hey there|hi there)\b", re.IGNORECASE)
+_AFFECTION_INPUT_RE = re.compile(
+    r"\b(?:i\s+appreciate\s+you|love\s+(?:you|u)\b|you'?re\s+the\s+best|"
+    r"thank(?:s| you)\s+(?:for\s+listening\s+)?sara|you'?re\s+my\s+best\s+friend|"
+    r"say\s+it\s+(?:properly|like\s+you\s+mean\s+it|then))\b",
+    re.IGNORECASE,
+)
 _QUESTION_INPUT_RE = re.compile(
     r"^\s*(?:what|why|how|who|where|when|which|do|did|does|can|could|would|are|is|will|tell me)\b|\?",
     re.IGNORECASE,
@@ -123,6 +156,12 @@ _QUESTION_FILLER_RE = re.compile(
 )
 
 _FALLBACKS_BY_MOOD: Dict[str, List[str]] = {
+    "affection": [
+        "fine. i appreciate you too. don't make me say it again.",
+        "okay, okay. i love you too, idiot. happy now?",
+        "yeah, yeah, i appreciate you too. don't get used to it.",
+        "ugh, fine. i love you too. now stop being all soft on me.",
+    ],
     "sad": [
         "ugh, that sounds rough. what happened?",
         "hey, i'm here. talk to me, what's going on?",
@@ -147,16 +186,16 @@ _FALLBACKS_BY_MOOD: Dict[str, List[str]] = {
         "hmm, give me a second to think about that.",
     ],
     "friend": [
-        "obviously. i'm hika, your best friend. why do you ask?",
+        "obviously. i'm sara, your best friend. why do you ask?",
         "yeah, best friend. don't make it weird.",
     ],
     "mishap": [
         "oh no, that's rough. you okay?",
         "ugh, that sucks. what happened after?",
     ],
-    "about_hika": [
+    "about_sara": [
         "honestly? just chilling and thinking about snacks.",
-        "just being hika. no big plans, mostly snacks.",
+        "just being sara. no big plans, mostly snacks.",
     ],
     "idle": [
         "okay, random one: what snack could you eat forever? mine is anything sweet.",
@@ -176,7 +215,7 @@ _VARIED_FALLBACKS = [
     "aw, okay.",
     "hmm, tell me more about that.",
 ]
-# Used when the user is stuck / has nothing to say: Hika leads with her own
+# Used when the user is stuck / has nothing to say: Sara leads with her own
 # small thought, story or easy topic instead of interrogating the user.
 _LEAD_FALLBACKS = [
     "okay, i'll start. i was just thinking about tea and how nice a warm cup sounds right now.",
@@ -215,13 +254,16 @@ def _is_down_user(text: str) -> bool:
     if not t:
         return False
     t = re.sub(r"\b(\w+)(?:,\s*\1\b|\s+\1\b)+", r"\1", t, flags=re.IGNORECASE)
-    for m in _SAD_INPUT_RE.finditer(t):
-        before = t[: m.start()]
+    # "I hate you" / "I hate u" shouted mid-banter is playful drama, not Sara's
+    # cue to get serious and apologize. Real "i hate my life" still matches.
+    t_banter = re.sub(r"\b(?:i\s+)?hate\s+(?:you|u|ya)\b", " ", t, flags=re.IGNORECASE)
+    for m in _SAD_INPUT_RE.finditer(t_banter):
+        before = t_banter[: m.start()]
         if _NEG_BEFORE_RE.search(before):
             continue
         low_before = before.lower()
         # "I don't want you to get hurt" / "your feet are tired" describe
-        # Hika or a hypothetical, not Hikasha being sad. Keep the negation
+        # Sara or a hypothetical, not Hikasha being sad. Keep the negation
         # check attached to "you": a plain earlier "not" ("I'm not sad, just
         # tired") must not swallow the real feeling later in the sentence.
         if re.search(
@@ -232,11 +274,21 @@ def _is_down_user(text: str) -> bool:
         if re.search(r"\b(?:you|your|u|ur)\b[^.!?]{0,30}$", low_before):
             continue
         return True
+    for m in _DOWN_PHRASE_RE.finditer(t_banter):
+        before = t_banter[: m.start()]
+        if _NEG_BEFORE_RE.search(before):
+            continue
+        if re.search(
+            r"\b(?:don'?t|do not|never|not|no|without)\b[^.!?]{0,25}\b(?:you|your|u|ur)\b[^.!?]{0,25}$",
+            before.lower(),
+        ):
+            continue
+        return True
     return False
 
 
 def _reply_uses_unearned_he(reply: str, context_text: str = "") -> bool:
-    """True when Hika calls Hikasha 'he/him/his' without any third person in context."""
+    """True when Sara calls Hikasha 'he/him/his' without any third person in context."""
     if not re.search(r"\b(?:he|him|his)\b", reply or "", re.IGNORECASE):
         return False
     if re.search(
@@ -260,13 +312,15 @@ def _reply_is_conversational(reply: str, user_text: str = "", context_text: str 
         return False
     if _ROLE_SWAP_RE.search(text):
         return False
-    if _CALLS_USER_HIKA_RE.search(text):
+    if _CALLS_USER_NAME_RE.search(text):
         return False
     if _PET_NAME_RE.search(text):
         return False
     if _THIRD_PERSON_SELF_RE.search(text):
         return False
     if _SELF_PITY_RE.search(text):
+        return False
+    if _FLIRTY_OFFER_RE.search(text):
         return False
     if _INVENTED_SHARED_MEMORY_RE.search(text):
         return False
@@ -396,8 +450,8 @@ def _retry_hint(user_text: str, history: List[Dict[str, str]]) -> str:
         )
     return (
         "Your last reply was unusable or broke character. Reply directly to what Hikasha just said "
-        "as Hika in one to three short, natural sentences. Remember: the user's name is Hikasha "
-        "(call him 'you' or 'Hikasha', never 'Hika'); you are Hika, and Hikasha made you (you did "
+        "as Sara in one to three short, natural sentences. Remember: the user's name is Hikasha "
+        "(call him 'you' or 'Hikasha', never 'Sara'); you are Sara, and Hikasha made you (you did "
         "not make him). Stay specific to his message, never mention prompts or instructions, no "
         "emojis or [tags]."
     )
@@ -410,6 +464,8 @@ def _pick_varied_fallback(recent: List[str], user_text: str = "") -> str:
         pool = _FALLBACKS_BY_MOOD["sad"]
     elif _REPEAT_COMPLAINT_RE.search(user_text or ""):
         pool = _REPEAT_COMPLAINT_FALLBACKS
+    elif _AFFECTION_INPUT_RE.search(user_text or ""):
+        pool = _FALLBACKS_BY_MOOD["affection"]
     elif _HAPPY_INPUT_RE.search(user_text or ""):
         pool = _FALLBACKS_BY_MOOD["happy"]
     elif re.search(r"\b(?:chilling|enjoying life|relaxing|lazy day|doing nothing|taking it easy)\b", user_text or "", re.IGNORECASE):

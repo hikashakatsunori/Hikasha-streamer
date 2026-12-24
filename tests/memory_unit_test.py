@@ -78,7 +78,7 @@ def main() -> int:
         ctx, meta = memory.build_context("what's my name?", session_id="s2")
         check(
             "name fact injected as Hikasha's quoted first-person note",
-            'Hikasha said: "My name is Alex."' in ctx and "not about you (Hika)" in ctx,
+            'Hikasha said: "My name is Alex."' in ctx and "not about you (Sara)" in ctx,
             ctx.replace("\n", " | ")[:320],
         )
         check("all core facts injected",

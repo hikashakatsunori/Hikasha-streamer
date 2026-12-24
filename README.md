@@ -2,7 +2,7 @@
 
 A local, realtime AI companion for Hikasha: a Live2D desktop overlay, a voice
 call / chat panel, persistent memory and a floating BotRix chat window for
-reading live chat. Hika is an owned companion, not a stream tool - streaming is
+reading live chat. Sara is an owned companion, not a stream tool - streaming is
 handled outside this app (for example OBS) and the app contains no YouTube /
 RTMP / FFmpeg streaming or auto-reply code.
 
@@ -14,9 +14,12 @@ RTMP / FFmpeg streaming or auto-reply code.
 | Text-to-speech + voice cloning | **VoXtream3** `model.safetensors` (946 MB), 8-bit weight-only quantized (int8 weights, bf16 compute) | `herimor/voxtream3` |
 | Long-term memory embeddings | **hs-embed-1 INT8 ONNX** - CPU only, 384-dim, pinned revision | `hindsight-ai/hs-embed-1` |
 
-Hika is Hikasha's closest friend, created and developed by Hikasha; both are
-from Nantan, Kyoto, Japan. She only talks to Hikasha. She is written as a warm,
-cute, a little silly/ditzy young woman who uses simple everyday English, takes
+Sara is Hikasha's closest friend, created and developed by Hikasha; both are
+from Nantan, Kyoto, Japan. She only talks to Hikasha. She is written as a
+playful, quick, funny, a little sarcastic and chaotic best friend: she teases
+him, roasts him back, has her own opinions, and stays warm and steady when he is
+actually upset or serious. She talks like a real friend on a late-night call or
+text, not like an assistant or therapist, uses simple everyday English, takes
 the lead in conversation, and never swaps roles with Hikasha. Replies are
 plain ASCII: no emojis, emoticons, kaomoji or markdown. The model is not
 prompted to emit `[tag]` prefixes; emotion/speech labels are inferred
@@ -53,7 +56,7 @@ speaker <- 24 kHz PCM <- VoXtream3 streaming TTS <-+   (emotion/avatar cues infe
   guaranteed `tts_end`.
 - **Half-duplex audio by default:** barge-in is **OFF** by default (matching
   backend `BARGE_IN=0` and the Settings toggle) so speaker echo/room noise can
-  never cut Hika off or become a false user turn. Headphone users can enable
+  never cut Sara off or become a false user turn. Headphone users can enable
   "Allow interruptions (barge-in)" in Settings; a stricter echo guard
   (`BARGE_MIN_RMS=0.05` backend, higher frontend `bargeGate`) still applies
   while TTS is audible.
@@ -68,14 +71,14 @@ speaker <- 24 kHz PCM <- VoXtream3 streaming TTS <-+   (emotion/avatar cues infe
   (including durable facts like allergies, birthday, diet, food restrictions,
   family members), events and plans are saved as episodes (small talk and meta
   chatter are skipped). Core identity lives in the system prompt rather than
-  memory notes, and Hika has a few persistent self facts for her own persona.
-  Direct recall answers both Hikasha's facts and Hika's own memories with
+  memory notes, and Sara has a few persistent self facts for her own persona.
+  Direct recall answers both Hikasha's facts and Sara's own memories with
   correct pronouns. **Settings & memory -> Forget everything & clear chat**
   erases learned facts/preferences/episodes and chat history, then re-seeds
-  core identity + Hika's static self facts so she still knows who she is and
+  core identity + Sara's static self facts so she still knows who she is and
   who Hikasha is.
 - **Desktop UI:** transparent always-on-top Hiyori Live2D overlay (character +
-  subtitle captions only), **Hika** call/settings panel with transcript,
+  subtitle captions only), **Sara** call/settings panel with transcript,
   device pickers, thinking toggle, memory inspector, model Load/Unload controls,
   and the floating BotRix multistream chat window for reading chat only.
 - **Privacy:** transcripts/episodes and TTS audio stay in RAM; profile facts
@@ -120,7 +123,7 @@ memory** for voice, devices, call behavior, models and memory. The header's
 **BotRix chat** button opens the floating chat panel for reading your BotRix
 multistream chat; it is display-only. If the chat panel was closed last
 session, only the avatar overlay opens on start - click the tray icon and
-choose **Hika companion...** (or **Show companion**) to reopen the panel.
+choose **Sara companion...** (or **Show companion**) to reopen the panel.
 
 ---
 
@@ -129,7 +132,7 @@ choose **Hika companion...** (or **Show companion**) to reopen the panel.
 ```
 D:\Hikasha
   backend\                  FastAPI backend (WS session, brain, TTS/ASR/VAD, memory, speech_style)
-  config\persona.md         Hika persona prompt
+  config\persona.md         Sara persona prompt
   hikasha-frontend\         Electron + Vite + PixiJS Live2D desktop app
   hikasha-voice\            cloned voice reference WAV
   scripts\                  setup/start/stop/download/reindex scripts

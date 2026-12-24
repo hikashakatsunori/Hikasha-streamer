@@ -55,7 +55,7 @@ integrating the new persona, role-grounding prompt, selective memory and reply
 guards, an integrated empty-conversation test showed RpRMax often produced
 very short/childish lines and lost conversational richness, while
 `qwen35_4b_base_q4` was clearly warmer, answered questions better, kept the
-user/Hika roles straight, handled memory notes naturally ("your favorite snack
+user/Sara roles straight, handled memory notes naturally ("your favorite snack
 is mango sticky rice"), and kept conversational continuity. Its ~1 s raw LLM
 turn (roughly +0.4 s over RpRMax) is still responsive with the 8-bit TTS on the
 6 GB card, so the base 4B Q4_K_M is the final brain. Erebus was chatty and
@@ -63,7 +63,7 @@ asked too many questions; Gemma3 fabricated shared family memories;
 Qwen3-2507 was verbose; RP-mini-3B produced long roleplay narration and was
 slow; the 2B models were verbose/hallucinatory and the old 2B roleplay model
 was rejected by the user. The earlier base-model quirks (invented job,
-calling the user "Hika", an off-topic remark) are now directly addressed by
+calling the user "Sara", an off-topic remark) are now directly addressed by
 the rewritten persona, identity/memory layout and reply guards.
 
 The chosen weights were moved to
@@ -159,15 +159,15 @@ text over the real WebSocket pipeline, TTS streaming active):
 
 | Probe | Turns | Result |
 |---|---:|---|
-| Replayed user log (`logfix3`) | 43 | 0 fallbacks; 0 role swaps / stray "he" / "Hika" vocatives / random self-fact injections; accepts "Little Do You Know" after correction; ramen/bath/heater/honey-tea continuity holds; 1 meaningful episode stored, no bogus cat preference/topic |
-| Natural conversation (`probe_nat2`) | 35 | 0 fallbacks; 14/14 direct recalls (name, job, snack, favorite update, guitar, bookshelf, summary, creator, location, self likes, finished project); self reminder acknowledged as Hika's own; false beach memory answered honestly ("I don't remember us going to the beach last week"); 7 meaningful episodes, clean facts |
+| Replayed user log (`logfix3`) | 43 | 0 fallbacks; 0 role swaps / stray "he" / "Sara" vocatives / random self-fact injections; accepts "Little Do You Know" after correction; ramen/bath/heater/honey-tea continuity holds; 1 meaningful episode stored, no bogus cat preference/topic |
+| Natural conversation (`probe_nat2`) | 35 | 0 fallbacks; 14/14 direct recalls (name, job, snack, favorite update, guitar, bookshelf, summary, creator, location, self likes, finished project); self reminder acknowledged as Sara's own; false beach memory answered honestly ("I don't remember us going to the beach last week"); 7 meaningful episodes, clean facts |
 | Local-path acceptance (`local`, restored clean DB) | 12 | name/location/creator/preferences ("what do I like?", "what kind of games do I like?", "do you remember what I like?"), self likes/favorite food all correct; "what did you bake?" honest; "you go first" leads; 0 new episodes, 12/12 embeddings current |
 | Timing on probes | 43 / 35 / 12 | ~2.8 s / ~2.1 s / ~1.5 s wall sample per turn including TTS pacing (LLM ~0.6-1.3 s; direct recall ~0.1 ms + TTS) |
 | VRAM stability audit (`--confirm-clear`) | 8 mixed | 8/8 PASS (final battery): reserved flat 1912 MB, allocated 1533 MB flat, min free 982 MB, 0 failures, memory cleared |
 | Memory E2E cross-session (`--confirm-clear`) | 2 sessions | 13/13 PASS: facts + 2 episodes, recall name/job/favorite/boss/episode in a new session, clean clear |
-| Electron app smoke (real UI via CDP) | 1 typed turn | overlay Live2D + Hika panel rendered, WS connected, typed message streamed reply "Yes, I heard you loud and clear..." (reply 1.4 s, audio 4.2 s), 0 renderer errors, 0 new episodes |
+| Electron app smoke (real UI via CDP) | 1 typed turn | overlay Live2D + Sara panel rendered, WS connected, typed message streamed reply "Yes, I heard you loud and clear..." (reply 1.4 s, audio 4.2 s), 0 renderer errors, 0 new episodes |
 
 Known residual 4B variance: occasional small self-contradiction ("I do not know
-the song ... but I like the piano version"), invented tiny details about Hika
+the song ... but I like the piano version"), invented tiny details about Sara
 alone, or slightly awkward phrasing. Role/memory/continuity errors seen in the
 user's original log are guarded and no longer reproduced in these probes.

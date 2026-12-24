@@ -216,7 +216,7 @@ async def prepare(base: str, ws: str, home: Path) -> int:
         )
         record("Alex turn 1 completed with hybrid retrieval active", bool(r1) and m1.get("memory_retrieval_mode") == "hybrid", f"mode={m1.get('memory_retrieval_mode')} reply={r1[:70]!r}")
         r2, m2 = await typed_turn(a, "Remember that you baked cinnamon cookies during a rainy afternoon.")
-        record("Alex turn 2 (Hika self memory) completed", bool(r2), f"reply={r2[:70]!r}")
+        record("Alex turn 2 (Sara self memory) completed", bool(r2), f"reply={r2[:70]!r}")
         r3, m3 = await typed_turn(a, "I'm making tacos for dinner and I can't decide what topping to add.")
         record("Alex turn 3 (episode/recent context source) completed", bool(r3), f"reply={r3[:70]!r}")
         r4, m4 = await typed_turn(a, "What topping should I add to it?")
@@ -273,12 +273,12 @@ async def prepare(base: str, ws: str, home: Path) -> int:
         and "game developer" in all_a
         and "ramen" in all_a
         and "redstone drawbridge" in all_a
-        and "Hika baked cinnamon cookies" in all_a
+        and "Sara baked cinnamon cookies" in all_a
         and any(f.get("scope") == "self" and "cookies" in f.get("text", "") for f in facts_a),
         f"facts={len(facts_a)}: {all_a[:260]}",
     )
     self_facts_count = sum(1 for f in facts_a if f.get("scope") == "self")
-    record("Hika self memory stored with scope=self (separate from viewer facts)", self_facts_count >= 1, f"self_facts={self_facts_count}")
+    record("Sara self memory stored with scope=self (separate from viewer facts)", self_facts_count >= 1, f"self_facts={self_facts_count}")
 
     rows = raw_db_embedding_rows(dbf)
     good_rows = [
@@ -386,7 +386,7 @@ async def prepare(base: str, ws: str, home: Path) -> int:
         prev_self = debug_selected_previews(dbg_self)
         self_cands = [c for c in dbg_self.get("candidates", []) if c.get("scope") == "self" and c.get("selected")]
         record(
-            "Hika self memory retrieved for self-reference query (scope=self)",
+            "Sara self memory retrieved for self-reference query (scope=self)",
             int(mself.get("memory_self_facts", 0)) >= 1
             and any("cinnamon cookies" in p for p in prev_self)
             and len(self_cands) >= 1
