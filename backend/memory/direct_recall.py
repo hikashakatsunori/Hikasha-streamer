@@ -14,6 +14,7 @@ from .fact_candidate import _singularize_thing
 from .extract import *  # noqa: F401,F403
 from .lexical import _DEFAULT_VIEWER, _event_is_fresh, _norm_viewer
 from .store_turns import _is_trivial_episode_text
+from .schema import episode_embedding_text
 from .text import *  # noqa: F401,F403
 
 
@@ -365,6 +366,13 @@ class DirectRecallMixin:
             )
         )
         if "favorite" in low or "favourite" in low or pref_q or re.search(r"\bwhat\s+do\s+i\s+(?:like|love)\b", low):
+            # "what's YOUR favorite X?" asks about Sara herself, not about
+            # Hikasha. The self-facts branch above already answered when a
+            # matching self fact exists; if it does not (e.g. animal/dessert
+            # or an empty-memory state), leave it to the LLM instead of
+            # wrongly saying "You haven't told me your favorite X yet".
+            if re.search(r"\byour\s+favou?rite\b", low) and not re.search(r"\bmy\s+favou?rite\b", low):
+                return None
             m = re.search(r"favou?rite\s+([a-z][a-z ]{0,30}?)(?=\s*(?:\?|$|\bis\b|\bare\b))", low)
             thing = _WS_RE.sub(" ", m.group(1)).strip(" ?.!") if m else ""
             thing = _singularize_thing(thing) if thing else ""
@@ -643,6 +651,18 @@ class DirectRecallMixin:
             if query_vec is not None:
                 try:
                     vec = self._episode_embedding_vector(ep)
+                    if vec is None and svc is not None and getattr(svc, "available", False):
+                        # Async episode embedding may still be pending right
+                        # after a turn. Compute it on demand so scoring never
+                        # depends on timing races between episodes.
+                        et = episode_embedding_text(ep)
+                        if et:
+                            ev = svc.embed_query(et)
+                            if ev is not None and getattr(ev, "shape", None) == (384,):
+                                ev = np.asarray(ev, dtype=np.float32).reshape(-1)
+                                en = float(np.linalg.norm(ev))
+                                if en > 0:
+                                    vec = ev / en
                     if vec is not None and getattr(vec, "shape", None) == query_vec.shape:
                         sem = float(np.dot(query_vec, np.asarray(vec, dtype=np.float32).reshape(-1)))
                 except Exception:

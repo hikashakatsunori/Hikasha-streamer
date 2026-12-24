@@ -83,20 +83,21 @@ streaming TTS, 8-bit TTS):
 | Cold first LLM reply | ~1.0-2.0 s (first prompt prefill + warmup) |
 | Warm LLM reply (normal turns) | **0.6-1.3 s**, longer replies up to ~2.4 s |
 | Warm prompt eval per turn | **~150-320 ms** (KV prefix reuse) |
-| Wall time send -> `assistant_final` | **~1.16 s** (latency audit; server llm_ms 880.8 ms) |
-| Wall time send -> first TTS audio | **~1.35 s** (latency audit; pipeline_first_audio 1351.6 ms) |
+| Wall time send -> `assistant_final` | **~0.81 s** (fresh latency audit; server llm_ms 795.5 ms) |
+| Wall time send -> first TTS audio | **~1.14 s** (fresh audit; pipeline_first_audio 1136.7 ms; full typed turn incl. TTS synthesis 2231.8 ms, tts_first 187.0 / tts_total 1281.8) |
 | Direct recall turns (name/job/pasta/sister/coding project/self likes) | ~0.1 ms LLM, 0.5-1.1 s wall incl. TTS |
 | TTS first frame / synthesis | ~186 ms first frame; ~1.9 s wall to synthesize 7.6 s audio (8-bit weights) |
 | Memory query embedding (CPU) | ~12-55 ms warm |
-| 60-turn live long conversation (latest LLM-tag/no-template pass) | 1590.0 ms avg turn metric, 1420.0 ms median, 191.3 s wall, 0 fallbacks, 18 retries (3-attempt tag/coherence/template gate), 0 dup sentences, 99/99 unique sentences, 1 multi-question, phrase4 repeats 113 (prior pass with templates/fallback pools: 1330.9 ms avg, 0 fallbacks, 2 retries, 167/167 unique) |
+| 60-turn live long conversation (documented best run, `long60_llm_emotion3.log`, 12:10) | 1590.0 ms avg turn metric, 1420.0 ms median, 95.4 s elapsed / 191.3 s wall, 0 fallbacks, 18 retries (3-attempt tag/coherence/template gate), 0 dup sentences, 99/99 unique sentences, 1 multi-question, phrase4 repeats 113, phrase5 46 (prior pass with templates/fallback pools: 1330.9 ms avg, 0 fallbacks, 2 retries, 167/167 unique) |
+| 60-turn live long conversation (fresh re-validation, `fresh_long60_run1.log`, 13:17) | **1523.8 ms avg, 1453.5 ms median, 91.4 s elapsed / 184.3 s wall, 0 fallbacks, 19 retries, 0 multi-Q, 0 dup sentences, 70/70 unique sentences, 53 no-question, mean overlap 1.05, phrase4 repeats 145, phrase5 69, top "like some kind of" 9x.** Strict metrics pass, but content review found 18/60 replies starting with "stop" (33/60 contain it), topic bleed, role/answer errors, and serious/sad turns mocked; the documented best phrase-repetition/depth numbers were not reproduced. Latest prior live run (`live_long60_final.log`, 12:47): 1938.6 ms avg / 1731.1 median / 116.3 s / 24 retries / 92/92 sentences / phrase4 219 / phrase5 112. |
 | 100-turn live long conversation | 1455.2 ms avg, 1657.4 ms median, 346.9 s wall, 0 fallbacks, 3 retries, 0 dup/closing-Q repeats, 305/308 unique sentences |
 | Backend startup to `/health` ready | ~20-50 s recent runs |
 | GPU after warm-up | process allocated ~1500 MB (8-bit TTS + 8-bit ASR); ~0.9 GB free at startup in recent runs |
 
 Key latency fix: the prompt keeps one static leading `system` message and raw
 `user`/`assistant` history (up to 80 messages / 12000 chars, gently trimmed to
-~80% when full), while memory notes,
-situation hints and retry hints are appended to the current user turn. Before
+~80% when full), while memory notes and generic retry hints (no mood/situation
+directives) are appended to the current user turn. Before
 this change the dynamic memory note lived in the system message (and the
 history window slid every turn), and later a verbose older-turn recap was also
 appended each turn, so llama-server re-evaluated ~800-1100 prompt tokens per
@@ -151,7 +152,11 @@ real-time factor well below 1 on CPU).
 
 ---
 
-## 5. Latest validation probes (2026-12-23 evening, Qwen3.5-4B base + 8-bit TTS)
+## 5. Historical validation probes (2026-12-23 evening, Qwen3.5-4B base + 8-bit TTS)
+
+> Historical snapshot. For the latest fresh live re-validation (2026-12-24) and
+> the live conversational quality failures found there, see
+> `docs/AUDIT_REPORT.md` §1b and §2 above.
 
 Run against the rebuilt backend on the latest code (fresh `probe_*` viewers,
 text over the real WebSocket pipeline, TTS streaming active):

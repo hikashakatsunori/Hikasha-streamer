@@ -765,6 +765,21 @@ def main() -> int:
             not any(c.category == "explicit" for c in bad_noise),
             str([(c.key, c.text) for c in bad_noise]),
         )
+        dangling_rem = extract_fact_candidates("i hate mushrooms, remember that")
+        check(
+            "dangling 'remember that' does not store a junk explicit reminder",
+            any(c.key.startswith("pref:neg:") for c in dangling_rem)
+            and not any(c.category == "explicit" for c in dangling_rem),
+            str([(c.key, c.value) for c in dangling_rem]),
+        )
+        check(
+            "direct recall leaves Sara's own unknown favorites to the LLM instead of asking Hikasha",
+            rem_mem.direct_recall("what's your favorite animal?", current_history=[]) is None
+            and rem_mem.direct_recall("what's your favorite dessert?", current_history=[]) is None
+            and (rem_mem.direct_recall("what's my favorite food?", current_history=[]) or {}).get("kind") == "favorite",
+            f"animal={rem_mem.direct_recall('what is your favorite animal?', current_history=[])} "
+            f"mine={rem_mem.direct_recall('what is my favorite food?', current_history=[])}",
+        )
         rem_mem.close() if hasattr(rem_mem, "close") else None
         for chat_line in (
             "Yeah, what what kind of song was it?",

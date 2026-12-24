@@ -76,6 +76,11 @@ def extract_fact_candidates(text: str, *, now: Optional[float] = None) -> List[F
         if not value or value.lower().startswith(("what", "when", "how", "who", "where", "why", "if ")):
             return
         lowv = value.lower()
+        # Dangling "remember that" / "remember this" at the end of a sentence
+        # ("i hate mushrooms, remember that") must not store a junk reminder
+        # whose value is just "that" (it used to leak into memory summaries).
+        if lowv.strip(" .!?,;:") in {"that", "this", "it", "that one", "this one", "something", "anything", "nothing"}:
+            return
         if re.match(r"^you\b", lowv):
             rest = re.sub(r"^you\s+", "", value, flags=re.IGNORECASE).strip()
             rest = _clean_value(rest, 140)

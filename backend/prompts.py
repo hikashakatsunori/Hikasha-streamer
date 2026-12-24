@@ -1,14 +1,18 @@
-﻿"""Persona prompt, style-example bank and optional few-shot examples for Sara.
+﻿"""Persona prompt, legacy style-example bank and optional few-shot selector for Sara.
 
-Sara runs on Qwen3.5-4B base (Q4_K_M, llama-server).  She is Hikasha's
-lowercase, lively, playful/teasing best friend: she reacts specifically, shares
-her own opinions and jokes, helps lead the conversation, and turns warm and
-honest when Hikasha is genuinely serious.
+Sara runs on Qwen3.5-4B base (Q4_K_M, llama-server). She is Hikasha's rude,
+harsh, brutally blunt, sarcastic roaster with no filter on swearing/harsh words
+and no softness; a tsundere who secretly loves him but never shows or admits it.
+``DEFAULT_PERSONA_PROMPT`` is a fallback mirror of ``config/persona.md`` (keep
+them in sync).
 
-Replies are plain ASCII text (no emojis/emoticons/kaomoji, no markdown, no
-[tag] prefix): the model does not emit mood tags.  Emotion/avatar cues are
-derived heuristically downstream.  The optional rotating few-shot examples from
-``STYLE_EXAMPLE_BANK`` are disabled by default (``LLM_FEWSHOT_EXAMPLES=0``).
+Replies are plain ASCII text (no emojis/emoticons/kaomoji, no markdown) and
+start with exactly ONE allowed emotion tag in square brackets emitted by the
+LLM; the tag is stripped before TTS and drives the avatar. ``backend/speech_style.py``
+owns the tag list and tag->emotion map; there is no heuristic emotion inference.
+The optional rotating few-shot examples from ``STYLE_EXAMPLE_BANK`` are disabled
+by default (``LLM_FEWSHOT_EXAMPLES=0``); the bank still contains older, softer
+lines and is not injected unless explicitly enabled.
 """
 
 from __future__ import annotations

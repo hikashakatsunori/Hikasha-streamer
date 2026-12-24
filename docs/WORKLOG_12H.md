@@ -954,3 +954,88 @@ user questions during this period.
   recalls correct (embeddings 15/15); long60 PASS. Clean 14-fact runtime DB restored
   after tests (14/14 embeddings, 4 local sessions, integrity ok, only memory.sqlite3);
   backend stopped, ports 8765/8080 closed. No automation created.
+
+## Fresh live re-validation after c68934b (2026-12-24 ~12:58-13:35) + follow-up fixes
+
+- Request: run the real live test battery (not just hermetic/unit tests) on the
+  current tree and compare with unit results, prior live logs and documented claims.
+- Setup: restored clean 14-fact user DB (backup
+  Temp\opencode\user_memory_backup_20261224_clean_final.sqlite3),
+  started fresh backend launcher (startup 36.5 s, llama-server once, no reloads),
+  ran every live test sequentially; logs fresh_*.log in Temp\opencode. Stopped and
+  restored the clean DB before destructive memory tests and at the end.
+- Functional live suite - all PASS: precision_check OK (9 PASS: brain Q4_K_M, TTS
+  int8 221 layers, ASR int8 177 layers, FireRedVAD CPU-only/shared, hs-embed-1
+  CPU resident 14/14 facts); single_load_audit_test 18/18 (startup 36.516 s, no
+  reloads); privacy_audit_test 12/12 (canary absent from SQLite+logs+disk, no
+  episodes table/audio files, transcripts_persisted=false); latency_audit_test 9/9
+  (typed llm 795.5 ms / tts_first 187.0 / tts_total 1281.8 / total 2231.8 ms; voice
+  asr 385.1 / llm 1082.3 / tts_first 129.6 / pipeline_first_audio 1616.7 ms;
+  /health p95 1.81 ms, /api/info p95 1.15 ms, WS ping 0.18 ms, connect->ready 20.82
+  ms); ws_control_test all checks passed; ws_e2e errors []; model_controls_e2e
+  31/31; memory_e2e_test --confirm-clear 13/13; memory_clear_reseed_test 12/12;
+  embedding_e2e_test prepare 26 PASS + verify 24 PASS (restart survives, 18
+  current); memory_real_mode_e2e_test write 14 PASS + verify 10 PASS (15
+  active/current after restart). 0 fallbacks/errors across functional tests.
+- Fresh 60-turn live conversation (long_conversation_test --mode ws --turns 60
+  --clear-memory --strict, fresh_long60_run1.log): strict PASS, avg 1523.8 ms,
+  median 1453.5 ms, elapsed 91.4 s, wall 184.3 s, attempts>1 19 (13x2, 6x3),
+  fallbacks 0, multi-Q 0, dup sentences 0, closing-Q repeats 0, sentences 70/70
+  unique, no-question 53, zero-overlap 23, mean overlap 1.05, phrase4 145,
+  phrase5 69, top repeated "like some kind of" 9x.
+  Comparison: documented best long60_llm_emotion3.log 1590.0 ms / 1420.0 median /
+  99/99 sentences / multiQ 1 / phrase4 113 / phrase5 46 (top 4x); latest prior live
+  live_long60_final.log 1938.6 ms / 1731.1 median / 116.3 s / 24 retries / 92/92
+  sentences / phrase4 219 / phrase5 112. Fresh is faster than both, lower phrase
+  counts than latest prior live, but worse than documented best on repetition and
+  depth (70 vs 99 sentences) - and content review found real quality regressions.
+- Fresh tag probe (16 turns, viewer audit_sara_tag_01, fresh_tag_probe.log):
+  0 fallbacks/errors, 7/16 retried (8 extra attempts), tags annoyed 8 / neutral 4 /
+  playful 2 / sympathetic 1 / teasing 1 (5/9 exposed); serious turns still mocked:
+  "i'm serious." -> "stop pretending you're serious about that fucking nonsense,
+  you idiot..."; life-wonder -> "you're an idiot for even thinking that...";
+  lonely -> "fuck, you idiot..."; "say it properly" off-target; "I WAS WINNING"
+  misread; "small thing that makes you smile" dodged. Not reproducible with the
+  earlier docs claim of non-mocking serious turns.
+- Fresh memory probe (14 turns, 2 sessions, viewer audit_sara_mem_01,
+  fresh_mem_probe.log): 0 fallbacks/errors, 1 retry, 10 direct recalls factually
+  correct (biryani, peanuts, Mia, mushrooms, new session). Problems: direct-recall
+  lines are sweet canned templates with fixed tags ("Your favorite food is biryani
+  - of course I remember! Now I'm hungry - what else do you love?", "Your sister is
+  Mia - of course I remember! What's new with Mia?"); identical tsundere opener
+  "i tolerate you more than anyone else, dumbass - don't make me say it again."
+  repeated 3 turns; "i hate mushrooms, remember that" stored explicit value "that"
+  -> summary ended "and that."; teach turns invented details (toast, "before you
+  die of boredom").
+- Fresh long60 content review (fresh_long60_run1.jsonl): 18/60 answers start with
+  "stop", 33/60 contain it ("stop acting/making/pretending/lying..."); topic bleed
+  (walk -> lie in bed; dog -> presentation Friday; guitar -> pottery; sister video
+  -> hallway fear; sleep -> thunder); role error turn 1 ("you're my friend, not
+  hikasha"); turns 7/46 "what's your favorite animal/dessert?" answered "You
+  haven't told me your favorite animal/dessert yet - what is it?"; "I WAS WINNING"
+  misread; serious/sad turns mocked (lonely -> "broken robot... too lazy"; sad ->
+  "you idiot"; job-interview fear reused); odd lines ("dump whatever pasta on the
+  floor", "Mia sounds like a lazy housewife", "planting shit", "drag you out of
+  bed"). Strict metrics did not catch any of this.
+- Fixes applied this pass:
+  1) direct_recall.py: on-demand episode embedding (hybrid boss-episode recall
+     12/13 -> 13/13 in memory_e2e).
+  2) extract.py add_explicit_reminder: reject filler captures that/this/it/that one/
+     this one/something/anything/nothing (dangling "remember that" junk fact).
+  3) direct_recall.py favorites branch: "what's your favorite X?" (Sara's own, no
+     self fact) returns None so LLM answers in persona instead of asking Hikasha.
+  4) tests/conversation_quality_test.py: regression checks for (2) and (3).
+  5) prompts.py module docstring updated to current architecture (comment-only);
+     persona.md == DEFAULT_PERSONA_PROMPT verified (9,836 chars).
+  6) Targeted live verify fresh_fix_verify.log: clean summary (no "and that"),
+     favorite animal/dessert answered by LLM, DB has pref:neg:mushrooms and no
+     value "that"; teach turns still odd and direct-recall lines still canned.
+- Honest verdict: infra/functional live tests PASS; hermetic 10/10 PASS after all
+  edits; live conversational quality FAIL/MIXED (serious/sad handling, direct-recall
+  templates, "stop ..." formula, topic bleed, tag diversity 5/9). Docs updated to
+  stop claiming live quality PASS and to label documented best as one historical
+  run; stale claims corrected in AUDIT_REPORT (new 1b), CONVERSATION_CONSISTENCY,
+  BENCHMARKS, README, WORKLOG.
+- Runtime cleanup: clean 14-fact DB restored (14/14 embeddings, 4 local sessions,
+  integrity ok, only memory.sqlite3); backend/llama-server/Electron stopped, ports
+  8765/8080 closed. No runtime DB/backups/logs committed. No automation created.
