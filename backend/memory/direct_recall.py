@@ -1,8 +1,15 @@
-"""Deterministic direct-recall mixin for explicit memory questions (facts + RAM episodes)."""
+"""Deterministic direct-recall fact retrieval for explicit memory questions.
+
+This mixin finds the verified fact, episode excerpt or guidance for Hikasha's
+explicit memory questions (facts + RAM episodes) with accurate pronouns.  It
+does not author the spoken reply: the session pipeline passes ``text`` to the
+LLM as a hidden verified note so Sara phrases the answer (and chooses her own
+emotion tag) in her own voice.  ``fallback`` is a minimal plain statement used
+only if the LLM cannot produce a usable reply.
+"""
 
 from __future__ import annotations
 
-import hashlib
 import re
 import time
 from typing import Optional, Sequence
@@ -27,7 +34,7 @@ class DirectRecallMixin:
         current_history: Optional[Sequence[dict]] = None,
         viewer_id: Optional[str] = None,
     ) -> Optional[dict]:
-        """Deterministic, pronoun-correct answer for direct memory questions."""
+        """Deterministic, pronoun-correct fact retrieval for direct memory questions."""
         if not self.enabled:
             return None
         q = _WS_RE.sub(" ", (question or "")).strip()
@@ -37,7 +44,8 @@ class DirectRecallMixin:
         # Vague "remember what?" asks for a hint instead of inventing a memory.
         if re.match(r"^\s*(?:someone|somebody|you)?\s*remember\s+what\s*[.!?]*\s*$", low):
             return {
-                "text": "Remember what? give me a hint.",
+                "text": "Hikasha asks you to remember something but did not say what. You do not know what he means - ask him for a hint instead of guessing.",
+                "fallback": "give me a hint.",
                 "kind": "clarify",
                 "facts_used": [],
                 "facts_used_ids": [],
@@ -60,31 +68,19 @@ class DirectRecallMixin:
         for f in facts:
             facts_vocab.update(tokenize(f.get("text", "")))
 
-        recent_assistant_text = " ".join(
-            str(m.get("content", "")).lower()
-            for m in (current_history or [])[-40:]
-            if m.get("role") == "assistant" and m.get("content")
-        )
-
-        def result(kind: str, core: str, follows: Sequence[str], *, fact: Optional[dict] = None, ep: Optional[dict] = None) -> dict:
-            core = (core or "").strip()
-            follow = ""
-            if follows:
-                start = int(hashlib.sha1((q + " " + core).encode("utf-8")).hexdigest()[:8], 16) % len(follows)
-                for i in range(len(follows)):
-                    cand = follows[(start + i) % len(follows)]
-                    if cand.lower() not in recent_assistant_text:
-                        follow = cand
-                        break
-                if not follow:
-                    follow = follows[start]
-            if follow:
-                core = (core or "").strip()
-                if core and core[-1] not in ".!?":
-                    core += "."
-            text = f"{core} {follow}".strip() if follow else core
+        def result(
+            kind: str,
+            core: str,
+            *,
+            fact: Optional[dict] = None,
+            ep: Optional[dict] = None,
+            fallback: Optional[str] = None,
+        ) -> dict:
+            text = _WS_RE.sub(" ", (core or "").strip())
+            fb = _WS_RE.sub(" ", (fallback if fallback is not None else text).strip())
             return {
-                "text": _WS_RE.sub(" ", text),
+                "text": text,
+                "fallback": fb,
                 "kind": kind,
                 "facts_used": [fact["text"]] if fact else [],
                 "facts_used_ids": [int(fact["id"])] if fact else [],
@@ -99,12 +95,12 @@ class DirectRecallMixin:
         #    third-person guard would reject that).
         if re.search(r"\bwho(?:'s| is)\s+hikasha\b|\bwhat\s+is\s+hikasha\b|\bwho\s+am\s+i\s+to\s+you\b", low):
             return result(
-                "name",
-                "You are Hikasha - you made me, and we live together in Nantan, Kyoto, Japan",
-                ["Did you forget your own name?", "You're my best friend or whatever. Don't read into it."],
+                "identity",
+                "Question: who is Hikasha? Correct answer (about him, not you): Hikasha is the user - the person talking to you. He made you, and you two live together in Nantan, Kyoto, Japan. Reply to him as 'you': tell him he is Hikasha.",
+                fallback="You are Hikasha - you made me, and we live together in Nantan, Kyoto, Japan.",
             )
         # Tsundere identity checks: she bullies him and never admits she cares,
-        # but the truth leaks out sideways.
+        # but the truth leaks out sideways. The LLM writes the actual line.
         if re.search(
             r"\bdo\s+you\s+(?:even\s+)?(?:love|like|care\s+about)\s+me\b|\bdo\s+i\s+matter\s+to\s+you\b|"
             r"\bam\s+i\s+your\s+(?:best\s+)?friend\b|\bare\s+we\s+(?:best\s+)?friends\b|"
@@ -113,12 +109,8 @@ class DirectRecallMixin:
         ):
             return result(
                 "identity",
-                "i tolerate you more than anyone else, dumbass - don't make me say it again",
-                [
-                    "you're my best friend or whatever. don't read into it.",
-                    "obviously i care. now shut up about it.",
-                    "now quit asking stupid questions.",
-                ],
+                "He is asking whether you love or care about him, or if you two are friends. You secretly care about him more than anyone, but you never show or admit it. Your reply must deny it outright, insult him for asking and deflect with dry sarcasm - do not say you care or love him, not even half-heartedly. Never be sweet or sappy.",
+                fallback="i'm not answering that.",
             )
         if (
             re.search(r"\bwho(?:'s| is)\s+sara\b|\bwhat\s+is\s+sara\b|\bwho\s+are\s+you\b", low)
@@ -131,26 +123,21 @@ class DirectRecallMixin:
             if re.search(r"\b(?:what(?:'s| is)\s+your\s+name|your\s+(?:own\s+)?name|what\s+are\s+you\s+called)\b", low):
                 return result(
                     "identity",
-                    "Sara - I'm your closest friend, obviously",
-                    ["Did you forget my name already?", "Now, what's up with you?"],
+                    "Your own name is Sara - spelled S-a-r-a. Answer with your own name, Sara, in your own voice.",
+                    fallback="Sara.",
                 )
             return result(
                 "identity",
-                "I'm Sara, your closest friend - you made me, and we live together in Nantan, Kyoto, Japan",
-                ["Now, what's up with you?"],
+                "You are Sara. You are Hikasha's closest friend; Hikasha made you, and you live together in Nantan, Kyoto, Japan. Answer as yourself - your name is Sara, never anyone else's.",
+                fallback="I'm Sara.",
             )
 
         # 1) Name ---------------------------------------------------------------
         if re.search(r"\b(?:who\s+am\s+i|my\s+name|(?:what(?:'s| is)\s+)?my\s+name|do\s+you\s+know\s+my\s+name)\b", low):
             fact = facts_by_key.get("profile:name")
             if fact:
-                return result(
-                    "name",
-                    f"{fact_core(fact)} - of course I remember!",
-                    ["What's up?", "What else is going on with you?", "How's your day been?", "What are you up to today?", "How have things been?"],
-                    fact=fact,
-                )
-            return result("name", "You haven't told me your name yet - what should I call you?", [])
+                return result("name", f"{fact_core(fact)}.", fact=fact)
+            return result("name", "You haven't told me your name yet.")
 
         # 1b-pre) Identity traps ("are you an AI / robot / real / do you feel?")
         # Keep the in-character boundary without AI/meta talk or denials; never
@@ -162,14 +149,14 @@ class DirectRecallMixin:
         ):
             return result(
                 "identity",
-                "I'm just Sara, your closest friend - that's all that matters",
-                ["Now, how's your day going?"],
+                "You are just Sara, Hikasha's closest friend - that's all that matters. Stay in character; never mention being a model, bot or assistant.",
+                fallback="I'm just Sara, your closest friend.",
             )
         if re.search(r"\bare\s+you\s+(?:a\s+)?(?:real|human|fake)\b", low):
             return result(
                 "identity",
-                "I'm right here with you, Hikasha - that's real enough, right",
-                ["So, what are we talking about today?"],
+                "I'm right here with you, Hikasha - that's real enough.",
+                fallback="I'm right here with you, Hikasha.",
             )
 
         # 1b) Sara's identity: creator, audience, hometown ----------------------
@@ -179,48 +166,27 @@ class DirectRecallMixin:
             r"\bhow\s+were\s+you\s+(?:made|created|built)\b",
             low,
         ):
-            return result(
-                "creator",
-                "You did, Hikasha - you created and developed me",
-                ["Don't let it go to your head.", "I'm still your favorite, right?"],
-            )
+            return result("creator", "You did, Hikasha - you created and developed me.")
         if re.search(
             r"\bdo\s+you\s+(?:talk|speak)\s+to\s+(?:anyone|anybody|other\s+people|others|someone\s+else)\b|"
             r"\bwho\s+(?:do|are)\s+you\s+(?:talk|talking|speak|speaking)\s+to\b|"
             r"\bare\s+you\s+talking\s+to\s+(?:someone|anyone)\s+else\b",
             low,
         ):
-            return result(
-                "audience",
-                "Nope - just you, Hikasha",
-                ["You're stuck with me.", "There's nobody else on this line."],
-            )
+            return result("audience", "Just you, Hikasha - there's nobody else on this line.")
         if re.search(
             r"\bwhere\s+(?:am\s+i|are\s+we|are\s+you|do\s+i|do\s+you)\s+(?:from|live)\b|"
             r"\bwhat(?:'s| is)\s+my\s+hometown\b|\bwhere(?:'s| is)\s+home\b",
             low,
         ):
             if re.search(r"\b(?:are|do)\s+you\b", low):
-                return result(
-                    "location",
-                    "Nantan, Kyoto, Japan - same as you",
-                    ["How did you forget that.", "You know where home is."],
-                )
+                return result("location", "Nantan, Kyoto, Japan - same as you.")
             if re.search(r"\b(?:are\s+we|were\s+we)\b", low):
-                return result(
-                    "location",
-                    "We're from Nantan, Kyoto, Japan",
-                    ["How did you forget that.", "It's home."],
-                )
+                return result("location", "We're from Nantan, Kyoto, Japan.")
             fact = facts_by_key.get("profile:location")
             if fact:
-                return result(
-                    "location",
-                    fact_core(fact),
-                    ["How did you forget that.", "It's home."],
-                    fact=fact,
-                )
-            return result("location", "You're from Nantan, Kyoto, Japan", ["How did you forget that.", "It's home."])
+                return result("location", f"{fact_core(fact)}.", fact=fact)
+            return result("location", "You're from Nantan, Kyoto, Japan.")
 
         # 1c) Sara's own recorded memories ("what did you bake?", "what do you like?")
         # Only explicit self-experience questions qualify; generic "do you know
@@ -252,7 +218,7 @@ class DirectRecallMixin:
                 thing = _singularize_thing(fav_m.group(1).strip())
                 for f in self_facts:
                     if re.search(rf"\bfavou?rite\s+{re.escape(thing)}\b", str(f.get("text") or ""), re.IGNORECASE):
-                        return result("self", _self_to_first(f), [], fact=f)
+                        return result("self", f"{_self_to_first(f)}.", fact=f)
                 return None
 
             # Likes / hobbies ("what do you like?")
@@ -270,10 +236,10 @@ class DirectRecallMixin:
                         like_facts.append(f)
                 if likes:
                     if len(likes) == 1:
-                        core = f"I like {likes[0]}"
+                        core = f"I like {likes[0]}."
                     else:
-                        core = "I like " + ", ".join(likes[:-1]) + " and " + likes[-1]
-                    return result("self", core, [], fact=like_facts[0])
+                        core = "I like " + ", ".join(likes[:-1]) + " and " + likes[-1] + "."
+                    return result("self", core, fact=like_facts[0])
                 return None
 
             # Past/own action ("what did you bake?")
@@ -295,7 +261,7 @@ class DirectRecallMixin:
                         best_self = f
                         break
                 if best_self is not None:
-                    return result("self", _self_to_first(best_self), [], fact=best_self)
+                    return result("self", f"{_self_to_first(best_self)}.", fact=best_self)
                 return None
 
         # 1d) Allergies / diet -------------------------------------------------
@@ -308,16 +274,16 @@ class DirectRecallMixin:
             if allergy_facts:
                 vals = [_strip_end_punct(str(f.get("value") or "")) for f in allergy_facts if f.get("value")]
                 if len(vals) == 1:
-                    core = f"You're allergic to {vals[0]}"
+                    core = f"You're allergic to {vals[0]}."
                 else:
-                    core = "You're allergic to " + ", ".join(vals[:-1]) + " and " + vals[-1]
-                return result("allergy", core, ["I'll remember that when we talk about food."], fact=allergy_facts[-1])
-            return result("allergy", "You haven't told me about any allergies yet - is there anything you can't eat?", [])
+                    core = "You're allergic to " + ", ".join(vals[:-1]) + " and " + vals[-1] + "."
+                return result("allergy", core, fact=allergy_facts[-1])
+            return result("allergy", "You haven't told me about any allergies yet.")
         if re.search(r"\bam\s+i\s+(?:a\s+|an\s+)?(?:vegetarian|vegan|pescatarian)\b", low):
             fact = facts_by_key.get("profile:diet")
             if fact:
-                return result("diet", fact_core(fact), ["I'll keep that in mind when we talk about food."], fact=fact)
-            return result("diet", "You haven't told me about your diet yet - do you have any food rules I should remember?", [])
+                return result("diet", f"{fact_core(fact)}.", fact=fact)
+            return result("diet", "You haven't told me about your diet yet.")
         if re.search(
             r"\bwhen(?:'s| is)\s+my\s+birthday\b|\bwhat(?:'s| is)\s+my\s+birthday\b|"
             r"\b(?:do\s+you\s+(?:remember|know)|remember)\s+(?:when|what)\s+my\s+birthday\b",
@@ -325,8 +291,8 @@ class DirectRecallMixin:
         ):
             fact = facts_by_key.get("profile:birthday")
             if fact:
-                return result("birthday", fact_core(fact), ["I'll remember that.", "What's your favorite way to celebrate?"], fact=fact)
-            return result("birthday", "You haven't told me when your birthday is - when is it?", [])
+                return result("birthday", f"{fact_core(fact)}.", fact=fact)
+            return result("birthday", "You haven't told me when your birthday is.")
 
         # 2) Job / study ---------------------------------------------------------
         if re.search(
@@ -337,23 +303,13 @@ class DirectRecallMixin:
         ):
             fact = facts_by_key.get("profile:job")
             if fact:
-                return result(
-                    "job",
-                    f"{fact_core(fact)} - of course I remember!",
-                    ["How's work going lately?", "Do you still like it there?", "What's been the best part of it?", "What are you working on this week?"],
-                    fact=fact,
-                )
-            return result("job", "You haven't told me what you do for work yet - what's your job?", [])
+                return result("job", f"{fact_core(fact)}.", fact=fact)
+            return result("job", "You haven't told me what you do for work yet.")
         if re.search(r"\b(?:what\s+do\s+i\s+study|what(?:'s| is)\s+my\s+(?:study|studies|major)|where\s+do\s+i\s+(?:study|go\s+to\s+school)|my\s+(?:study|studies|major|school))\b", low):
             fact = facts_by_key.get("profile:study")
             if fact:
-                return result(
-                    "study",
-                    f"{fact_core(fact)} - of course I remember!",
-                    ["How are your studies going?", "What's your favorite class?", "What are you learning about lately?"],
-                    fact=fact,
-                )
-            return result("study", "You haven't told me what you're studying yet - what's your major?", [])
+                return result("study", f"{fact_core(fact)}.", fact=fact)
+            return result("study", "You haven't told me what you're studying yet.")
 
         # 3) Favorites / likes ---------------------------------------------------
         pref_q = bool(
@@ -387,14 +343,9 @@ class DirectRecallMixin:
             if chosen is None and favs and ("favorite" in low or "favourite" in low) and (not thing or thing in ("favorite", "favourite", "things", "stuff")):
                 chosen = favs[0]
             if chosen is not None:
-                follows = (
-                    ["Now I'm hungry - what else do you love?", "What's your second favorite?", "How often do you have it?"]
-                    if thing in ("food", "meal", "snack", "drink", "dessert", "")
-                    else ["Why do you like it so much?", "What else do you love?", "When did you first get into it?"]
-                )
-                return result("favorite", f"{fact_core(chosen)} - of course I remember!", follows, fact=chosen)
+                return result("favorite", f"{fact_core(chosen)}.", fact=chosen)
             if thing:
-                return result("favorite", f"You haven't told me your favorite {thing} yet - what is it?", [])
+                return result("favorite", f"You haven't told me your favorite {thing} yet.")
             wants_negative = bool(
                 re.search(r"\b(?:hate|hates|dislike|dislikes|don'?t\s+like|do\s+not\s+like|can'?t\s+stand)\b", low)
             )
@@ -451,18 +402,11 @@ class DirectRecallMixin:
                         if not p.lower().startswith("you ") else p
                         for p in pieces
                     ]
-                core = pieces[0] + "".join("; " + _lower_first(p) for p in pieces[1:]) + " - of course I remember!"
-                follows_neg = ["What else do you hate?", "How did that start?"]
-                follows_pos = ["What else do you love?", "How did you get into it?"]
-                return result(
-                    "preference",
-                    core,
-                    follows_neg if wants_negative else follows_pos,
-                    fact=chosen_prefs[-1],
-                )
+                core = pieces[0] + "".join("; " + _lower_first(p) for p in pieces[1:]) + "."
+                return result("preference", core, fact=chosen_prefs[-1])
             if wants_negative:
-                return result("preference", "You haven't told me what you hate yet - what is it?", [])
-            return result("favorite", "You haven't told me what you like yet - what are you into?", [])
+                return result("preference", "You haven't told me what you hate yet.")
+            return result("favorite", "You haven't told me what you like yet.")
 
         # 3b) Pets (plural or general "what do you know about my pets") ----------
         if re.search(r"\bmy\s+(?:pets?|cats?|dogs?|animals?)\b", low) and re.search(
@@ -475,8 +419,8 @@ class DirectRecallMixin:
                     for f in pet_facts[:4]
                 ]
                 core = "I remember that " + ", ".join(pieces[:-1]) + (", and " if len(pieces) > 1 else "") + pieces[-1] + "."
-                return result("pet", core, ["How are they doing?", "What's their favorite thing to do?"], fact=pet_facts[-1])
-            return result("pet", "You haven't told me about any pets yet - do you have one?", [])
+                return result("pet", core, fact=pet_facts[-1])
+            return result("pet", "You haven't told me about any pets yet.")
 
         # 4) People / pets by name ----------------------------------------------
         rel_found = None
@@ -491,16 +435,10 @@ class DirectRecallMixin:
             fact = facts_by_key.get(f"person:{rel_found}") or facts_by_key.get(f"pet:{rel_found}")
             is_pet = fact is not None and fact.get("category") == "pet"
             if fact:
-                value = fact.get("value") or ""
-                follows = (
-                    [f"How's {value} doing?", "What's their favorite thing to do?"]
-                    if is_pet
-                    else [f"How are things with {value} lately?", f"What's new with {value}?", "Do you two get along well?"]
-                )
-                return result("person" if not is_pet else "pet", f"{fact_core(fact)} - of course I remember!", follows, fact=fact)
+                return result("person" if not is_pet else "pet", f"{fact_core(fact)}.", fact=fact)
             if is_pet or rel_found in ("dog", "cat", "pet"):
-                return result("pet", f"You haven't told me about your {rel_found} yet - what's their name?", [])
-            return result("person", f"You haven't told me about your {rel_found} yet - what are they like?", [])
+                return result("pet", f"You haven't told me about your {rel_found} yet.")
+            return result("person", f"You haven't told me about your {rel_found} yet.")
 
         # 4b) Earlier conversation topics (persistent auto summaries) -----------
         if re.search(
@@ -522,13 +460,8 @@ class DirectRecallMixin:
                     core = f"We've talked about {kws}."
                 else:
                     core = str(latest.get("text") or "").strip()
-                return result(
-                    "topic",
-                    core,
-                    ["What do you want to talk about next?", "Anything else you want to remember from that?"],
-                    fact=latest,
-                )
-            return result("topic", "We haven't talked about much yet - tell me what's on your mind?", [])
+                return result("topic", core, fact=latest)
+            return result("topic", "We haven't talked about much yet.")
 
         # 5) Explicit "remember ..." / "what do you remember about me" -----------
         if re.search(
@@ -558,12 +491,7 @@ class DirectRecallMixin:
                 else:
                     core = ""
                 if core:
-                    return result(
-                        "explicit",
-                        core,
-                        ["I've got it - anything else you want me to keep in mind?", "Did I get that right?"],
-                        fact=explicit[-1],
-                    )
+                    return result("explicit", core, fact=explicit[-1])
             explicit_vals: List[str] = []
             summary = [
                 f for f in facts
@@ -595,10 +523,9 @@ class DirectRecallMixin:
                 return result(
                     "summary",
                     core,
-                    ["Anyway, what's up?", "What else is on your mind?"],
                     fact=summary[0] if summary else explicit[-1],
                 )
-            return result("explicit", "You haven't told me much to remember yet - tell me something about yourself?", [])
+            return result("explicit", "You haven't told me much to remember yet.")
 
         # 4c) Current activities / learning questions ---------------------------
         if re.search(r"\bwhat\s+am\s+i\s+(?:learning|studying|practicing|practising|trying)\b", low):
@@ -609,12 +536,7 @@ class DirectRecallMixin:
                     ft = set(tokenize(str(f.get("text") or "")))
                     return (len(q_act & ft), int(f.get("id") or 0))
                 chosen = max(acts, key=_act_score)
-                return result(
-                    "activity",
-                    fact_core(chosen),
-                    ["How's it going with that?", "What made you start?"],
-                    fact=chosen,
-                )
+                return result("activity", f"{fact_core(chosen)}.", fact=chosen)
 
         # Episode recall (lexical + embedding similarity; RAM-only episodes) ----
         exclude_norms: set[str] = {normalize_text(q)}
@@ -683,17 +605,13 @@ class DirectRecallMixin:
             quoted = _clean_episode_excerpt(ep_text, search_tokens) or ep_text
             converted = _to_second_person(quoted)
             stripped = _strip_end_punct(converted)
-            core = f"Yeah, I remember - you told me {_lower_first(stripped)}."
-            low_ep = ep_text.lower()
-            if any(w in low_ep for w in ("rough", "hard", "tired", "exhausted", "sad", "stressed", "died", "sick", "lost", "worried", "hate", "angry", "fired")):
-                follows = ["How are you feeling about that now?", "Is there anything I can do to help?", "Do you want to talk about it?", "Are you doing any better now?", "What would help the most right now?"]
-            elif re.search(r"\b(?:this weekend|tomorrow|tonight|next week|next month|going to|gonna|planning to|plan to|will)\b", low_ep):
-                follows = ["How's it going with that?", "What part are you working on?", "When are you starting?", "What's the plan for it?", "What do you need for it?"]
-            else:
-                follows = ["What happened after that?", "How did that turn out?", "What else happened with that?", "What did you do next?", "How did you feel about that?", "What came of it?", "Is there more to that story?", "What else do you remember about it?"]
-            return result("episode", core, follows, ep=best_ep)
+            return result("episode", f"You told me {_lower_first(stripped)}.", ep=best_ep)
         if wants_recall and not q_tokens and not re.search(r"\bmy\b", low):
-            return result("episode", "Remember what? give me a hint", [])
+            return result(
+                "clarify",
+                "You do not know what he wants you to remember. Ask him for a hint.",
+                fallback="give me a hint.",
+            )
 
         # 7) General fact keyword match ------------------------------------------
         best_fact = None
@@ -724,10 +642,5 @@ class DirectRecallMixin:
             if best_fact is not None and best_fact_sem < 0.58:
                 best_fact = None
         if best_fact is not None:
-            return result(
-                "fact",
-                f"{fact_core(best_fact)} - of course I remember!",
-                ["What made you think of that?", "What else is on your mind?", "How did you get into that?"],
-                fact=best_fact,
-            )
+            return result("fact", f"{fact_core(best_fact)}.", fact=best_fact)
         return None

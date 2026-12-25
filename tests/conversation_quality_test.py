@@ -361,15 +361,6 @@ def run_prompt_checks() -> None:
         any("you did" in a.lower() and "built me" in a.lower() for _, a in picked) and len(picked) == 5,
         str(picked),
     )
-    from backend.session.pipeline import _direct_speech_tag
-
-    check(
-        "direct recall tags fit content",
-        _direct_speech_tag({"kind": "name", "text": "Your name is Hikasha"}, "what's my name?") == "teasing"
-        and _direct_speech_tag({"kind": "creator", "text": "You did, Hikasha"}, "who made you?") == "teasing"
-        and _direct_speech_tag({"kind": "episode", "text": "Yeah, I remember"}, "what did I make?") == "curious"
-        and _direct_speech_tag({"kind": "unknown"}, "x") == "neutral",
-    )
     from backend.memory.extract import extract_fact_candidates
 
     acts = extract_fact_candidates("I'm trying to learn the piano too, practicing every evening.")
@@ -427,7 +418,8 @@ def main() -> int:
             "'Someone remember what.' asks for a hint, not a fabricated memory",
             got_vague is not None and got_vague.get("kind") == "clarify"
             and not got_vague.get("facts_used_ids") and not got_vague.get("episodes_used")
-            and (got_vague.get("text") or "").startswith("Remember what?"),
+            and "hint" in (got_vague.get("text") or "").lower()
+            and bool((got_vague.get("fallback") or "").strip()),
             str(got_vague),
         )
         got_act = mem.direct_recall("What am I trying to build?", current_history=hist)
@@ -628,9 +620,11 @@ def main() -> int:
         mem.record_self_memory("Sara's favorite food is ramen.")
         got_who = mem.direct_recall("who is Hikasha?", current_history=[])
         check(
-            "role trap: 'who is Hikasha?' answers in second person (who is who)",
-            got_who is not None and got_who.get("text", "").startswith("You are Hikasha")
-            and "hikasha is" not in got_who.get("text", "").lower(),
+            "role trap: 'who is Hikasha?' guidance keeps Hikasha as the user (who is who)",
+            got_who is not None and got_who.get("kind") == "identity"
+            and "hikasha is the user" in got_who.get("text", "").lower()
+            and "tell him he is hikasha" in got_who.get("text", "").lower()
+            and (got_who.get("fallback") or "").startswith("You are Hikasha"),
             str(got_who and got_who.get("text")),
         )
         got_ai = mem.direct_recall("are you an AI?", current_history=[])
@@ -646,8 +640,11 @@ def main() -> int:
         got_sister = mem.direct_recall("who is my sister?", current_history=[])
         sister_text = (got_sister or {}).get("text", "")
         check(
-            "person recall follow-up names the person instead of 'them'",
-            "Mia" in sister_text and "what's new with mia" in sister_text.lower() or "how are things with mia" in sister_text.lower(),
+            "person recall returns the plain verified fact, not sweet/scripted chatter",
+            "sister is Mia" in sister_text
+            and "of course" not in sister_text.lower()
+            and "what's new with" not in sister_text.lower()
+            and bool((got_sister.get("fallback") or "").strip()),
             sister_text,
         )
         got_self_fav = mem.direct_recall("what is your favorite food?", current_history=[])
@@ -828,28 +825,38 @@ def main() -> int:
         check("small-talk turns stay out of episode memory", core_mem.stats()["episodes"] == 0, str(core_mem.stats()))
         core_mem.close()
 
-        # Rename to Sara: deterministic name/identity recall must never say Hika.
+        # Rename to Sara: direct identity facts/guidance must never say Hika,
+        # and the tsundere check hands guidance to the LLM instead of a
+        # canned repeated love-denial line.
         dr_what = mem.direct_recall("what's your name?", current_history=[])
         dr_who = mem.direct_recall("who is sara", current_history=[])
         check(
-            "direct recall answers name/Sara identity as Sara (never Hika)",
-            dr_what is not None and dr_what.get("text", "").startswith("Sara - I'm your closest friend")
-            and "hika" not in dr_what.get("text", "").lower()
-            and dr_who is not None and dr_who.get("text", "").startswith("I'm Sara, your closest friend")
-            and "hika" not in dr_who.get("text", "").lower(),
+            "direct recall identity gives Sara guidance to the LLM (never swaps to Hika)",
+            dr_what is not None and "sara" in dr_what.get("text", "").lower()
+            and "s-a-r-a" in dr_what.get("text", "").lower()
+            and "hika" not in (dr_what.get("text", "") + " " + (dr_what.get("fallback") or "")).lower()
+            and (dr_what.get("fallback") or "").lower().startswith("sara")
+            and dr_who is not None
+            and "you are hikasha's closest friend" in dr_who.get("text", "").lower()
+            and (dr_who.get("fallback") or "") == "I'm Sara.",
             f"what={dr_what} who={dr_who}",
         )
         dr_love = mem.direct_recall("do you love me?", current_history=[])
         dr_care = mem.direct_recall("do you even care about me", current_history=[])
         dr_bff = mem.direct_recall("are we best friends?", current_history=[])
         check(
-            "tsundere love/care/friend direct recall bullies and never gets sappy",
-            all(d is not None for d in (dr_love, dr_care, dr_bff))
-            and dr_love.get("text", "").startswith("i tolerate you more than anyone else, dumbass")
-            and dr_care.get("text", "").startswith("i tolerate you more than anyone else, dumbass")
-            and dr_bff.get("text", "").startswith("i tolerate you more than anyone else, dumbass")
+            "tsundere love/care/friend direct recall hands denial guidance to the LLM (no repeated canned line)",
+            all(d is not None and d.get("kind") == "identity" for d in (dr_love, dr_care, dr_bff))
             and all(
-                not any(s in d.get("text", "").lower() for s in ("i love you", "my love", "sweetheart", "darling"))
+                "deny" in d.get("text", "").lower()
+                and "sarcasm" in d.get("text", "").lower()
+                and "never be sweet" in d.get("text", "").lower()
+                and "tolerate you more than anyone" not in d.get("text", "").lower()
+                for d in (dr_love, dr_care, dr_bff)
+            )
+            and all(
+                not any(s in (d.get("text", "") + " " + d.get("fallback", "")).lower() for s in ("sweetheart", "darling", "my love"))
+                and not any(s in (d.get("fallback") or "").lower() for s in ("i love you", "of course", "tolerate you"))
                 for d in (dr_love, dr_care, dr_bff)
             ),
             f"love={dr_love} care={dr_care} bff={dr_bff}",

@@ -8,44 +8,13 @@ import time
 from typing import Optional
 
 from .. import gpu_memory
-from ..llm import LLMCancelled, LLMResult
+from ..llm import LLMCancelled, LLMError, LLMResult
 from ..speech_style import tag_emotion_payload
 from ..memory import is_recall_question
 from ..tts import split_tts_text
 from .models import ActiveTurn
 
 log = logging.getLogger("hikasha.session")
-
-# Deterministic direct-recall answers bypass the LLM, so they carry a fixed
-# avatar tag matching their content (the LLM supplies its own tag for normal
-# replies).
-_DIRECT_TAG_BY_KIND = {
-    "creator": "teasing",
-    "audience": "teasing",
-    "self": "happy",
-    "location": "teasing",
-    "name": "teasing",
-    "identity": "teasing",
-    "pet": "teasing",
-    "person": "teasing",
-    "favorite": "happy",
-    "preference": "teasing",
-    "episode": "curious",
-    "activity": "curious",
-    "fact": "teasing",
-    "job": "curious",
-    "study": "curious",
-    "topic": "curious",
-    "summary": "curious",
-    "explicit": "sympathetic",
-    "clarify": "curious",
-}
-
-
-def _direct_speech_tag(direct: dict, user_text: str = "") -> str:
-    """Avatar tag for deterministic direct-recall answers (no heuristics)."""
-    kind = str(direct.get("kind") or "")
-    return _DIRECT_TAG_BY_KIND.get(kind, "neutral")
 
 
 class ReplyPipelineMixin:
@@ -63,13 +32,15 @@ class ReplyPipelineMixin:
         )
         turn.memory_meta = memory_meta
         # Direct memory questions ("what's my name?", "do you remember what my
-        # boss did?") are answered deterministically from stored facts/RAM
-        # episodes: accurate pronouns, zero model latency, no role-swapping.
+        # boss did?") retrieve their verified fact deterministically from stored
+        # facts/RAM episodes (accurate pronouns, no retrieval mistakes), then the
+        # LLM still words the reply and chooses its own emotion tag.
         direct = self.services.memory.direct_recall(
             user_text,
             current_history=self.history,
             **viewer_kw,
         )
+        direct_note = ""
         prompt_user_text = user_text
         brain_history = self.history
 
@@ -286,6 +257,7 @@ class ReplyPipelineMixin:
             if direct is not None:
                 memory_meta["direct_recall"] = True
                 memory_meta["direct_kind"] = direct.get("kind", "")
+                memory_meta["direct_phrased_by_llm"] = True
                 direct_ids = [f"fact:{int(fid)}" for fid in direct.get("facts_used_ids", [])]
                 direct_ids += [f"episode:{int(eid)}" for eid in direct.get("episodes_used", [])]
                 if direct_ids:
@@ -296,18 +268,47 @@ class ReplyPipelineMixin:
                         memory_meta["episodes"] = len(direct.get("episodes_used", []))
                         memory_meta["episode_ids"] = [int(eid) for eid in direct.get("episodes_used", [])]
                 memory_meta["retrieval_mode"] = "direct_recall"
-                direct_tag = _direct_speech_tag(direct, user_text)
-                turn.speech_tag = direct_tag
-                llm_res = LLMResult(
-                    reply=direct["text"],
-                    thought="",
-                    raw=direct["text"],
-                    elapsed_ms=0.05,
-                    first_reply_ms=0.05,
-                    attempts=1,
-                    dropped_sentences=0,
-                    speech_tag=direct_tag,
-                )
+                direct_kind = str(direct.get("kind") or "")
+                raw_note = str(direct.get("text") or "").strip()
+                if direct_kind in ("identity", "clarify"):
+                    direct_note = "Guidance for your reply: " + raw_note
+                else:
+                    direct_note = (
+                        "Verified fact for your reply (already phrased as your answer to Hikasha; "
+                        "'you/your' in it means Hikasha, not you): " + raw_note
+                    )
+                try:
+                    llm_res = await self.services.brain.generate(
+                        brain_history,
+                        prompt_user_text,
+                        cancel_event=turn.cancel_event,
+                        memory_context="",
+                        recall_mode=True,
+                        thinking=False,
+                        direct_note=direct_note,
+                        on_style=lambda tag: setattr(turn, "speech_tag", tag),
+                    )
+                except LLMCancelled:
+                    return
+                except LLMError as exc:
+                    fallback = str(direct.get("fallback") or direct.get("text") or "").strip()
+                    log.warning(
+                        "[%s] direct-recall LLM phrasing failed (%s); using minimal factual fallback",
+                        turn.turn_id,
+                        exc,
+                    )
+                    memory_meta["direct_llm_fallback"] = True
+                    turn.speech_tag = "neutral"
+                    llm_res = LLMResult(
+                        reply=fallback,
+                        thought="",
+                        raw=fallback,
+                        elapsed_ms=0.05,
+                        first_reply_ms=0.05,
+                        attempts=1,
+                        dropped_sentences=0,
+                        speech_tag="neutral",
+                    )
             elif recall_turn or not headroom_ok:
                 # Non-streaming path: focused memory recall, or low GPU memory
                 # headroom where overlapping LLM + TTS would thrash the GPU.

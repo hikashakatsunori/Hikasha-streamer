@@ -154,6 +154,7 @@ class HikaBrain:
         *,
         memory_context: str = "",
         recall: bool = False,
+        direct_note: str = "",
         extra_directive: str = "",
     ) -> str:
         """Attach dynamic per-turn context AFTER the raw user text.
@@ -162,7 +163,8 @@ class HikaBrain:
         history keeps the prompt prefix stable across turns, so llama-server can
         reuse its KV cache and only evaluate the new tail instead of re-reading
         the whole conversation every turn. The dynamic block stays small
-        (memory notes / retry hint only) because it is re-evaluated each turn.
+        (memory notes / direct-recall fact / retry hint only) because it is
+        re-evaluated each turn.
         """
         blocks: List[str] = []
         if memory_context and memory_context.strip():
@@ -183,6 +185,15 @@ class HikaBrain:
                     "memories when they fit. Never recite or mention this block; never invent memories beyond it; "
                     "never contradict it:\n" + mem
                 )
+        if direct_note and direct_note.strip():
+            blocks.append(
+                "Use the verified note below to answer Hikasha's last message. It is authoritative: follow "
+                "guidance exactly, or if it is a fact your reply must clearly state that fact (do not dodge it). "
+                "You may add attitude in your own voice as Sara, but do not change the fact or invent extra "
+                "details, events or memories. Reply in 1-2 short sentences. Never mention this block, memory, "
+                "notes or prompts; never use scripted filler or sweet phrases like 'of course I remember':\n"
+                + direct_note.strip()
+            )
         if extra_directive:
             blocks.append(extra_directive)
         if not blocks:
@@ -201,6 +212,7 @@ class HikaBrain:
         recall: bool = False,
         thinking: bool = False,
         extra_directive: str = "",
+        direct_note: str = "",
         *,
         include_next_move: bool = True,
     ) -> List[Dict[str, str]]:
@@ -233,6 +245,7 @@ class HikaBrain:
                     user_text,
                     memory_context=memory_context,
                     recall=recall,
+                    direct_note=direct_note,
                     extra_directive=extra_directive,
                 ),
             }
@@ -501,6 +514,7 @@ class HikaBrain:
         context_bonus: str,
         recent_assistants: List[str],
         situation_directive: str = "",
+        direct_note: str = "",
     ) -> Tuple[Optional[dict], str, int]:
         """Run up to three LLM attempts; returns (best candidate, last raw, attempts)."""
         best: Optional[dict] = None
@@ -523,6 +537,7 @@ class HikaBrain:
                     recall=recall_mode,
                     thinking=thinking,
                     extra_directive=retry_extra,
+                    direct_note=direct_note,
                 )
                 retry_add = 0.06 * (attempt - 1)
             cands, last_raw = await self._draw_candidates(
@@ -587,6 +602,7 @@ class HikaBrain:
         t_start: float,
         thought: str,
         situation_directive: str = "",
+        direct_note: str = "",
     ) -> LLMResult:
         offsets = self._candidate_offsets(recall_mode=recall_mode)
         best, raw, attempt = await self._draw_with_retries(
@@ -604,6 +620,7 @@ class HikaBrain:
             context_bonus=context_bonus,
             recent_assistants=recent_assistants,
             situation_directive=situation_directive,
+            direct_note=direct_note,
         )
         if best is None:
             raise LLMError("Sara could not produce a usable tagged reply after retries")
@@ -660,8 +677,9 @@ class HikaBrain:
         thinking: bool = False,
         on_sentence: Optional[Callable[[str], None]] = None,
         on_style: Optional[Callable[[str], None]] = None,
+        direct_note: str = "",
     ) -> LLMResult:
-        """Generate a cleaned Sara reply (plain text; emotion label is inferred)."""
+        """Generate a cleaned Sara reply (plain text; leading emotion tag chosen by the LLM)."""
         situation_directive = self._FOCUS_DIRECTIVE if (user_text or "").strip() else ""
         base_messages = self.build_messages(
             history,
@@ -670,11 +688,14 @@ class HikaBrain:
             recall=recall_mode,
             thinking=thinking,
             extra_directive=situation_directive,
+            direct_note=direct_note,
         )
         context = " ".join(m["content"] for m in base_messages if m["role"] == "user")
         if memory_context:
             context = context + " " + memory_context
-        context_bonus = memory_context or ""
+        if direct_note:
+            context = context + " " + direct_note
+        context_bonus = memory_context or direct_note or ""
         recent_assistants = [
             str(m.get("content", ""))
             for m in history
@@ -710,6 +731,7 @@ class HikaBrain:
                 t_start=t_start,
                 thought=thought,
                 situation_directive=situation_directive,
+                direct_note=direct_note,
             )
 
         offsets = self._candidate_offsets(recall_mode=recall_mode)
@@ -728,6 +750,7 @@ class HikaBrain:
             context_bonus=context_bonus,
             recent_assistants=recent_assistants,
             situation_directive=situation_directive,
+            direct_note=direct_note,
         )
         if best is None:
             raise LLMError("Sara could not produce a usable tagged reply after retries")

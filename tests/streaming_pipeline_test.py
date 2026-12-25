@@ -46,6 +46,7 @@ class FakeMemory:
         self.recorded: list[dict] = []
         self.context_calls: list[dict] = []
         self.direct_calls: list[dict] = []
+        self.direct_result: dict | None = None
 
     def build_context(self, user_text, *, session_id=None, current_history=None):
         self.context_calls.append(
@@ -55,7 +56,7 @@ class FakeMemory:
 
     def direct_recall(self, user_text, *, current_history=None):
         self.direct_calls.append({"user_text": user_text, "current_history": current_history})
-        return None
+        return self.direct_result
 
     def record_turn(self, **kwargs):
         self.recorded.append(kwargs)
@@ -404,6 +405,78 @@ async def run_recall_nonstream() -> None:
     check("streaming: brain called with recall_mode + non-streaming", brain.calls and brain.calls[0]["recall_mode"] is True and brain.calls[0]["streaming"] is False, str(brain.calls))
 
 
+async def run_direct_recall_llm_phrased() -> None:
+    brain = FakeBrain(
+        ["Sara, obviously - did you forget my name already?"],
+        reply="Sara, obviously - did you forget my name already?",
+    )
+    tts = FakeTTS()
+    memory = FakeMemory()
+    memory.direct_result = {
+        "text": "Your name is Sara. You are his closest friend. Answer with your name in your own voice.",
+        "fallback": "Sara.",
+        "kind": "identity",
+        "facts_used": [],
+        "facts_used_ids": [],
+        "episodes_used": [],
+    }
+    s = make_session(brain, tts, memory)
+    turn = s._begin_turn("text")
+    turn.pipeline_started_at = time.perf_counter()
+    s.active_turn = turn
+    await s._run_reply(turn, "what's your name?")
+    await asyncio.sleep(0)
+    events, _ = drain(s)
+    final = next(e for e in events if e["type"] == "assistant_final")
+    metrics = next(e for e in events if e["type"] == "metrics")
+    call = brain.calls[0] if brain.calls else {}
+    check(
+        "direct recall: facts are retrieved deterministically but wording goes through the LLM",
+        bool(brain.calls)
+        and call.get("recall_mode") is True
+        and call.get("streaming") is False
+        and "Your name is Sara" in str(call.get("direct_note") or "")
+        and final["text"] == "Sara, obviously - did you forget my name already?"
+        and metrics.get("direct_recall") is True
+        and final.get("speech_tag") == "playful",
+        f"call={{k: call.get(k) for k in ('recall_mode', 'streaming', 'direct_note')}} final={final.get('text')!r} tag={final.get('speech_tag')}",
+    )
+
+    from backend.brain.brain import LLMError
+
+    class FailingBrain(FakeBrain):
+        async def generate(self, *args, **kwargs):
+            raise LLMError("synthetic LLM failure")
+
+    brain_fail = FailingBrain([])
+    tts2 = FakeTTS()
+    memory2 = FakeMemory()
+    memory2.direct_result = {
+        "text": "Your sister is Mia.",
+        "fallback": "Your sister is Mia.",
+        "kind": "person",
+        "facts_used": ["Their sister is Mia."],
+        "facts_used_ids": [1],
+        "episodes_used": [],
+    }
+    s2 = make_session(brain_fail, tts2, memory2)
+    turn2 = s2._begin_turn("text")
+    turn2.pipeline_started_at = time.perf_counter()
+    s2.active_turn = turn2
+    await s2._run_reply(turn2, "who is my sister?")
+    await asyncio.sleep(0)
+    events2, _ = drain(s2)
+    final2 = next(e for e in events2 if e["type"] == "assistant_final")
+    metrics2 = next(e for e in events2 if e["type"] == "metrics")
+    check(
+        "direct recall: LLM failure uses minimal plain factual fallback with neutral tag",
+        final2["text"] == "Your sister is Mia."
+        and final2.get("speech_tag") == "neutral"
+        and metrics2.get("direct_recall") is True,
+        f"text={final2.get('text')!r} tag={final2.get('speech_tag')}",
+    )
+
+
 async def run_thinking_thought_never_spoken() -> None:
     records: list[str] = []
 
@@ -728,6 +801,7 @@ async def main() -> int:
     await run_cancel_drops_queued_audio()
     await run_low_headroom_fallback()
     await run_recall_nonstream()
+    await run_direct_recall_llm_phrased()
     await run_thinking_thought_never_spoken()
     await run_tts_transient_retry()
     await run_tts_partial_failure()
