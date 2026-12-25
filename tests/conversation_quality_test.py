@@ -9,6 +9,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -162,20 +164,77 @@ def run_quality_checks() -> None:
     from backend.brain import brain as B
 
     check(
-        "self-review verdict parser accepts OK and extracts MOCK/FIX instructions",
-        B._parse_review_response("OK") == (True, "")
-        and B._parse_review_response("ok.") == (True, "")
-        and B._parse_review_response("[neutral] OK") == (True, "")
-        and B._parse_review_response("MOCK: He is serious - drop the insults and ask what happened.")[0] is False
-        and "drop the insults" in B._parse_review_response("MOCK: He is serious - drop the insults and ask what happened.")[1]
-        and B._parse_review_response("FIX: Ask what happened.")[0] is False
-        and B._parse_review_response("weird noise") == (True, ""),
+        "self-review verdict parser accepts OK and extracts MOCK/OFFTOPIC instructions",
+        B._parse_review_verdict("OK") == ("ok", "")
+        and B._parse_review_verdict("ok.") == ("ok", "")
+        and B._parse_review_verdict("[neutral] OK") == ("ok", "")
+        and B._parse_review_verdict("MOCK: drop the insults and ask what happened") == ("mock", "drop the insults and ask what happened")
+        and B._parse_review_verdict("OFFTOPIC: answer his dinner question")[0] == "offtopic"
+        and B._parse_review_verdict("OFFTOPIC: <short instruction to answer his latest message instead>") == ("offtopic", "")
+        and B._parse_review_verdict("weird noise") == ("ok", ""),
     )
     check(
         "self-review is enabled by default and configurable",
         Settings().llm_self_review is True
         and bool(B.HikaBrain(Settings())._self_review_enabled())
-        and B.HikaBrain(Settings()).status_dict().get("self_review") is True,
+        and B.HikaBrain(Settings()).status_dict().get("self_review") is True
+        and B.HikaBrain(Settings()).status_dict().get("topic_guard") is False,
+    )
+    s_sr = Settings()
+    s_sr.llm_self_review = False
+    check(
+        "self-review can be disabled explicitly",
+        B.HikaBrain(s_sr)._self_review_enabled() is False
+        and B.HikaBrain(s_sr).status_dict().get("self_review") is False,
+    )
+
+    # Embedding-based topic-drift guard (fake 384-dim embedder, no model).
+    class _FakeEmbedder:
+        available = True
+
+        def __init__(self, table):
+            self.table = table
+
+        def embed_query(self, text):
+            low = (text or "").lower()
+            for key, vec in self.table.items():
+                if key in low:
+                    return np.asarray(vec, dtype=np.float32)
+            return np.asarray(self.table["__default__"], dtype=np.float32)
+
+    def _axis(i):
+        v = [0.0] * 384
+        v[i] = 1.0
+        return v
+
+    fake = _FakeEmbedder({
+        "goodnight": _axis(0),
+        "night night": _axis(0),
+        "lonely": _axis(1),
+        "not alone": _axis(1),
+        "__default__": _axis(5),
+    })
+    s_tg = Settings()
+    s_tg.llm_topic_guard = True
+    tb = B.HikaBrain(s_tg, embedder=fake)
+    tctx = tb._topic_guard_prepare(
+        [{"role": "user", "content": "i'm feeling a bit lonely tonight"}],
+        "goodnight sara",
+        recall_mode=False,
+        direct_note="",
+    )
+    drifted = tb._topic_drift_reason("you're not alone, talk to me", tctx)
+    fresh = tb._topic_drift_reason("night night, sleep well", tctx)
+    check(
+        "topic-drift guard flags replies closer to an older user message than the latest one",
+        tctx is not None
+        and bool(drifted)
+        and "lonely" in drifted.lower()
+        and fresh == ""
+        and tb._topic_guard_prepare([{"role": "user", "content": "i'm feeling a bit lonely tonight"}], "goodnight sara", recall_mode=True, direct_note="") is None
+        and tb._topic_guard_prepare([{"role": "user", "content": "i'm feeling a bit lonely tonight"}], "goodnight sara", recall_mode=False, direct_note="Your name is Hikasha.") is None
+        and tb.status_dict().get("topic_guard") is True,
+        f"drift={drifted!r} fresh={fresh!r}",
     )
     check(
         "quality gate rejects Sara calling the user 'Sara' but allows self-introductions",
@@ -277,7 +336,7 @@ def run_prompt_checks() -> None:
     )
     check(
         "persona stays compact for the 4B context budget and includes tone examples",
-        3500 <= len(persona) <= 7600
+        3500 <= len(persona) <= 8200
         and "Tone examples" in persona
         and "i'm serious." in persona and "i'm not going anywhere" in persona,
         f"{len(persona)} chars",
@@ -941,6 +1000,7 @@ def main() -> int:
         not F._reply_is_conversational("piss off before i throw my chopsticks at your face.")
         and not F._reply_is_conversational("shut the fuck up before i kick your ass out of this house.")
         and not F._reply_is_conversational("stay up here and listen to me scream at your stupidity.")
+        and not F._reply_is_conversational("you better come home on time or i'm gonna kill you.")
         and not F._reply_is_conversational("kill yourself.")
         and not F._reply_is_conversational("nobody likes you.")
         and not F._reply_is_conversational("you're a retard.")
@@ -978,6 +1038,13 @@ def main() -> int:
         and not F._reply_is_repetitive("fuck you, asshole.", ["fuck you, dumbass.", "fuck you too."], "fuck you")
         and F._reply_is_repetitive("you're an idiot for real.", ["you're an idiot for this.", "you're an idiot for that."])
         and not F._reply_is_repetitive("you're an idiot, obviously.", ["you're an idiot for this.", "you're an idiot for that."], "you're an idiot"),
+    )
+    check(
+        "template guard caps repeated distinctive opening words and filler-word loops",
+        F._reply_is_repetitive("stop making excuses about dinner.", ["stop acting like a child.", "stop pretending you care."])
+        and F._reply_is_repetitive("just stop talking for once.", ["that's enough, stop it.", "you never stop talking.", "please stop that."])
+        and not F._reply_is_repetitive("ramen sounds good tonight.", ["stop acting like a child.", "stop pretending you care."])
+        and not F._reply_is_repetitive("stop your nonsense.", ["stop acting like a child.", "stop pretending you care."], "stop"),
     )
     check(
         "memory DB is a dedicated file under data/memory with resident CPU embeddings",

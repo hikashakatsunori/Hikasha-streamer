@@ -99,6 +99,7 @@ _CRUEL_RE = re.compile(
 # rants) is rejected: rude/raw is wanted, psycho is not.
 _UNHINGED_RE = re.compile(
     r"\b(?:throw\b[^.!?]{0,40}\bat\s+(?:you|your)\b|smash\s+your\b|kick\s+your\s+ass\s+out|"
+    r"i(?:'ll|\s+will|'m\s+gonna|'m\s+going\s+to|\s+am\s+gonna|\s+am\s+going\s+to)\s+(?:kill|murder)\s+you\b|"
     r"i(?:'ll|\s+will)\s+(?:kick|punch|slap|stab|choke|beat)\s+you\b|(?:punch|slap|stab|choke)\s+you\b|"
     r"listen\s+to\s+me\s+scream|scream\s+at\s+your|i(?:'ll|\s+will)\s+scream\b|"
     r"shout\s+at\s+your|yell\s+at\s+your)\b",
@@ -151,6 +152,44 @@ _QUESTION_FILLER_RE = re.compile(
     r"^(?:(?:so|well|okay|ok|and|then|now|but|hmm+|honestly|actually|wait|like|hey|yeah|alright)\b[\s,]*)+",
     re.IGNORECASE,
 )
+
+
+# Repetition guards: function words / conversational fillers that are not
+# treated as distinctive content words or stock opener words.
+_OPENER_WORD_EXEMPT = {
+    "i", "i'm", "im", "i've", "i'll", "i'd", "you", "you're", "youre", "you've", "you'll", "you'd",
+    "it", "it's", "its", "that", "that's", "thats", "this", "these", "those", "what", "what's", "whats",
+    "who", "who's", "where", "when", "why", "how", "no", "yeah", "yes", "ok", "okay", "well", "so", "and",
+    "but", "or", "if", "oh", "ah", "hey", "hi", "hello", "maybe", "probably", "not", "don't", "dont", "do",
+    "did", "does", "is", "are", "was", "were", "can", "could", "would", "should", "will", "just", "the",
+    "a", "an", "there", "here", "then", "than", "now", "still", "even", "fine", "alright", "sure", "true",
+    "right", "good", "wow", "ouch",
+}
+_REPEAT_ALLOWED_SWEARS = {
+    "fuck", "fucking", "fucked", "fucker", "shit", "shitty", "hell", "damn", "damned", "ass", "asshole",
+    "assholes", "bastard", "dumbass", "prick", "piss", "bitch", "crap", "screw", "screwed", "freaking",
+    "frickin", "goddamn",
+}
+_REPEAT_CONTENT_STOP = {
+    "really", "actually", "maybe", "probably", "going", "gonna", "wanna", "gotta", "thing",
+    "things", "think", "thinks", "thought", "know", "knows", "knew", "want", "wants", "wanted", "need",
+    "needs", "needed", "tell", "tells", "told", "said", "says", "talk", "talks", "talking", "well",
+    "yeah", "okay", "look", "looks", "looking", "come", "comes", "coming", "back", "here", "there",
+    "right", "sure", "fine", "good", "much", "many", "more", "most", "some", "something", "anything",
+    "nothing", "everything", "someone", "anyone", "everyone", "because", "before", "after", "about",
+    "around", "again", "still", "just", "even", "ever", "never", "always", "often", "sometimes",
+    "today", "tomorrow", "tonight", "yesterday", "then", "than", "what", "when", "where", "which",
+    "while", "with", "without", "would", "could", "should", "does", "did", "doing", "done", "make",
+    "makes", "made", "give", "gives", "take", "takes", "keep", "keeps", "kept", "let", "lets", "say",
+    "saying", "said", "wait", "waiting", "hear", "heard", "sorry", "please", "thanks", "thank",
+    "hello", "hey", "yeah", "yes", "nope", "okay",
+    "you're", "youre", "you've", "you'll", "you'd", "i'm", "im", "i've", "i'll", "i'd", "don't", "dont",
+    "can't", "cant", "won't", "wont", "didn't", "didnt", "doesn't", "doesnt", "isn't", "isnt", "aren't",
+    "arent", "wasn't", "wasnt", "weren't", "werent", "couldn't", "couldnt", "wouldn't", "wouldnt",
+    "shouldn't", "shouldnt", "haven't", "havent", "hasn't", "hasnt", "hadn't", "hadnt", "that's",
+    "thats", "it's", "its", "what's", "whats", "there's", "theres", "here's", "heres", "let's", "lets",
+    "we're", "they're", "they've", "we've", "ain't", "aint", "literally", "basically", "pretty", "quite",
+}
 
 
 def _normalize_for_repeat(text: str) -> str:
@@ -314,12 +353,26 @@ def _reply_is_repetitive(reply: str, recent_assistants: List[str], user_text: st
     recent = [p for p in (recent_assistants or [])[-max(1, int(window)):] if p]
     if _reply_asks_repeated_question(reply, recent, window=min(8, max(1, int(window)))):
         return True
+    rw = _recent_words(reply)
+    user_words = set(_recent_words(user_text or ""))
+    # Template guard 0: same distinctive opening word on 3+ of the last 16
+    # replies (stops "stop ..." / "fuck ..." / "shut ..." opener loops even
+    # when the rest of the sentence differs). Common function words and words
+    # Hikasha just used are exempt.
+    if len(rw) >= 2 and len(norm) >= 8:
+        first = rw[0]
+        if first not in _OPENER_WORD_EXEMPT and first not in user_words:
+            prev_first = []
+            for p in recent[-16:]:
+                pw = _recent_words(p)
+                if pw:
+                    prev_first.append(pw[0])
+            if prev_first.count(first) >= 2:
+                return True
     # Template guard 1: same opening three words in at least two recent replies
     # (unless the user just used those same words himself).
-    rw = _recent_words(reply)
     if len(rw) >= 4 and len(norm) >= 12:
         opener = tuple(rw[:3])
-        user_words = set(_recent_words(user_text or ""))
         if not (all(w in user_words for w in opener) and any(len(w) >= 3 for w in opener)):
             prev_openers = [tuple(_recent_words(p)[:3]) for p in recent[-8:]]
             if prev_openers.count(opener) >= 2:
@@ -350,6 +403,28 @@ def _reply_is_repetitive(reply: str, recent_assistants: List[str], user_text: st
                 continue
             hits = sum(1 for pb in prev_bigrams if bg in pb)
             if hits >= 3:
+                return True
+    # Template guard 2b: a distinctive content word reused in 4+ of the last 16
+    # replies (catches filler-word loops like "stop", "idiot", "broken" that
+    # change sentence shape each time) without punishing normal topic words
+    # repeated across a few consecutive turns. Swears, stopwords and the user's
+    # own words are exempt.
+    content_words = {
+        w for w in rw
+        if len(w) >= 4 and w not in _COHERENCE_STOP and w not in _REPEAT_CONTENT_STOP
+        and w not in _REPEAT_ALLOWED_SWEARS and w not in user_words
+    }
+    if content_words:
+        prev_word_sets = [
+            {
+                w for w in _recent_words(p)
+                if len(w) >= 4 and w not in _COHERENCE_STOP and w not in _REPEAT_CONTENT_STOP
+                and w not in _REPEAT_ALLOWED_SWEARS
+            }
+            for p in recent[-16:]
+        ]
+        for w in content_words:
+            if sum(1 for ws in prev_word_sets if w in ws) >= 3:
                 return True
     prev_norms = [_normalize_for_repeat(p) for p in recent]
     prev_sentence_norms: Set[str] = set()

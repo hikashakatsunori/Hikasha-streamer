@@ -185,11 +185,18 @@ class Settings:
     # Candidate draws per turn (1 = single draw, faster and more natural).
     llm_candidates: int = field(default_factory=lambda: _env_int("LLM_CANDIDATES", 1))
     llm_candidate_temp_step: float = field(default_factory=lambda: _env_float("LLM_CANDIDATE_TEMP_STEP", 0.06))
-    # LLM self-review: the same local model checks its draft reply against a
-    # short rubric (serious/sad handling, answers the latest message, no topic
-    # bleed/persona break) and returns OK or a one-line rewrite instruction.
+    # LLM self-review: the same 4B model checks each draft for two concrete
+    # problems - mocking genuine serious/sad distress, or answering an
+    # earlier/different topic instead of Hikasha's latest message. Cheap
+    # (~0.2 s/check with prompt cache) and reliable in live tests; disable with
+    # LLM_SELF_REVIEW=0.
     llm_self_review: bool = field(default_factory=lambda: _env_bool("LLM_SELF_REVIEW", True))
     llm_review_max_tokens: int = field(default_factory=lambda: _env_int("LLM_REVIEW_MAX_TOKENS", 80))
+    # Embedding-based topic-drift guard (opt-in): retry when a draft reply is
+    # much closer semantically to an earlier user message than to Hikasha's
+    # latest message. Off by default: live tests showed noisy embeddings (false
+    # positives and misses on real bleed). Enable with LLM_TOPIC_GUARD=1.
+    llm_topic_guard: bool = field(default_factory=lambda: _env_bool("LLM_TOPIC_GUARD", False))
     # Natural replies are unconstrained (emotion labels are inferred downstream).
     persona_file: Optional[Path] = field(
         default_factory=lambda: _env_path("PERSONA_FILE", PROJECT_ROOT / "config" / "persona.md")

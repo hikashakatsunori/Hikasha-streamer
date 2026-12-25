@@ -64,7 +64,7 @@ class AppServices:
         )
         self.voice_manager = VoiceManager(settings)
         self.llama_manager = LlamaServerManager(settings)
-        self.brain = HikaBrain(settings)
+        self.brain = HikaBrain(settings, embedder=self.embeddings)
         self.asr = Audio8ASR(
             settings.audio8_model_dir,
             device=settings.asr_device,

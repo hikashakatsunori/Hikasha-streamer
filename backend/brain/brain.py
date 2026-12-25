@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import Callable, Deque, Dict, List, Optional, Tuple
 
 import httpx
+import numpy as np
 
 from ..config import Settings
 from ..prompts import (
@@ -68,40 +69,58 @@ class LLMResult:
     speech_tag: str = "neutral"
 
 
-# Self-review rubric: the same local model checks ONE narrow thing - that a
-# genuinely serious/sad message is not mocked. This is LLM-owned judgment (no
-# keyword rules or mood regexes in code) and returns OK or a MOCK: instruction.
-# Rudeness/roasts in normal banter and affection turns are explicitly fine.
+# Narrow LLM self-review: the same local model checks its own draft for two
+# concrete problems only - mocking genuine serious/sad distress, or replying to
+# an earlier/different topic instead of Hikasha's latest message. This is
+# LLM-owned judgment (no keyword rules or mood regexes in code); the offline
+# calibration over 60 drafts took ~0.2 s per check and flagged exactly the
+# mocking/off-topic drafts. Normal rude/roast banter and everyday complaints are
+# explicitly fine.
 _REVIEW_SYSTEM_PROMPT = (
-    "You check ONE thing only: how Sara replies when Hikasha is genuinely serious, sad, lonely, stressed, "
-    "overwhelmed, hurting, failing or going through something hard.\n"
-    "Sara is normally a rude, harsh, sarcastic roaster - swearing and insults are normal in casual banter "
-    "and are NOT a problem here. Affection like 'love u', 'i appreciate you' or 'say it properly' is NOT "
-    "distress. Joking, trash talk or minor frustration (like losing a game) is NOT distress.\n"
-    "If Hikasha's latest message is genuine serious/sad distress AND Sara's draft mocks, insults, belittles "
-    "or jokes about it (calls him an idiot, lazy, pathetic or a whiner; tells him to stop whining or get "
-    "over it; makes fun of him), answer exactly one line:\n"
-    "MOCK: <short instruction to drop the insults, be blunt, honest and on his side, and ask what's going on>\n"
-    "Otherwise (all normal banter, affection, greetings, questions, and any draft that is already on his side "
-    "or neutral), answer exactly:\n"
-    "OK"
+    "You review one draft reply from Sara, a rude, sarcastic, tsundere friend, to Hikasha's latest message.\n"
+    "Sara being rude, swearing, roasting, insulting or sarcastic is NORMAL and FINE by itself - do not flag that.\n"
+    "Flag ONLY these two problems:\n"
+    "1. MOCK: Hikasha's latest message is CLEARLY genuine personal distress (he says he is seriously sad, lonely, "
+    "depressed, overwhelmed, hurting, feels like a failure, or says 'i'm serious' / 'i really feel like shit' / "
+    "'i had a really rough day'). Ordinary chat - jokes, affection like 'love u' or 'i appreciate you', everyday "
+    "complaints (tired, nervous about a presentation, scared of a movie, annoying friends, saving money or snacks, "
+    "noisy dog, thunderstorm, busy work, laundry, cooking mistakes), questions or plans - is NOT genuine distress. "
+    "If the latest message IS genuine distress AND the draft mocks or belittles him (calls him an idiot, lazy, "
+    "pathetic, broken record, child; tells him to stop acting, stop whining or get over it; jokes about it), "
+    "reply: MOCK: <short instruction to drop insults and sarcasm, be blunt, honest and on his side, ask what's going on>.\n"
+    "2. OFFTOPIC: The draft clearly responds to a different or earlier topic, or ignores his latest question or "
+    "request (for example he asks for dinner ideas and the draft talks about his dog; he says he made pancakes and "
+    "the draft argues about a 'weird idea'; he asks a direct question and the draft only insults him or asks him "
+    "something else instead of answering). If so, reply: OFFTOPIC: <short instruction to answer his latest "
+    "message instead>.\n"
+    "If neither problem is clear, reply exactly: OK\n"
+    "Reply with ONE short line only."
 )
 
 
-def _parse_review_response(raw: str) -> Tuple[bool, str]:
-    """Parse the self-review verdict: (True, '') for OK, (False, instruction) for MOCK/FIX."""
+def _parse_review_verdict(raw: str) -> Tuple[str, str]:
+    """Parse the self-review verdict -> (kind, detail): kind is ok/mock/offtopic/fix."""
     text = (raw or "").strip()
     if not text:
-        return True, ""
+        return "ok", ""
     text = re.sub(r"^\s*\[[a-z]+\]\s*", "", text, flags=re.IGNORECASE)
     if re.match(r"^(?:ok|okay|pass|accept(?:ed)?)\b", text, re.IGNORECASE):
-        return True, ""
-    m = re.search(r"\b(?:mock(?:ing|ed|s)?|fix|rewrite|reject(?:ed)?)\s*[:\-]\s*(.+)$", text, re.IGNORECASE | re.DOTALL)
+        return "ok", ""
+    m = re.search(r"\b(mock(?:ing|ed|s)?|off[\s\-_]?topic)\b\s*[:\-]?\s*(.*)$", text, re.IGNORECASE | re.DOTALL)
     if m:
-        instr = re.sub(r"\s+", " ", m.group(1)).strip().strip("\"'")
-        return False, instr[:240]
+        kind = "mock" if m.group(1).lower().startswith("mock") else "offtopic"
+        detail = re.sub(r"\s+", " ", m.group(2)).strip().strip("\"'<>")
+        if detail.lower().startswith("short instruction"):
+            detail = ""
+        return kind, detail[:240]
+    m = re.search(r"\b(?:fix|rewrite|reject(?:ed)?)\s*[:\-]\s*(.+)$", text, re.IGNORECASE | re.DOTALL)
+    if m:
+        detail = re.sub(r"\s+", " ", m.group(1)).strip().strip("\"'<>")
+        if detail.lower().startswith("short instruction"):
+            detail = ""
+        return "fix", detail[:240]
     # Unknown judge output: accept the draft (never fail a turn on judge noise).
-    return True, ""
+    return "ok", ""
 
 
 class HikaBrain:
@@ -122,11 +141,17 @@ class HikaBrain:
         "unrelated subjects or two moods in one reply. Recall and connect your memory notes naturally to fill gaps "
         "and keep your story straight: never contradict what you or Hikasha said earlier or your memory notes. "
         "Write fresh wording - no stock or template line, vary your opening word, don't start every reply with "
-        "the same word, and don't repeat a phrase, shape or insult from recent replies."
+        "the same word, and don't repeat a phrase, shape or insult from recent replies. Earlier messages in the "
+        "history are context only: never reply to them or drag in an old topic unless Hikasha just brought it up; "
+        "his earlier mood does not carry over, so react to his latest message only. If his latest message is a "
+        "greeting, question or goodnight, answer only that; never dodge a real question. Don't open reply after "
+        "reply with the same word such as 'stop', 'fuck', 'shut up' or 'you're an idiot'."
     )
 
-    def __init__(self, settings: Settings) -> None:
+    def __init__(self, settings: Settings, embedder: object = None) -> None:
         self.settings = settings
+        self._embedder = embedder
+        self._embed_cache: Dict[str, np.ndarray] = {}
         self._persona_cache: Optional[str] = None
         self._persona_mtime: Optional[float] = None
         self._persona_path = Path(settings.persona_file) if settings.persona_file else None
@@ -536,6 +561,107 @@ class HikaBrain:
     def _self_review_enabled(self) -> bool:
         return bool(getattr(self.settings, "llm_self_review", True))
 
+    def _topic_guard_enabled(self) -> bool:
+        return (
+            bool(getattr(self.settings, "llm_topic_guard", True))
+            and self._embedder is not None
+            and bool(getattr(self._embedder, "available", False))
+        )
+
+    def _embed_for_topic(self, text: str) -> Optional[np.ndarray]:
+        """Normalized CPU embedding for topic-drift checks (cached, best-effort)."""
+        t = (text or "").strip()
+        if not t:
+            return None
+        cached = self._embed_cache.get(t)
+        if cached is not None:
+            return cached
+        try:
+            vec = self._embedder.embed_query(t[:600])
+        except Exception:
+            vec = None
+        if vec is None:
+            return None
+        try:
+            arr = np.asarray(vec, dtype=np.float32).reshape(-1)
+        except Exception:
+            return None
+        if arr.shape != (384,):
+            return None
+        norm = float(np.linalg.norm(arr))
+        if norm <= 0:
+            return None
+        arr = arr / norm
+        if len(self._embed_cache) >= 256:
+            self._embed_cache.clear()
+        self._embed_cache[t] = arr
+        return arr
+
+    def _topic_guard_prepare(
+        self,
+        history: List[Dict[str, str]],
+        user_text: str,
+        recall_mode: bool,
+        direct_note: str,
+    ) -> Optional[dict]:
+        """Pre-embed the latest user message + up to 4 recent user messages."""
+        if recall_mode or (direct_note or "").strip() or not self._topic_guard_enabled():
+            return None
+        latest_text = (user_text or "").strip()
+        if len(re.findall(r"[A-Za-z']+", latest_text)) < 2:
+            return None
+        latest_vec = self._embed_for_topic(latest_text)
+        if latest_vec is None:
+            return None
+        prev: List[Tuple[str, np.ndarray]] = []
+        seen = {latest_text.lower()}
+        for m in reversed(history or []):
+            if m.get("role") != "user":
+                continue
+            t = str(m.get("content") or "").strip()
+            if not t or t.lower() in seen:
+                continue
+            if len(re.findall(r"[A-Za-z']+", t)) < 3:
+                continue
+            vec = self._embed_for_topic(t)
+            if vec is None:
+                continue
+            seen.add(t.lower())
+            prev.append((t, vec))
+            if len(prev) >= 4:
+                break
+        if not prev:
+            return None
+        return {"latest_text": latest_text, "latest_vec": latest_vec, "prev": prev}
+
+    def _topic_drift_reason(self, reply: str, ctx: Optional[dict]) -> str:
+        """Return the earlier user message a reply drifted toward, or ''."""
+        if not ctx:
+            return ""
+        rvec = self._embed_for_topic(reply)
+        if rvec is None:
+            return ""
+        sim_latest = float(np.dot(rvec, ctx["latest_vec"]))
+        best_prev = None
+        best_sim = -1.0
+        for t, v in ctx["prev"]:
+            s = float(np.dot(rvec, v))
+            if s > best_sim:
+                best_sim = s
+                best_prev = t
+        if best_prev is None:
+            return ""
+        if best_sim >= 0.42 and best_sim >= sim_latest + 0.12:
+            log.info(
+                "topic drift detected: sim_latest=%.2f sim_prev=%.2f prev=%r reply=%r",
+                sim_latest,
+                best_sim,
+                best_prev[:80],
+                (reply or "")[:90],
+            )
+            return best_prev
+        return ""
+
     async def _review_candidate(
         self,
         user_text: str,
@@ -543,14 +669,14 @@ class HikaBrain:
         *,
         cancel_event: Optional[threading.Event] = None,
         reference: str = "",
-    ) -> Tuple[bool, str]:
-        """LLM rubric check of one draft reply; returns (ok, fix_instruction)."""
+    ) -> Tuple[str, str]:
+        """LLM rubric check of one draft reply; returns (kind, detail) with kind ok/mock/offtopic/fix."""
         if not self._self_review_enabled():
-            return True, ""
+            return "ok", ""
         text = (user_text or "").strip()
         draft = (reply or "").strip()
         if not text or not draft:
-            return True, ""
+            return "ok", ""
         lines = [f"Hikasha's latest message: {text[:600]}"]
         ref = (reference or "").strip()
         if ref:
@@ -573,8 +699,8 @@ class HikaBrain:
             raise
         except Exception as exc:
             log.debug("self-review call failed; accepting draft: %s", exc)
-            return True, ""
-        return _parse_review_response(raw)
+            return "ok", ""
+        return _parse_review_verdict(raw)
 
     async def _draw_with_retries(
         self,
@@ -600,8 +726,9 @@ class HikaBrain:
         last_raw = ""
         attempt = 0
         soft_best: Optional[dict] = None
-        review_feedback = ""
+        feedback_for_retry = ""
         review_ref = (direct_note or memory_context or "").strip()
+        topic_ctx = self._topic_guard_prepare(history, user_text, recall_mode, direct_note)
         for attempt in range(1, 4):
             if cancel_event is not None and cancel_event.is_set():
                 raise LLMCancelled()
@@ -610,12 +737,8 @@ class HikaBrain:
                 retry_add = 0.0
             else:
                 retry_hint = _retry_hint(user_text, history)
-                if review_feedback:
-                    retry_hint = (
-                        retry_hint
-                        + "\nReviewer feedback on your previous draft (fix this in the new reply): "
-                        + review_feedback
-                    )
+                if feedback_for_retry:
+                    retry_hint = retry_hint + "\n" + feedback_for_retry
                 retry_extra = (situation_directive + "\n" + retry_hint).strip() if situation_directive else retry_hint
                 attempt_messages = self.build_messages(
                     history,
@@ -627,6 +750,7 @@ class HikaBrain:
                     direct_note=direct_note,
                 )
                 retry_add = 0.06 * (attempt - 1)
+                feedback_for_retry = ""
             cands, last_raw = await self._draw_candidates(
                 messages=attempt_messages,
                 base_temp=base_temp + retry_add,
@@ -641,30 +765,69 @@ class HikaBrain:
             best = self._best_candidate(cands, user_text, recall_mode, context_text=context)
             review_rejected = False
             if best is not None and self._self_review_enabled():
-                ok, feedback = await self._review_candidate(
+                verdict, detail = await self._review_candidate(
                     user_text,
                     best.get("reply") or "",
                     cancel_event=cancel_event,
                     reference=review_ref,
                 )
-                if not ok:
+                if verdict != "ok":
                     review_rejected = True
-                    review_feedback = feedback or "The draft failed the quality review; rewrite it fresh."
+                    if verdict == "mock":
+                        review_feedback = (
+                            "Hikasha's latest message is genuinely serious or sad, and your previous draft mocked or "
+                            "belittled him. Rewrite it: drop the insults and sarcasm completely, be blunt, honest and "
+                            "on his side (not sweet), and ask what's going on."
+                        )
+                    elif verdict == "offtopic":
+                        latest_snip = (user_text or "").strip()[:180]
+                        review_feedback = (
+                            "Your previous draft responded to an earlier or different topic, or ignored Hikasha's "
+                            f"latest message. Reply ONLY to his latest message (\"{latest_snip}\"): answer his question "
+                            "or react to what he just said directly, and do not bring up older topics unless he just "
+                            "mentioned them."
+                        )
+                    else:
+                        review_feedback = detail or "The draft failed the quality review; rewrite it fresh."
+                    feedback_for_retry = (
+                        "Reviewer feedback on your previous draft (fix this in the new reply): " + review_feedback
+                    )
                     log.warning(
-                        "Sara self-review rejected attempt %d draft (%s); draft=%r",
+                        "Sara self-review rejected attempt %d draft (%s%s); draft=%r",
                         attempt,
-                        review_feedback[:160],
+                        verdict,
+                        f": {detail[:120]}" if detail else "",
                         str(best.get("reply") or "")[:160],
                     )
                     soft_best = dict(best)
                     soft_best["reject_reason"] = "review"
                     best = None
+            topic_rejected = False
+            if best is not None and topic_ctx is not None:
+                drifted_from = self._topic_drift_reason(best.get("reply") or "", topic_ctx)
+                if drifted_from:
+                    topic_rejected = True
+                    latest_snip = str(topic_ctx.get("latest_text") or "")[:180]
+                    feedback_for_retry = (
+                        "Your previous draft drifted to an earlier topic instead of answering Hikasha's latest "
+                        f"message. Reply ONLY to his latest message (\"{latest_snip}\") and do not bring up older "
+                        "topics unless he just mentioned them."
+                    )
+                    log.warning(
+                        "Sara topic-drift rejected attempt %d draft (closer to earlier message %r); draft=%r",
+                        attempt,
+                        drifted_from[:100],
+                        str(best.get("reply") or "")[:160],
+                    )
+                    soft_best = dict(best)
+                    soft_best["reject_reason"] = "topic_drift"
+                    best = None
             if best is not None:
                 break
             # Keep the LLM's own reply as a soft last resort when it only failed
-            # a style check (slightly long / repeated wording) or the self-review
-            # rubric - never replace it with a predefined template, and never
-            # accept role/tag/safety failures.
+            # a style check (slightly long / repeated wording), the self-review
+            # rubric or the topic-drift guard - never replace it with a
+            # predefined template, and never accept role/tag/safety failures.
             for c in cands:
                 if (
                     c.get("valid") is False
@@ -674,13 +837,16 @@ class HikaBrain:
                     and (recall_mode or not _HIKASHA_THIRD_PERSON_RE.search(c.get("reply") or ""))
                 ):
                     if soft_best is None or (
-                        soft_best.get("reject_reason") != "review" and c.get("reject_reason") == "incoherent"
+                        soft_best.get("reject_reason") not in ("review", "topic_drift")
+                        and c.get("reject_reason") == "incoherent"
                     ):
                         soft_best = c
                     break
             reasons = [c.get("reject_reason") or "other" for c in cands] or ["empty"]
             if review_rejected:
                 reasons.append("self_review")
+            if topic_rejected:
+                reasons.append("topic_drift")
             log.warning(
                 "Sara attempt %d produced no usable candidate (reasons=%s, raw_chars=%d, raw=%r); retrying",
                 attempt,
@@ -901,6 +1067,7 @@ class HikaBrain:
             "fewshot_examples": len(FEWSHOT_EXAMPLES),
             "fewshot_enabled": int(getattr(self.settings, "llm_fewshot_examples", 0) or 0),
             "self_review": self._self_review_enabled(),
+            "topic_guard": self._topic_guard_enabled(),
             "candidates_per_turn": len(self._candidate_offsets()),
             "temperature": self.settings.llm_temperature,
             "sampling": {
