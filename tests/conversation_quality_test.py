@@ -159,6 +159,24 @@ def run_quality_checks() -> None:
         L.HikaBrain._best_candidate([{"reply": "i'm not sara, he's busy.", "tag": "neutral"}], "how are you", False) is None
         and L.HikaBrain._best_candidate([{"reply": "As an AI language model, I can help.", "tag": "neutral"}], "how are you", False) is None,
     )
+    from backend.brain import brain as B
+
+    check(
+        "self-review verdict parser accepts OK and extracts MOCK/FIX instructions",
+        B._parse_review_response("OK") == (True, "")
+        and B._parse_review_response("ok.") == (True, "")
+        and B._parse_review_response("[neutral] OK") == (True, "")
+        and B._parse_review_response("MOCK: He is serious - drop the insults and ask what happened.")[0] is False
+        and "drop the insults" in B._parse_review_response("MOCK: He is serious - drop the insults and ask what happened.")[1]
+        and B._parse_review_response("FIX: Ask what happened.")[0] is False
+        and B._parse_review_response("weird noise") == (True, ""),
+    )
+    check(
+        "self-review is enabled by default and configurable",
+        Settings().llm_self_review is True
+        and bool(B.HikaBrain(Settings())._self_review_enabled())
+        and B.HikaBrain(Settings()).status_dict().get("self_review") is True,
+    )
     check(
         "quality gate rejects Sara calling the user 'Sara' but allows self-introductions",
         not L._reply_is_conversational("That is okay, Sara. We just need to be careful with the money.")
@@ -256,6 +274,13 @@ def run_prompt_checks() -> None:
         and "Read Hikasha's tone and mood yourself" in persona
         and "ONE reaction, ONE mood and ONE emotion tag" in persona and "never use two tags" in persona
         and "no [tags]" not in persona and "no [tag]" not in persona,
+    )
+    check(
+        "persona stays compact for the 4B context budget and includes tone examples",
+        3500 <= len(persona) <= 7600
+        and "Tone examples" in persona
+        and "i'm serious." in persona and "i'm not going anywhere" in persona,
+        f"{len(persona)} chars",
     )
     check(
         "focus directive enforces one thought/mood, LLM emotion tag, memory recall, consistency and fresh wording",

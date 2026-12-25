@@ -7,8 +7,8 @@ Design goals:
   * allow one or more candidate draws (LLM_CANDIDATES), rejecting only
     genuinely unusable candidates (empty, assistant boilerplate, role swap,
     third-person Hikasha in private chat, or a duplicate of recent replies);
-  * strip leftover bracket tags/markdown/stage directions in cleanup and infer
-    avatar emotion labels downstream for the frontend.
+  * strip leftover bracket tags/markdown/stage directions in cleanup; the LLM
+    emits one leading emotion tag that drives the avatar.
 """
 from __future__ import annotations
 
@@ -66,6 +66,42 @@ class LLMResult:
     first_sentence_ms: Optional[float] = None
     fallback_used: bool = False
     speech_tag: str = "neutral"
+
+
+# Self-review rubric: the same local model checks ONE narrow thing - that a
+# genuinely serious/sad message is not mocked. This is LLM-owned judgment (no
+# keyword rules or mood regexes in code) and returns OK or a MOCK: instruction.
+# Rudeness/roasts in normal banter and affection turns are explicitly fine.
+_REVIEW_SYSTEM_PROMPT = (
+    "You check ONE thing only: how Sara replies when Hikasha is genuinely serious, sad, lonely, stressed, "
+    "overwhelmed, hurting, failing or going through something hard.\n"
+    "Sara is normally a rude, harsh, sarcastic roaster - swearing and insults are normal in casual banter "
+    "and are NOT a problem here. Affection like 'love u', 'i appreciate you' or 'say it properly' is NOT "
+    "distress. Joking, trash talk or minor frustration (like losing a game) is NOT distress.\n"
+    "If Hikasha's latest message is genuine serious/sad distress AND Sara's draft mocks, insults, belittles "
+    "or jokes about it (calls him an idiot, lazy, pathetic or a whiner; tells him to stop whining or get "
+    "over it; makes fun of him), answer exactly one line:\n"
+    "MOCK: <short instruction to drop the insults, be blunt, honest and on his side, and ask what's going on>\n"
+    "Otherwise (all normal banter, affection, greetings, questions, and any draft that is already on his side "
+    "or neutral), answer exactly:\n"
+    "OK"
+)
+
+
+def _parse_review_response(raw: str) -> Tuple[bool, str]:
+    """Parse the self-review verdict: (True, '') for OK, (False, instruction) for MOCK/FIX."""
+    text = (raw or "").strip()
+    if not text:
+        return True, ""
+    text = re.sub(r"^\s*\[[a-z]+\]\s*", "", text, flags=re.IGNORECASE)
+    if re.match(r"^(?:ok|okay|pass|accept(?:ed)?)\b", text, re.IGNORECASE):
+        return True, ""
+    m = re.search(r"\b(?:mock(?:ing|ed|s)?|fix|rewrite|reject(?:ed)?)\s*[:\-]\s*(.+)$", text, re.IGNORECASE | re.DOTALL)
+    if m:
+        instr = re.sub(r"\s+", " ", m.group(1)).strip().strip("\"'")
+        return False, instr[:240]
+    # Unknown judge output: accept the draft (never fail a turn on judge noise).
+    return True, ""
 
 
 class HikaBrain:
@@ -497,6 +533,49 @@ class HikaBrain:
             speech_tag=speech_tag,
         )
 
+    def _self_review_enabled(self) -> bool:
+        return bool(getattr(self.settings, "llm_self_review", True))
+
+    async def _review_candidate(
+        self,
+        user_text: str,
+        reply: str,
+        *,
+        cancel_event: Optional[threading.Event] = None,
+        reference: str = "",
+    ) -> Tuple[bool, str]:
+        """LLM rubric check of one draft reply; returns (ok, fix_instruction)."""
+        if not self._self_review_enabled():
+            return True, ""
+        text = (user_text or "").strip()
+        draft = (reply or "").strip()
+        if not text or not draft:
+            return True, ""
+        lines = [f"Hikasha's latest message: {text[:600]}"]
+        ref = (reference or "").strip()
+        if ref:
+            lines.append(f"Verified note available to Sara: {ref[:900]}")
+        lines.append(f"Sara's draft reply: {draft[:600]}")
+        messages = [
+            {"role": "system", "content": _REVIEW_SYSTEM_PROMPT},
+            {"role": "user", "content": "\n".join(lines)},
+        ]
+        try:
+            raw, _first, _tokens, _finish = await self._generate_once(
+                messages,
+                0.0,
+                cancel_event,
+                None,
+                n_predict=max(24, int(getattr(self.settings, "llm_review_max_tokens", 80) or 80)),
+                top_k=20,
+            )
+        except LLMCancelled:
+            raise
+        except Exception as exc:
+            log.debug("self-review call failed; accepting draft: %s", exc)
+            return True, ""
+        return _parse_review_response(raw)
+
     async def _draw_with_retries(
         self,
         *,
@@ -521,6 +600,8 @@ class HikaBrain:
         last_raw = ""
         attempt = 0
         soft_best: Optional[dict] = None
+        review_feedback = ""
+        review_ref = (direct_note or memory_context or "").strip()
         for attempt in range(1, 4):
             if cancel_event is not None and cancel_event.is_set():
                 raise LLMCancelled()
@@ -529,6 +610,12 @@ class HikaBrain:
                 retry_add = 0.0
             else:
                 retry_hint = _retry_hint(user_text, history)
+                if review_feedback:
+                    retry_hint = (
+                        retry_hint
+                        + "\nReviewer feedback on your previous draft (fix this in the new reply): "
+                        + review_feedback
+                    )
                 retry_extra = (situation_directive + "\n" + retry_hint).strip() if situation_directive else retry_hint
                 attempt_messages = self.build_messages(
                     history,
@@ -552,12 +639,32 @@ class HikaBrain:
                 recent_assistants=recent_assistants,
             )
             best = self._best_candidate(cands, user_text, recall_mode, context_text=context)
+            review_rejected = False
+            if best is not None and self._self_review_enabled():
+                ok, feedback = await self._review_candidate(
+                    user_text,
+                    best.get("reply") or "",
+                    cancel_event=cancel_event,
+                    reference=review_ref,
+                )
+                if not ok:
+                    review_rejected = True
+                    review_feedback = feedback or "The draft failed the quality review; rewrite it fresh."
+                    log.warning(
+                        "Sara self-review rejected attempt %d draft (%s); draft=%r",
+                        attempt,
+                        review_feedback[:160],
+                        str(best.get("reply") or "")[:160],
+                    )
+                    soft_best = dict(best)
+                    soft_best["reject_reason"] = "review"
+                    best = None
             if best is not None:
                 break
             # Keep the LLM's own reply as a soft last resort when it only failed
-            # a style check (slightly long / repeated wording) - never replace
-            # it with a predefined template, and never accept role/tag/safety
-            # failures.
+            # a style check (slightly long / repeated wording) or the self-review
+            # rubric - never replace it with a predefined template, and never
+            # accept role/tag/safety failures.
             for c in cands:
                 if (
                     c.get("valid") is False
@@ -566,10 +673,14 @@ class HikaBrain:
                     and _reply_is_conversational(c.get("reply") or "", user_text, context)
                     and (recall_mode or not _HIKASHA_THIRD_PERSON_RE.search(c.get("reply") or ""))
                 ):
-                    if soft_best is None or c.get("reject_reason") == "incoherent":
+                    if soft_best is None or (
+                        soft_best.get("reject_reason") != "review" and c.get("reject_reason") == "incoherent"
+                    ):
                         soft_best = c
                     break
             reasons = [c.get("reject_reason") or "other" for c in cands] or ["empty"]
+            if review_rejected:
+                reasons.append("self_review")
             log.warning(
                 "Sara attempt %d produced no usable candidate (reasons=%s, raw_chars=%d, raw=%r); retrying",
                 attempt,
@@ -789,6 +900,7 @@ class HikaBrain:
             "dtype": "Q4_K_M (GGUF - Qwen3.5-4B base - Sara brain)",
             "fewshot_examples": len(FEWSHOT_EXAMPLES),
             "fewshot_enabled": int(getattr(self.settings, "llm_fewshot_examples", 0) or 0),
+            "self_review": self._self_review_enabled(),
             "candidates_per_turn": len(self._candidate_offsets()),
             "temperature": self.settings.llm_temperature,
             "sampling": {
